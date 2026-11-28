@@ -1,0 +1,15 @@
+/* Astra · effets selon le niveau choisi par l'optimiseur (voir js/astra-optimiseur.js). Seuls les effets visuels changent. */
+html[data-optim="equilibre"] #vue-accueil .ul.cx-pouls>.cx-majeur,
+html[data-optim="equilibre"] .dock-msg button[data-pf] u{animation:none!important}
+html[data-optim="equilibre"] body::after{transition:none!important}
+html[data-optim="equilibre"] .cn-halo{filter:blur(28px)}
+
+html[data-optim="economie"] #vue-accueil .st-ultime .ul.cx-ul::before,
+html[data-optim="economie"] #vue-accueil .ul.cx-pouls>.cx-majeur,
+html[data-optim="economie"] .dock-msg button[data-pf] u,
+html[data-optim="economie"] .bm-recu .ic-app,
+html[data-optim="economie"] .zone.pf u,
+html[data-optim="economie"] .sx-tuile .sx-vignette{animation:none!important}
+html[data-optim="economie"] body::after{display:none!important}
+html[data-optim="economie"] .cn-halo{filter:none;opacity:.35}
+html[data-optim="economie"] .bm-bulle,html[data-optim="economie"] #vue-accueil .cx-bloc{transition:none!important;box-shadow:none!important}

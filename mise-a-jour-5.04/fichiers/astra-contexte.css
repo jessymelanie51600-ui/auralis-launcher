@@ -64,3 +64,10 @@ body[data-as-etat="parle"] #vue-accueil .st-ultime .ul.cx-ul::before{opacity:.9;
 @keyframes cx-battement{0%{box-shadow:0 0 0 0 rgba(var(--a,216,189,138),.0)}25%{box-shadow:0 0 0 2px rgba(var(--a,216,189,138),.45)}100%{box-shadow:0 0 0 14px rgba(var(--a,216,189,138),0)}}
 @media (prefers-reduced-motion:reduce){#vue-accueil .st-ultime .ul.cx-ul::before,#vue-accueil .ul.cx-pouls>.cx-majeur{animation:none!important}}
 html.ultra #vue-accueil .st-ultime .ul.cx-ul::before{animation-duration:2.2s}
+
+/* habitude : la messagerie que vous ouvrez souvent à ce moment est discrètement mise en avant */
+body[data-cx-habitude-app="whatsapp"] .dock-msg button[data-pf="whatsapp"] .ic-app,
+body[data-cx-habitude-app="messenger"] .dock-msg button[data-pf="messenger"] .ic-app,
+body[data-cx-habitude-app="snap"] .dock-msg button[data-pf="snap"] .ic-app,
+body[data-cx-habitude-app="sms"] .dock-msg button[data-pf="sms"] .ic-app,
+body[data-cx-habitude-app="instagram"] .dock-msg button[data-pf="instagram"] .ic-app{outline:1.5px solid rgba(var(--a,216,189,138),.7);outline-offset:3px}

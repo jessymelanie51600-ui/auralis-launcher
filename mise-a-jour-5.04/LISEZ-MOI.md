@@ -4,14 +4,14 @@
 
 | Fichier de `fichiers/` | Où le mettre | Action |
 |---|---|---|
-| les 9 `.css` (`snap-refonte`, `messageries`, `raccourcis`, `astra-stable`, `astra-contexte`, `astra-cinema`, `astra-bulles`, `astra-journee`, `astra-theme`) | à côté de `refonte.css` | nouveaux |
-| les 9 `js/*.js` (`snap-refonte`, `messageries`, `raccourcis`, `astra-stable`, `astra-contexte`, `astra-cinema`, `astra-bulles`, `astra-journee`, `astra-migration`) | dans `js/` | nouveaux |
+| les 10 `.css` (`snap-refonte`, `messageries`, `raccourcis`, `astra-stable`, `astra-contexte`, `astra-cinema`, `astra-bulles`, `astra-journee`, `astra-theme`, `astra-optimiseur`) | à côté de `refonte.css` | nouveaux |
+| les 10 `js/*.js` (`snap-refonte`, `messageries`, `raccourcis`, `astra-stable`, `astra-contexte`, `astra-cinema`, `astra-bulles`, `astra-journee`, `astra-migration`, `astra-optimiseur`) | dans `js/` | nouveaux |
 | `version.json` | remplace l'ancien | version 5.04 + notes |
 | `sw.js` | remplace l'ancien | cache « 5.04 » + nouveaux fichiers hors ligne |
 
-Si votre `sw.js` a changé depuis la 5.03, modifiez seulement `const VERSION = '5.04';` et ajoutez les 18 nouveaux fichiers à `FICHIERS`.
+Si votre `sw.js` a changé depuis la 5.03, modifiez seulement `const VERSION = '5.04';` et ajoutez les 20 nouveaux fichiers à `FICHIERS`.
 
-## 2. Ajouter 18 lignes dans `index.html`
+## 2. Ajouter 20 lignes dans `index.html`
 
 ```html
 <link rel="stylesheet" href="refonte.css">
@@ -24,6 +24,7 @@ Si votre `sw.js` a changé depuis la 5.03, modifiez seulement `const VERSION = '
 <link rel="stylesheet" href="astra-bulles.css">
 <link rel="stylesheet" href="astra-journee.css">
 <link rel="stylesheet" href="astra-theme.css">
+<link rel="stylesheet" href="astra-optimiseur.css">
 ...
 <script src="js/tout.js"></script>
 <script src="js/snap-refonte.js"></script>
@@ -35,9 +36,10 @@ Si votre `sw.js` a changé depuis la 5.03, modifiez seulement `const VERSION = '
 <script src="js/astra-bulles.js"></script>
 <script src="js/astra-journee.js"></script>
 <script src="js/astra-migration.js"></script>
+<script src="js/astra-optimiseur.js"></script>
 ```
 
-L'ordre compte : les scripts **après** `js/tout.js`, `astra-theme.css` **en dernier**.
+L'ordre compte : les scripts **après** `js/tout.js`, `astra-theme.css` puis `astra-optimiseur.css` **en dernier**.
 Les icônes des raccourcis sont celles déjà présentes dans `icones/` (`app-whatsapp.svg`…).
 
 ## Nettoyage automatique à l'installation

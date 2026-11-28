@@ -60,6 +60,23 @@
     };
   }
 
+  /* ---------- Habitudes : ce que vous ouvrez à chaque moment de la journée ---------- */
+  const momentActuel = () => document.documentElement.dataset.cxMoment || "journee";
+  function habitudes() { const r = A.etat && A.etat.reglages; if (!r) return {}; return (r.cxHabitudes = r.cxHabitudes || {}); }
+  function noter(cle) {
+    const H = habitudes(), m = momentActuel(), t = (H[m] = H[m] || {});
+    t[cle] = (t[cle] || 0) + 1;
+    const total = Object.values(t).reduce((a, b) => a + b, 0);
+    if (total > 120) Object.keys(t).forEach(k => { t[k] = Math.floor(t[k] / 2); if (!t[k]) delete t[k]; });   // les vieilles habitudes s'effacent
+    try { A.sauver && A.sauver(); } catch (e) {}
+  }
+  function prefere(prefixe, exclus) {
+    const t = habitudes()[momentActuel()] || {};
+    let best = null, n = 2;                          // au moins 3 fois pour compter comme une habitude
+    Object.keys(t).forEach(k => { if (k.startsWith(prefixe) && !(exclus || []).includes(k.slice(prefixe.length)) && t[k] > n) { n = t[k]; best = k.slice(prefixe.length); } });
+    return best;
+  }
+
   /* ---------- 2. Compositeur : indices → schéma JSON ---------- */
   function composer(i) {
     let situation, majeurs, raison;
@@ -68,6 +85,11 @@
     else if (i.media) { situation = "media"; majeurs = ["tete", "media", "journee"]; raison = "lecture en cours"; }
     else if (i.moment === "soir" || i.nuit) { situation = "soir"; majeurs = ["tete", "journee"]; raison = "soirée : écran minimaliste"; }
     else { situation = i.moment; majeurs = ["tete", "journee", "moment"]; raison = "journée"; }
+    // habitude : le bloc que vous ouvrez souvent à ce moment prend la dernière place principale
+    if (situation !== "conduite" && situation !== "messages") {
+      const hb = prefere("bloc:", majeurs);
+      if (hb && BLOCS[hb] && !BLOCS[hb].ligne) { majeurs = majeurs.slice(0, Math.min(majeurs.length, MAJEURS_MAX - 1)).concat(hb); raison += " · selon vos habitudes"; }
+    }
     if (i.batterie != null && i.batterie <= 15 && !i.enCharge && situation !== "conduite") { majeurs = majeurs.slice(0, 2); raison += " · batterie faible"; }
     const ordre = majeurs.concat(Object.keys(BLOCS).filter(k => !majeurs.includes(k)));
     const blocs = ordre.map(id => ({
@@ -214,6 +236,7 @@
     if (!e || !e.closest("#vue-accueil")) return;
     if (e.classList.contains("cx-replie")) {
       ev.preventDefault(); ev.stopPropagation();
+      { const idh = Object.keys(BLOCS).find(k => e.matches(BLOCS[k].sel)); if (idh) noter("bloc:" + idh); }
       e.classList.remove("cx-replie"); e.classList.add("cx-ouvert-manuel");
       const u = ul(), id = Object.keys(BLOCS).find(k => e.matches(BLOCS[k].sel)), lie = id && BLOCS[id].lie && u.querySelector(BLOCS[id].lie);
       if (lie) { lie.classList.remove("cx-cache-lie"); setTimeout(() => window.dispatchEvent(new Event("resize")), 340); }
@@ -225,6 +248,20 @@
     }
   }, true);
 
+  function suivreEspaces(k) {           // la messagerie ouverte compte aussi comme habitude
+    const es = A.espaces;
+    if (!es || !es.ouvrir) return k < 120 && setTimeout(() => suivreEspaces(k + 1), 250);
+    if (es.ouvrir.__cxh) return;
+    const o = es.ouvrir;
+    es.ouvrir = function (app) { if (app && app !== "flux") noter("app:" + app); return o.apply(this, arguments); };
+    ["__sx", "__mx"].forEach(f => { if (o[f]) es.ouvrir[f] = o[f]; });
+    es.ouvrir.__cxh = 1;
+  }
+  function majHabitudeApp() {             // le raccourci de la messagerie habituelle à ce moment est mis en avant
+    const a = prefere("app:");
+    if (a) document.body.dataset.cxHabitudeApp = a; else delete document.body.dataset.cxHabitudeApp;
+  }
+
   function brancher() {
     const u = ul();
     if (!u) return setTimeout(brancher, 400);
@@ -234,8 +271,10 @@
       u.appendChild(r);
     }
     rythme();
+    suivreEspaces(0);
+    majHabitudeApp();
     cycle(true);
-    setInterval(() => { rythme(); cycle(false); }, 30e3);
+    setInterval(() => { rythme(); majHabitudeApp(); cycle(false); }, 30e3);
     A.sur && A.sur("notif-arrivee", battement);
     ["notif-arrivee", "vue", "directs", "etat-astra", "interface-demande"].forEach(n => A.sur && A.sur(n, () => setTimeout(() => cycle(false), 120)));
     document.addEventListener("visibilitychange", () => { if (!document.hidden) cycle(false); });
@@ -249,6 +288,6 @@
     appliquer: s => { autoActif = false; return appliquer(s, "votre choix"); },
     auto: v => { autoActif = v !== false; dernierCle = ""; cycle(true); return autoActif; },
     blocs: () => Object.keys(BLOCS),
-    rythme, battement,
+    rythme, battement, habitudes, noter,
   };
 })();
