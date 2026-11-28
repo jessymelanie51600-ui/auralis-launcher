@@ -5,13 +5,13 @@
 | Fichier de `fichiers/` | Où le mettre | Action |
 |---|---|---|
 | les 8 `.css` (`snap-refonte`, `messageries`, `raccourcis`, `astra-stable`, `astra-contexte`, `astra-cinema`, `astra-bulles`, `astra-theme`) | à côté de `refonte.css` | nouveaux |
-| les 7 `js/*.js` (`snap-refonte`, `messageries`, `raccourcis`, `astra-stable`, `astra-contexte`, `astra-cinema`, `astra-bulles`) | dans `js/` | nouveaux |
+| les 8 `js/*.js` (`snap-refonte`, `messageries`, `raccourcis`, `astra-stable`, `astra-contexte`, `astra-cinema`, `astra-bulles`, `astra-migration`) | dans `js/` | nouveaux |
 | `version.json` | remplace l'ancien | version 5.04 + notes |
 | `sw.js` | remplace l'ancien | cache « 5.04 » + nouveaux fichiers hors ligne |
 
-Si votre `sw.js` a changé depuis la 5.03, modifiez seulement `const VERSION = '5.04';` et ajoutez les 15 nouveaux fichiers à `FICHIERS`.
+Si votre `sw.js` a changé depuis la 5.03, modifiez seulement `const VERSION = '5.04';` et ajoutez les 16 nouveaux fichiers à `FICHIERS`.
 
-## 2. Ajouter 15 lignes dans `index.html`
+## 2. Ajouter 16 lignes dans `index.html`
 
 ```html
 <link rel="stylesheet" href="refonte.css">
@@ -32,10 +32,19 @@ Si votre `sw.js` a changé depuis la 5.03, modifiez seulement `const VERSION = '
 <script src="js/astra-contexte.js"></script>
 <script src="js/astra-cinema.js"></script>
 <script src="js/astra-bulles.js"></script>
+<script src="js/astra-migration.js"></script>
 ```
 
 L'ordre compte : les scripts **après** `js/tout.js`, `astra-theme.css` **en dernier**.
 Les icônes des raccourcis sont celles déjà présentes dans `icones/` (`app-whatsapp.svg`…).
+
+## Nettoyage automatique à l'installation
+
+Au premier lancement de la 5.04, `astra-migration.js` supprime les caches hors ligne des anciennes versions,
+les données temporaires de session, les notifications et messages de plus de 30 jours et les SMS programmés
+déjà passés. La mémoire d'Astra, les réglages, le profil, l'agenda, les rappels à venir et la musique ne sont
+pas touchés. Il ne tourne qu'une fois. Côté Android, voir aussi `ANDROID-son-et-ne-pas-deranger.md`
+(vider le cache de la WebView au changement de version).
 
 ## 3. Compiler
 

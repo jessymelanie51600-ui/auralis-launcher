@@ -85,7 +85,7 @@
   attendre(() => document.getElementById("vue-cerveau") && A.avatar, () => {
     enTete(); majEtat();
     A.sur && A.sur("etat-astra", majEtat);
-    setInterval(majEtat, 700);              // filet de sécurité, très léger
+    setInterval(() => { if (!document.hidden && document.body.dataset.vue === "cerveau") majEtat(); }, 700);   // seulement vue Astra affichée
   });
 
   /* ---------- 3. Bandeau de parole au-dessus du dock réel ---------- */

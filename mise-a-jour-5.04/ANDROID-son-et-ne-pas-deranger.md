@@ -73,3 +73,21 @@ fun ndp(actif: Boolean) {
 ```
 
 et déclarer `android.permission.ACCESS_NOTIFICATION_POLICY` dans le manifeste.
+
+## 3. Nettoyage à la mise à jour (côté Android)
+
+La page nettoie déjà ses propres données (voir `astra-migration.js`). Pour libérer aussi le cache de la WebView
+et les fichiers temporaires de l'appli, dans `AccueilActivity.onCreate()` :
+
+```kotlin
+val prefs = getSharedPreferences("astra", MODE_PRIVATE)
+val code = packageManager.getPackageInfo(packageName, 0).longVersionCode
+if (prefs.getLong("derniereVersion", 0) != code) {
+    webView.clearCache(true)          // ancien cache HTTP de la WebView (pas les données d'Astra)
+    cacheDir.deleteRecursively()      // fichiers temporaires de l'appli
+    prefs.edit().putLong("derniereVersion", code).apply()
+}
+```
+
+Ne pas appeler `WebStorage.getInstance().deleteAllData()` : cela effacerait la mémoire d'Astra.
+Android ne permet pas à une appli de nettoyer les données des autres applis du téléphone.

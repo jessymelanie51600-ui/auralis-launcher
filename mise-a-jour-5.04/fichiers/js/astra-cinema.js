@@ -82,6 +82,8 @@
     minuterie = setTimeout(() => racine && racine.classList.remove("bords"), 3200);
   }
   const echap = e => { if (e.key === "Escape") fermer(); };
+  // appli en arrière-plan : la vidéo locale se met en pause (batterie), le halo s'arrête de lui-même
+  document.addEventListener("visibilitychange", () => { if (document.hidden && video && !video.paused) { video.pause(); video.__auto = true; } });
   const message = t => { const m = racine && racine.querySelector("#cn-msg"); if (m) { m.textContent = t; m.classList.add("on"); clearTimeout(m.__t); m.__t = setTimeout(() => m.classList.remove("on"), 3500); } };
 
   function clic(ev) {
@@ -243,7 +245,7 @@
     c.repondre.__cn = 1;
   }
   // Astra peut remplacer sa fonction de réponse pendant son démarrage : on se réinstalle si besoin
-  brancher(); setInterval(brancher, 3000);
+  brancher(); setInterval(() => { if (!document.hidden) brancher(); }, 3000);
 
   A.cinema = { ouvrir, fermer, plateformes: () => PLATEFORMES.map(p => p.nom), ouvert: () => !!racine };
 })();

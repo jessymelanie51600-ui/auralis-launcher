@@ -238,7 +238,7 @@
     A.sur && A.sur("notif-arrivee", battement);
     ["notif-arrivee", "vue", "directs", "etat-astra", "interface-demande"].forEach(n => A.sur && A.sur(n, () => setTimeout(() => cycle(false), 120)));
     document.addEventListener("visibilitychange", () => { if (!document.hidden) cycle(false); });
-    setInterval(() => { majMedia(); assurerReplier(); }, 5e3);
+    setInterval(() => { if (!document.hidden) { majMedia(); assurerReplier(); } }, 5e3);
   }
   (function attendre(n) { if (A.etat && A.app && document.body.dataset.vue) brancher(); else if (n < 200) setTimeout(() => attendre(n + 1), 250); })(0);
 
