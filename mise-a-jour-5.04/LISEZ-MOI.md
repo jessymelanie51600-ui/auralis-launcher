@@ -4,14 +4,14 @@
 
 | Fichier de `fichiers/` | Où le mettre | Action |
 |---|---|---|
-| les 8 `.css` (`snap-refonte`, `messageries`, `raccourcis`, `astra-stable`, `astra-contexte`, `astra-cinema`, `astra-bulles`, `astra-theme`) | à côté de `refonte.css` | nouveaux |
-| les 8 `js/*.js` (`snap-refonte`, `messageries`, `raccourcis`, `astra-stable`, `astra-contexte`, `astra-cinema`, `astra-bulles`, `astra-migration`) | dans `js/` | nouveaux |
+| les 9 `.css` (`snap-refonte`, `messageries`, `raccourcis`, `astra-stable`, `astra-contexte`, `astra-cinema`, `astra-bulles`, `astra-journee`, `astra-theme`) | à côté de `refonte.css` | nouveaux |
+| les 9 `js/*.js` (`snap-refonte`, `messageries`, `raccourcis`, `astra-stable`, `astra-contexte`, `astra-cinema`, `astra-bulles`, `astra-journee`, `astra-migration`) | dans `js/` | nouveaux |
 | `version.json` | remplace l'ancien | version 5.04 + notes |
 | `sw.js` | remplace l'ancien | cache « 5.04 » + nouveaux fichiers hors ligne |
 
-Si votre `sw.js` a changé depuis la 5.03, modifiez seulement `const VERSION = '5.04';` et ajoutez les 16 nouveaux fichiers à `FICHIERS`.
+Si votre `sw.js` a changé depuis la 5.03, modifiez seulement `const VERSION = '5.04';` et ajoutez les 18 nouveaux fichiers à `FICHIERS`.
 
-## 2. Ajouter 16 lignes dans `index.html`
+## 2. Ajouter 18 lignes dans `index.html`
 
 ```html
 <link rel="stylesheet" href="refonte.css">
@@ -22,6 +22,7 @@ Si votre `sw.js` a changé depuis la 5.03, modifiez seulement `const VERSION = '
 <link rel="stylesheet" href="astra-contexte.css">
 <link rel="stylesheet" href="astra-cinema.css">
 <link rel="stylesheet" href="astra-bulles.css">
+<link rel="stylesheet" href="astra-journee.css">
 <link rel="stylesheet" href="astra-theme.css">
 ...
 <script src="js/tout.js"></script>
@@ -32,6 +33,7 @@ Si votre `sw.js` a changé depuis la 5.03, modifiez seulement `const VERSION = '
 <script src="js/astra-contexte.js"></script>
 <script src="js/astra-cinema.js"></script>
 <script src="js/astra-bulles.js"></script>
+<script src="js/astra-journee.js"></script>
 <script src="js/astra-migration.js"></script>
 ```
 

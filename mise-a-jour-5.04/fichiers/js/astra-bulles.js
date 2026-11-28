@@ -27,6 +27,19 @@
     return pile;
   }
 
+  /* cohérence avec la bulle de parole d'Astra : les messages s'empilent au-dessus d'elle, jamais dessous */
+  function placer() {
+    if (!pile) return;
+    const v = document.getElementById("vocal"), d = document.querySelector("nav.dock");
+    let bas = 0;
+    if (v && d) {
+      const rv = v.getBoundingClientRect(), s = getComputedStyle(v);
+      if (rv.height > 0 && s.display !== "none" && s.visibility !== "hidden" && !v.classList.contains("cache")) bas = Math.max(0, d.getBoundingClientRect().top - rv.top) + 4;
+    }
+    pile.style.transform = bas ? "translateY(-" + Math.round(bas) + "px)" : "";
+  }
+  setInterval(() => { if (pile && pile.children.length && !document.hidden) placer(); }, 400);
+
   function bulle(n) {
     if (!n || vus.has(n.id)) return;
     vus.add(n.id);
@@ -57,6 +70,7 @@
     }
     allumer(app, cfg[1]);
     setTimeout(() => allumer(app, cfg[1]), 380);   // Astra redessine la rangée juste après l'arrivée : on rallume le nouveau bouton
+    placer();
     requestAnimationFrame(() => b.classList.add("on"));
     try { A.haptique && A.haptique("notif"); } catch (e) {}
     b.__t = setTimeout(() => fermer(b), 6000);

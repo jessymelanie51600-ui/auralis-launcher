@@ -21,6 +21,7 @@
     trajet: { sel: "#trajet", nom: "Trajet" },
     notifs: { sel: "#ul-notifs", nom: "Notifications" },
     media: { sel: "#cx-media", nom: "Lecture en cours" },
+    journee: { sel: "#cx-journee", nom: "Fil de la journée" },
   };
   const MAJEURS_MAX = 3;
   const MESSAGERIES = /whatsapp|snap|messenger|sms|instagram|telegram|signal|discord/;
@@ -63,10 +64,10 @@
   function composer(i) {
     let situation, majeurs, raison;
     if (i.voiture) { situation = "conduite"; majeurs = ["nav", i.media ? "media" : "trajet", "tete"]; raison = i.vitesse != null ? "en mouvement (" + i.vitesse + " km/h)" : "en voiture"; }
-    else if (i.messages && !i.ndp) { situation = "messages"; majeurs = ["notifs", "tete", "moment"]; raison = i.messages + " nouveau(x) message(s)"; }
-    else if (i.media) { situation = "media"; majeurs = ["tete", "media", "moment"]; raison = "lecture en cours"; }
-    else if (i.moment === "soir" || i.nuit) { situation = "soir"; majeurs = ["tete", "moment"]; raison = "soirée : écran minimaliste"; }
-    else { situation = i.moment; majeurs = ["tete", "moment", "jour"]; raison = "journée"; }
+    else if (i.messages && !i.ndp) { situation = "messages"; majeurs = ["notifs", "tete", "journee"]; raison = i.messages + " nouveau(x) message(s)"; }
+    else if (i.media) { situation = "media"; majeurs = ["tete", "media", "journee"]; raison = "lecture en cours"; }
+    else if (i.moment === "soir" || i.nuit) { situation = "soir"; majeurs = ["tete", "journee"]; raison = "soirée : écran minimaliste"; }
+    else { situation = i.moment; majeurs = ["tete", "journee", "moment"]; raison = "journée"; }
     if (i.batterie != null && i.batterie <= 15 && !i.enCharge && situation !== "conduite") { majeurs = majeurs.slice(0, 2); raison += " · batterie faible"; }
     const ordre = majeurs.concat(Object.keys(BLOCS).filter(k => !majeurs.includes(k)));
     const blocs = ordre.map(id => ({

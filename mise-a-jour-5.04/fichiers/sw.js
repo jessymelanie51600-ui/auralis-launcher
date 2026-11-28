@@ -4,7 +4,7 @@
    mode hors ligne. Le nom du cache suit la version : chaque mise Ã  jour efface l'ancien cache. */
 const VERSION = '5.04';
 const CACHE = 'astra-' + VERSION;
-const FICHIERS = ['./', 'index.html', 'style.css', 'refonte.css', 'icone.svg', 'manifest.webmanifest', 'js/tout.js', 'js/differe.js', 'snap-refonte.css', 'messageries.css', 'raccourcis.css', 'astra-stable.css', 'js/snap-refonte.js', 'js/messageries.js', 'js/raccourcis.js', 'js/astra-stable.js', 'astra-contexte.css', 'astra-cinema.css', 'astra-bulles.css', 'astra-theme.css', 'js/astra-contexte.js', 'js/astra-cinema.js', 'js/astra-bulles.js', 'js/astra-migration.js'];
+const FICHIERS = ['./', 'index.html', 'style.css', 'refonte.css', 'icone.svg', 'manifest.webmanifest', 'js/tout.js', 'js/differe.js', 'snap-refonte.css', 'messageries.css', 'raccourcis.css', 'astra-stable.css', 'js/snap-refonte.js', 'js/messageries.js', 'js/raccourcis.js', 'js/astra-stable.js', 'astra-contexte.css', 'astra-cinema.css', 'astra-bulles.css', 'astra-theme.css', 'astra-journee.css', 'js/astra-journee.js', 'js/astra-contexte.js', 'js/astra-cinema.js', 'js/astra-bulles.js', 'js/astra-migration.js'];
 self.addEventListener('install', e => {
   // chaque fichier sÃ©parÃ©ment : un fichier manquant n'empÃªche plus l'installation
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(FICHIERS.map(f => c.add(new Request(f, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
