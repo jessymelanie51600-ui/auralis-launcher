@@ -79,3 +79,17 @@ body.cinema-ouvert{overflow:hidden}
 .cn-lien input{flex:1;min-width:0;height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(226,198,143,.25);background:rgba(255,255,255,.05);color:#f3ead8;font:13px/1 inherit}
 .cn-lien input:focus{outline:none;border-color:#e2c68f}
 .cn-lien button{height:40px;padding:0 14px;border-radius:20px;border:1px solid rgba(226,198,143,.4);background:rgba(226,198,143,.14);color:#f3ead8;font:600 13px/1 inherit;cursor:pointer}
+
+/* paysage forcé à l'affichage quand le téléphone ne peut pas pivoter : l'écran du lecteur occupe la hauteur */
+.cinema.paysage-force .cn-ecran{top:50%;width:min(calc(100vh - 24px),calc((100vw - 24px) * 16 / 9));max-width:none;transform:translate(-50%,-50%) rotate(90deg)}
+.cinema.paysage-force .cn-fauteuils,.cinema.paysage-force .cn-rideau{opacity:.35}
+
+/* écran de choix : contrôles en petite rangée dans le coin, ils ne recouvrent plus le panneau */
+.cinema:not(.lecture) .cn-bord.droit{top:max(12px,env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));flex-direction:row;padding:6px;transform:none!important;opacity:1}
+.cinema:not(.lecture) .cn-bord.droit .cn-int,.cinema:not(.lecture) .cn-bord.droit #cn-retour{display:none}
+/* petits écrans : le champ du lien et le bouton passent sur deux lignes, rien ne sort de l'écran */
+.cn-lien{flex-wrap:wrap;max-width:100%}
+.cn-lien input{flex:1 1 170px}
+.cn-lien button{flex:1 0 auto}
+.cn-ecran{max-width:calc(100vw - 24px)}
+.cn-accueil{max-width:100%;box-sizing:border-box}

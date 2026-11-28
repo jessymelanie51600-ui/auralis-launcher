@@ -34,3 +34,41 @@
   box-shadow:0 12px 30px rgba(0,0,0,.55),0 0 22px rgba(var(--neur),.18)!important}
 .bm-txt em{color:rgb(var(--neur))!important}
 .dock-msg button[data-pf] u{background:rgba(var(--neur),.92)!important;color:#14110c!important;box-shadow:0 0 0 2px #0b0a09!important}
+
+/* ===== Graphite haut de gamme : surfaces gris graphite profond, accent or d'Astra, filets fins ===== */
+:root{--gr0:#0e0f11;--gr1:#15161a;--gr2:#1c1e23;--gr3:#25282e;--gr-filet:rgba(255,255,255,.07);--gr-reflet:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 40%)}
+/* feuilles des espaces (messageries, Snap) */
+#espaces .es-feuille.es-snap,#espaces .es-feuille.es-whatsapp,#espaces .es-feuille.es-messenger,#espaces .es-feuille.es-sms,#espaces .es-feuille.es-instagram{
+  background:var(--gr-reflet),linear-gradient(180deg,var(--gr2),var(--gr0) 55%)!important;border-color:var(--gr-filet)!important;border-top:1px solid rgba(var(--neur),.45)!important}
+#espaces .mx-corps .sx-onglets,#espaces .es-snap .sx-onglets{background:linear-gradient(180deg,var(--gr2) 75%,rgba(28,30,35,0))!important}
+#espaces .mx-corps .sx-liste{background:var(--gr1)!important;border-color:var(--gr-filet)!important}
+#espaces .es-snap .sx-ligne{background:var(--gr1)!important;border-color:var(--gr-filet)!important}
+.sx-fil .mx-bulle:not(.moi){background:var(--gr3)!important}
+.sx-pied,.mx-corps .sx-pied{background:var(--gr1)!important;border-top-color:var(--gr-filet)!important}
+.mx-corps .mx-saisie{background:var(--gr2)!important;border-color:var(--gr-filet)!important}
+.mx-resume span{border-color:var(--gr-filet)!important}
+/* accueil : fil de la journée, lecture en cours, cartes repliées */
+#cx-journee,#cx-media{background:var(--gr-reflet),linear-gradient(165deg,var(--gr2),var(--gr1))!important;border-color:var(--gr-filet)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.04)}
+#cx-journee header small,#cx-media small{color:rgb(var(--neur))}
+.cj-e i{background:var(--gr1)!important}
+#vue-accueil .cx-bloc.cx-replie::after{background:var(--gr1)!important;border-color:var(--gr-filet)!important}
+/* bulles de messages, vue Astra, fenêtre de mise à jour, cinéma */
+.bm-bulle{background:var(--gr-reflet),linear-gradient(120deg,var(--gr2),var(--gr1))!important;border-color:var(--gr-filet)!important;border-left:2px solid rgba(var(--neur),.7)!important}
+.bm-bulle.pointe::after{background:var(--gr1)!important;border-color:var(--gr-filet)!important}
+#vue-cerveau .as-tete{background:var(--gr-reflet),linear-gradient(160deg,var(--gr2),var(--gr1))!important;border-color:var(--gr-filet)!important}
+#bulle-maj .fm-carte{background:var(--gr-reflet),linear-gradient(170deg,var(--gr2),var(--gr0))!important;background-color:var(--gr1)!important}
+.cn-accueil{background:var(--gr-reflet),var(--gr1);border:1px solid var(--gr-filet);border-radius:14px}
+.cn-bord{background:rgba(21,22,26,.86)!important;border-color:var(--gr-filet)!important}
+
+/* ===== Accent or champagne (dégradé doux) sur les éléments actifs ===== */
+:root{--champagne:linear-gradient(135deg,#f3dfb0,#d8b571 55%,#b98d4a);--champ-txt:#f6e7c4}
+#espaces .sx-onglets button.on,#espaces .mx-corps .sx-onglets button.on{background:linear-gradient(135deg,rgba(243,223,176,.2),rgba(185,141,74,.14))!important;border-color:rgba(216,181,113,.6)!important;color:var(--champ-txt)!important}
+.mx-badge,.dock-msg button[data-pf] u,.zone.pf u{background:var(--champagne)!important;color:#1a140b!important}
+#espaces .mx-corps .mx-saisie .mx-envoyer,#espaces .es-snap .sx-ecrire button{background:var(--champagne)!important;color:#1a140b!important;border:0!important}
+#vue-cerveau .as-parler.on{background:var(--champagne)!important;color:#1a140b!important}
+.sx-fil .mx-bulle.moi{background:linear-gradient(135deg,rgba(216,181,113,.26),rgba(185,141,74,.16)),var(--gr2)!important}
+.cj-maintenant,.cj-maintenant span{color:#e9c98a}
+.cj-maintenant i{background:var(--champagne)!important}
+.cn-fichier span{background:var(--champagne)!important;color:#1a140b!important;border:0!important}
+/* compteur lisible dans l'onglet actif */
+#espaces .sx-onglets button.on b,#espaces .mx-corps .sx-onglets button.on b{background:#1a140b!important;color:#f3dfb0!important}

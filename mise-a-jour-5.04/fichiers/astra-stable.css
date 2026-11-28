@@ -27,3 +27,8 @@ body[data-as-etat="ecoute"] #vue-cerveau .as-id small,body[data-as-etat="parle"]
 #vue-cerveau #btn-intel{margin:0 0 6px!important}
 #vue-cerveau #cle-etat{margin:0 0 12px!important;text-align:left!important}
 #vue-cerveau #fil{margin-top:4px}
+
+/* Fenêtre de mise à jour : carte opaque (l'accueil ne se lit plus au travers), lisible */
+#bulle-maj .fm-carte{background-color:#110f0c!important;box-shadow:0 24px 60px rgba(0,0,0,.65),0 0 0 1px rgba(var(--a,216,189,138),.22)!important}
+#bulle-maj .fm-liste>li>div p{line-height:1.5}
+#bulle-maj .fm-cats{row-gap:8px}

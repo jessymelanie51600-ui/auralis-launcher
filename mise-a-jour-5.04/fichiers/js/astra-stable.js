@@ -102,6 +102,66 @@
     new ResizeObserver(placer).observe(document.querySelector("nav.dock"));
   });
 
+  /* ---------- 5. Voix calme et douce (réglage « voixCalme », actif par défaut) ---------- */
+  attendre(() => A.voix && A.etat && A.etat.reglages && document.body.dataset.vue, () => {
+    const v = A.voix, r = A.etat.reglages;
+    if (r.voixCalme === undefined) r.voixCalme = true;
+    const origine = { debit: v.debit, hauteur: v.hauteur };
+    const appliquerVoix = () => {
+      if (r.voixCalme) { v.debit = 0.9; v.hauteur = 0.96; }          // débit posé, ton apaisé
+      else { v.debit = origine.debit; v.hauteur = origine.hauteur; }
+    };
+    appliquerVoix();
+    if (v.direTon && !v.direTon.__calme) {                            // les nuances d'Astra restent, en plus doux
+      const d0 = v.direTon;
+      v.direTon = function (texte, ton) {
+        if (r.voixCalme && ton) ton = { debit: ton.debit ? Math.min(ton.debit * 0.92, 0.98) : 0.9, hauteur: ton.hauteur ? Math.min(ton.hauteur, 1) : 0.96 };
+        return d0.call(this, texte, ton);
+      };
+      v.direTon.__calme = 1;
+    }
+    function brancherVoix() {
+      const c = A.cerveau; if (!c || !c.repondre || c.repondre.__voix) return;
+      const r0 = c.repondre;
+      c.repondre = function (texte) {
+        const t = (A.fold ? A.fold(String(texte || "")) : String(texte || "").toLowerCase()).trim();
+        if (/^(?:mets |prends |active )?(?:ta |la )?voix (?:calme|douce|posee|apaisee)$|^parle (?:plus )?(?:doucement|calmement)$/.test(t)) { r.voixCalme = true; appliquerVoix(); A.sauver && A.sauver(); const m = "D’accord, je parle plus calmement."; try { c.dire(m); } catch (e) {} return Promise.resolve(m); }
+        if (/^(?:mets |reprends |active )?(?:ta |la )?voix (?:normale|habituelle|dynamique)$|^parle normalement$/.test(t)) { r.voixCalme = false; appliquerVoix(); A.sauver && A.sauver(); const m = "Je reprends ma voix habituelle."; try { c.dire(m); } catch (e) {} return Promise.resolve(m); }
+        return r0.apply(this, arguments);
+      };
+      ["__cn"].forEach(f => { if (r0[f]) c.repondre[f] = r0[f]; });
+      c.repondre.__voix = 1;
+    }
+    brancherVoix(); setInterval(() => { if (!document.hidden) brancherVoix(); }, 3000);
+  });
+
+  /* ---------- 6. Fenêtre de mise à jour : thèmes complets ---------- */
+  const THEMES = [
+    [/cin[ée]ma|vid[ée]o|youtube|vimeo/i, "▶", "Cinéma"],
+    [/\bvoix\b/i, "♪", "Voix"],
+    [/fil de la journ|rendez-vous|ligne de temps/i, "◷", "Journée"],
+    [/ne pas d[ée]ranger|\bcalme\b/i, "☾", "Calme"],
+    [/habitude|accueil vivant|se compose/i, "▦", "Interface"],
+  ];
+  const NOMS = { "◈": "Dock", "⌨": "Clavier", "✉": "Messages", "☾": "Veille", "↑": "Mise à jour", "⌖": "Carte", "⚡": "Fluidité", "✦": "Flux", "▦": "Interface", "•": "Divers" };
+  function themesMaj() {
+    const f = document.getElementById("bulle-maj"); if (!f) return;
+    const items = [...f.querySelectorAll(".fm-liste > li")]; if (!items.length) return;
+    const cats = [];
+    items.forEach(li => {
+      const i = li.querySelector("i"), txt = li.textContent;
+      if (!li.dataset.cat) {
+        const t = THEMES.find(x => x[0].test(txt));
+        if (t && i && (i.textContent === "•" || i.textContent === "☾" || t[2] === "Cinéma" || t[2] === "Voix")) { i.textContent = t[1]; li.dataset.cat = t[2]; }
+        else li.dataset.cat = NOMS[i ? i.textContent : "•"] || "Divers";
+      }
+      if (!cats.some(c => c[1] === li.dataset.cat)) cats.push([i ? i.textContent : "•", li.dataset.cat]);
+    });
+    const z = f.querySelector(".fm-cats"), html = cats.map(c => "<span><i>" + c[0] + "</i>" + c[1] + "</span>").join("");
+    if (z && z.__h !== html) { z.__h = html; z.innerHTML = html; }
+  }
+  attendre(() => document.body, () => new MutationObserver(() => { const f = document.getElementById("bulle-maj"); if (f && !f.classList.contains("cache")) themesMaj(); }).observe(document.body, { childList: true, subtree: true }));
+
   /* ---------- 4. Léger par défaut (une seule fois) ---------- */
   // après le démarrage complet d'Astra (son état est rechargé pendant l'initialisation)
   attendre(() => A.etat && A.etat.reglages && A.leger && A.optim && document.body.dataset.vue, () => setTimeout(() => {

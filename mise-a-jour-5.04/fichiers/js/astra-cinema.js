@@ -113,6 +113,7 @@
     racine.querySelector("#cn-accueil").hidden = true;
     racine.classList.add("lecture");
     video.play().catch(() => {});
+    paysage(true);
     echantillonner();
   }
 
@@ -170,6 +171,7 @@
     // halo d'ambiance : la miniature floutée (le lecteur ne laisse pas lire ses images)
     if (v.vignette) { racine.style.setProperty("--cn-img", 'url("' + v.vignette + '")'); racine.classList.add("vignette"); }
     else racine.classList.remove("vignette");
+    paysage(true);
     return true;
   }
   function commandeLecteur(action) {
@@ -181,12 +183,31 @@
     cadre.contentWindow.postMessage(msg, "*");
     return true;
   }
+  /* lecture en paysage : plein écran + rotation ; si le téléphone refuse, l'écran du lecteur est tourné à l'affichage */
+  async function paysage(oui) {
+    if (!racine) return;
+    if (oui) {
+      try {
+        if (!document.fullscreenElement) await racine.requestFullscreen({ navigationUI: "hide" });
+        await screen.orientation.lock("landscape");
+        racine.classList.remove("paysage-force");
+        return;
+      } catch (e) {}
+      if (racine && window.innerHeight > window.innerWidth) racine.classList.add("paysage-force");
+    } else {
+      try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
+      racine.classList.remove("paysage-force");
+    }
+  }
+  window.addEventListener("resize", () => { if (racine && window.innerWidth > window.innerHeight) racine.classList.remove("paysage-force"); });
+
   function retourChoix() {
     if (!racine) return;
     arreterLecture();
     const v = racine.querySelector("#cn-video"); if (v) v.hidden = true;
     racine.querySelector("#cn-accueil").hidden = false;
     racine.classList.remove("lecture");
+    paysage(false);
     racine.style.removeProperty("--cn-c1"); racine.style.removeProperty("--cn-c2");
   }
   function lumiere(delta) {
@@ -212,6 +233,7 @@
     clearTimeout(minuterie);
     document.removeEventListener("keydown", echap);
     try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+    try { screen.orientation && screen.orientation.unlock && screen.orientation.unlock(); } catch (e) {}
     const r = racine;
     racine = null; video = null; ctx = null; toile = null;
     r.classList.add("ferme");
