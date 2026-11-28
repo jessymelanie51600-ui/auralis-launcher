@@ -21,7 +21,19 @@ function Etape($t) { Write-Host ""; Write-Host "=== $t ===" -ForegroundColor Cya
 function Ok($t)    { Write-Host "  OK  $t" -ForegroundColor Green }
 function Arreter($t)  { Write-Host ""; Write-Host "ARRÊT : $t" -ForegroundColor Red; exit 1 }
 function Lire($p)  { [IO.File]::ReadAllText($p, [Text.Encoding]::UTF8) }
-function Ecrire($p, $t) { [IO.File]::WriteAllText($p, $t, $Utf8) }
+function Ecrire($p, $t) { if ((Test-Path $p) -and ((Lire $p) -ceq $t)) { return }; [IO.File]::WriteAllText($p, $t, $Utf8) }
+function Trouver($nom) {
+    # cherche un outil Android : SDK habituel, PATH, puis sous le dossier du projet
+    $sdks = @($env:ANDROID_HOME, $env:ANDROID_SDK_ROOT, "$env:LOCALAPPDATA\Android\Sdk") | Where-Object { $_ -and (Test-Path "$_\build-tools") }
+    foreach ($s in $sdks) {
+        $f = Get-ChildItem "$s\build-tools" -Directory | Sort-Object { try { [version]($_.Name -replace '[^0-9.].*$','') } catch { [version]'0.0' } } -Descending |
+            ForEach-Object { Join-Path $_.FullName $nom } | Where-Object { Test-Path $_ } | Select-Object -First 1
+        if ($f) { return $f }
+    }
+    $c = Get-Command $nom -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($c) { return $c.Source }
+    return (Get-ChildItem -Path $Racine -Recurse -Depth 7 -Filter $nom -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object FullName)
+}
 function Choisir($liste, $quoi) {
     if ($liste.Count -eq 1) { return $liste[0] }
     Write-Host "Plusieurs $quoi trouvés :"
@@ -66,10 +78,16 @@ Ok "20 fichiers + version.json + sw.js récupérés"
 
 # ---------------------------------------------------------------- 2. Sauvegarde puis application
 Etape "Sauvegarde de l'appli"
-$Sauv = Join-Path $Racine ("sauvegardes\appli-avant-5.04-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
-New-Item -ItemType Directory -Force (Split-Path $Sauv) | Out-Null
-Copy-Item $App $Sauv -Recurse
-Ok "Copie : $Sauv"
+$dejaSauv = Get-ChildItem (Join-Path $Racine 'sauvegardes') -Directory -Filter 'appli-avant-5.04-*' -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -First 1
+if ($dejaSauv) {
+    $Sauv = $dejaSauv.FullName
+    Ok "Sauvegarde déjà faite lors d'un premier passage : $Sauv"
+} else {
+    $Sauv = Join-Path $Racine ("sauvegardes\appli-avant-5.04-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+    New-Item -ItemType Directory -Force (Split-Path $Sauv) | Out-Null
+    Copy-Item $App $Sauv -Recurse
+    Ok "Copie : $Sauv"
+}
 
 Etape "Application de LISEZ-MOI.md"
 foreach ($c in $Css) { Copy-Item "$F\$c.css" (Join-Path $App "$c.css") -Force }
@@ -110,22 +128,34 @@ Ecrire $ixP $h
 Ok "index.html : $($liens.Count) <link> et $($scrip.Count) <script> ajoutés"
 
 # ---------------------------------------------------------------- 3. Compilation
-Etape "Compilation : compiler-apk.ps1 -Version $Version"
-Write-Host "  (si le mot de passe de la clé est demandé, tapez-le ici, dans cette fenêtre)" -ForegroundColor Yellow
-Push-Location $Projet
-try { & $Compilateur -Version $Version } finally { Pop-Location }
+$dernierFichier = (Get-ChildItem $App -Recurse -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime
+$apkPret = Get-ChildItem -Path $Racine -Recurse -Filter 'Astra*5.04*.apk' -ErrorAction SilentlyContinue |
+    Where-Object { $_.Length -gt 200KB -and $_.FullName -notmatch '\\sauvegardes?\\' -and $_.LastWriteTime -gt $dernierFichier } |
+    Sort-Object LastWriteTime -Descending | Select-Object -First 1
+if ($apkPret) {
+    Etape "Compilation"
+    Ok "Déjà compilé après les dernières modifications : $($apkPret.FullName) (on ne recompile pas)"
+    $depuis = $apkPret.LastWriteTime.AddSeconds(-1)
+} else {
+    Etape "Compilation : compiler-apk.ps1 -Version $Version"
+    Write-Host "  (si le mot de passe de la clé est demandé, tapez-le ici, dans cette fenêtre)" -ForegroundColor Yellow
+    $depuis = Get-Date
+    Push-Location $Projet
+    try { & $Compilateur -Version $Version } finally { Pop-Location }
+}
 
+# le vrai APK : récent, de taille réelle (> 200 Ko), de préférence nommé Astra*.apk
 $apk = Get-ChildItem -Path $Racine -Recurse -Filter '*.apk' -ErrorAction SilentlyContinue |
-    Where-Object { $_.LastWriteTime -gt $Debut -and $_.FullName -notmatch '\\(sauvegardes?|intermediates)\\' } |
-    Sort-Object @{ e = { $_.Name -ne 'Astra.apk' } }, @{ e = 'LastWriteTime'; Descending = $true } | Select-Object -First 1
-if (-not $apk) { Arreter "Aucun APK produit par la compilation." }
+    Where-Object { $_.LastWriteTime -ge $depuis -and $_.Length -gt 200KB -and $_.FullName -notmatch '\\(sauvegardes?|intermediates)\\' } |
+    Sort-Object @{ e = { $_.Name -notlike 'Astra*' } }, @{ e = 'LastWriteTime'; Descending = $true } | Select-Object -First 1
+if (-not $apk) { Arreter "Aucun APK de plus de 200 Ko produit par la compilation." }
 $Apk = $apk.FullName
 Ok "APK : $Apk ($($apk.Length) octets)"
 
 # ---------------------------------------------------------------- 4. Vérifications
 Etape "Vérification de l'APK"
-$sdk = @($env:ANDROID_HOME, $env:ANDROID_SDK_ROOT, "$env:LOCALAPPDATA\Android\Sdk") | Where-Object { $_ -and (Test-Path "$_\build-tools") } | Select-Object -First 1
-$bt = if ($sdk) { Get-ChildItem "$sdk\build-tools" -Directory | Sort-Object { try { [version]($_.Name -replace '[^0-9.].*$','') } catch { [version]'0.0' } } -Descending | Select-Object -First 1 }
+$apksigner = Trouver 'apksigner.bat'
+$aapt = @((Trouver 'aapt2.exe'), (Trouver 'aapt.exe')) | Where-Object { $_ }
 
 # contenu : la 5.04 est bien embarquée
 Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -133,7 +163,14 @@ $zip = [IO.Compression.ZipFile]::OpenRead($Apk)
 try {
     $noms = $zip.Entries | ForEach-Object FullName
     $manque = @(($Js | ForEach-Object { "js/$_.js" }) + ($Css | ForEach-Object { "$_.css" }) | Where-Object { $n = $_; -not ($noms | Where-Object { $_ -like "assets/*/$n" -or $_ -eq "assets/$n" }) })
-    if ($manque.Count) { Arreter "L'APK ne contient pas les fichiers 5.04 : $($manque -join ', '). Le script de compilation n'a pas pris le bon dossier." }
+    if ($manque.Count) {
+        $tj = $zip.Entries | Where-Object { $_.FullName -like 'assets/*js/tout.js' } | Select-Object -First 1
+        $tout = ''
+        if ($tj) { $sr = New-Object IO.StreamReader($tj.Open(), [Text.Encoding]::UTF8); $tout = $sr.ReadToEnd(); $sr.Close() }
+        $integres = @($manque | Where-Object { $_ -like 'js/*' -and $tout -and ((Lire (Join-Path $App ($_ -replace '/', '\'))) -split "`n" | Where-Object { $_.Trim().Length -gt 50 } | Select-Object -Skip 3 -First 1 | ForEach-Object { $tout.Contains($_.Trim()) }) })
+        Write-Host "  Fichiers de l'APK (assets) :" ; $noms | Where-Object { $_ -like 'assets/*' -and $_ -notlike 'assets/*/icones/*' } | ForEach-Object { Write-Host "    $_" }
+        Arreter "L'APK $Apk ne contient pas séparément : $($manque -join ', ').`n  Dont intégrés dans tout.js : $(if ($integres.Count) { $integres -join ', ' } else { 'aucun' })."
+    }
     $vj = $zip.Entries | Where-Object { $_.FullName -like 'assets/*version.json' } | Select-Object -First 1
     if ($vj) { $sr = New-Object IO.StreamReader($vj.Open(), [Text.Encoding]::UTF8); $vtxt = $sr.ReadToEnd(); $sr.Close(); if ($vtxt -notmatch '"version"\s*:\s*"5\.04"') { Arreter "version.json dans l'APK n'indique pas 5.04." } }
 } finally { $zip.Dispose() }
@@ -141,9 +178,9 @@ Ok "Les 20 fichiers 5.04 et version.json 5.04 sont dans l'APK"
 
 # versionName / versionCode
 $vCode = $null; $vName = $null
-foreach ($outil in @('aapt2.exe', 'aapt.exe')) {
-    if ($bt -and (Test-Path "$($bt.FullName)\$outil")) {
-        $l = (& "$($bt.FullName)\$outil" dump badging $Apk 2>$null | Select-String '^package:' | Select-Object -First 1)
+foreach ($outil in $aapt) {
+    if ($outil) {
+        $l = (& $outil dump badging $Apk 2>$null | Select-String '^package:' | Select-Object -First 1)
         if ($l) { $vCode = [int]([regex]::Match($l, "versionCode='(\d+)'").Groups[1].Value); $vName = [regex]::Match($l, "versionName='([^']*)'").Groups[1].Value; break }
     }
 }
@@ -158,8 +195,8 @@ Ok "versionName $vName, versionCode $vCode"
 
 # signature
 $empreinte = $null; $sujet = ''
-if ($bt -and (Test-Path "$($bt.FullName)\apksigner.bat")) {
-    $out = & "$($bt.FullName)\apksigner.bat" verify --print-certs $Apk 2>&1 | Out-String
+if ($apksigner) {
+    $out = & $apksigner verify --print-certs $Apk 2>&1 | Out-String
     if ($LASTEXITCODE -ne 0) { Arreter "apksigner : signature invalide.`n$out" }
     $empreinte = [regex]::Match($out, 'certificate SHA-256 digest:\s*([0-9a-fA-F]+)').Groups[1].Value
     $sujet = [regex]::Match($out, 'certificate DN:\s*(.+)').Groups[1].Value.Trim()
@@ -181,7 +218,7 @@ Ok "SHA-256 du certificat : $empreinte"
 # ---------------------------------------------------------------- 5. Test
 if (-not $SansTest) {
     Etape "Test avant publication"
-    $adb = if ($sdk -and (Test-Path "$sdk\platform-tools\adb.exe")) { "$sdk\platform-tools\adb.exe" } else { (Get-Command adb -ErrorAction SilentlyContinue | ForEach-Object Source) }
+    $adb = @((Get-Command adb -ErrorAction SilentlyContinue | ForEach-Object Source), "$env:ANDROID_HOME\platform-tools\adb.exe", "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe") | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
     $tel = $false
     if ($adb) { $tel = [bool]((& $adb devices) | Select-String "`tdevice$") }
     if ($tel) {
