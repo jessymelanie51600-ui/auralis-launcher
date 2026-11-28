@@ -151,7 +151,8 @@ if ($g.Contains("'js/astra-optimiseur.js'")) {
 
 # ---------------------------------------------------------------- 3. Compilation
 $dernierFichier = (Get-ChildItem $App -Recurse -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime
-if ($gradle.LastWriteTime -gt $dernierFichier) { $dernierFichier = (Get-Item $gradle.FullName).LastWriteTime }
+$dg = (Get-Item $gradle.FullName).LastWriteTime   # date relue : build.gradle a pu être modifié juste avant
+if ($dg -gt $dernierFichier) { $dernierFichier = $dg }
 $apkPret = Get-ChildItem -Path $Racine -Recurse -Filter 'Astra*5.04*.apk' -ErrorAction SilentlyContinue |
     Where-Object { $_.Length -gt 200KB -and $_.FullName -notmatch '\\sauvegardes?\\' -and $_.LastWriteTime -gt $dernierFichier } |
     Sort-Object LastWriteTime -Descending | Select-Object -First 1
@@ -172,8 +173,9 @@ $apk = Get-ChildItem -Path $Racine -Recurse -Filter '*.apk' -ErrorAction Silentl
     Where-Object { $_.LastWriteTime -ge $depuis -and $_.Length -gt 200KB -and $_.FullName -notmatch '\\(sauvegardes?|intermediates)\\' } |
     Sort-Object @{ e = { $_.Name -notlike 'Astra*' } }, @{ e = 'LastWriteTime'; Descending = $true } | Select-Object -First 1
 if (-not $apk) { Arreter "Aucun APK de plus de 200 Ko produit par la compilation." }
+$TailleApk = $apk.Length
 $Apk = $apk.FullName
-Ok "APK : $Apk ($($apk.Length) octets)"
+Ok "APK : $Apk ($TailleApk octets)"
 
 # ---------------------------------------------------------------- 4. Vérifications
 Etape "Vérification de l'APK"
