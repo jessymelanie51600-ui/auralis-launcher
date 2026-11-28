@@ -1,0 +1,29 @@
+/* Astra · stabilité et légèreté (voir js/astra-stable.js) */
+
+/* Bandeau de parole : au-dessus du dock réel, plus jamais sur les raccourcis */
+#app .vocal{bottom:calc(var(--st-dock, 180px) + 10px)!important}
+body.carte-guidage #app .vocal{bottom:auto!important}
+
+/* ---- Vue Astra : sans noyau animé, ordonnée ---- */
+#vue-cerveau .holo{display:none!important}
+#vue-cerveau>*{animation:none!important}                   /* pas d'entrée en bandeau */
+#vue-cerveau .msg,#vue-cerveau .cma-ligne{animation:none!important}
+body[data-vue="cerveau"] .ecoute-bandeau,body[data-vue="cerveau"] #app .vocal{display:none!important}  /* l'état s'affiche dans l'en-tête */
+
+#vue-cerveau .as-tete{display:flex;align-items:center;gap:12px;margin:6px 0 12px;padding:12px 14px;border-radius:16px;
+  border:1px solid rgba(var(--a,216,189,138),.28);background:linear-gradient(160deg,rgba(var(--a,216,189,138),.08),rgba(10,10,12,.85) 60%)}
+#vue-cerveau .as-id{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+#vue-cerveau .as-id b{font-size:20px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:#f3ead8}
+#vue-cerveau .as-id small{font-size:12.5px;color:rgba(243,234,216,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body[data-as-etat="ecoute"] #vue-cerveau .as-id small,body[data-as-etat="parle"] #vue-cerveau .as-id small{color:rgb(var(--a,216,189,138))}
+#vue-cerveau .as-parler{flex:none;display:flex;align-items:center;gap:8px;height:44px;padding:0 16px 0 12px;border-radius:22px;
+  border:1px solid rgba(var(--a,216,189,138),.55);background:rgba(var(--a,216,189,138),.12)!important;color:#f3ead8;font:600 14px/1 inherit}
+#vue-cerveau .as-parler i{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff5d6,rgb(var(--a,216,189,138)) 60%,rgba(0,0,0,.2))}
+#vue-cerveau .as-parler.on{background:rgb(var(--a,216,189,138))!important;color:#14110c}
+#vue-cerveau .as-parler:focus-visible{outline:2px solid rgb(var(--a,216,189,138));outline-offset:2px}
+
+/* niveaux + intelligence + état de la clé : une rangée nette sous l'en-tête */
+#vue-cerveau #niveaux-astra{margin:0 0 8px!important;justify-content:flex-start!important}
+#vue-cerveau #btn-intel{margin:0 0 6px!important}
+#vue-cerveau #cle-etat{margin:0 0 12px!important;text-align:left!important}
+#vue-cerveau #fil{margin-top:4px}

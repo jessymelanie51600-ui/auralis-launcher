@@ -1,0 +1,115 @@
+/* Astra · stabilité et légèreté
+ *  1. Ne pas déranger : durée toujours valide, fin garantie même après une mise en veille, état d'écran cohérent.
+ *  2. Vue Astra (bulle du dock) : noyau animé retiré, ses fonctions gardées (bouton Parler / Arrêter),
+ *     en-tête ordonné et lisible, pas de bandeau ni d'entrée animée.
+ *  3. Bandeau de parole d'Astra : placé au-dessus du dock réel (il ne recouvre plus les raccourcis).
+ *  4. Légèreté : mode léger + ultra léger activés une fois au premier lancement (réversibles dans Réglages).
+ * Ne modifie aucun fichier d'Astra ; s'appuie sur A.calme, A.avatar, A.voix, A.leger, A.optim. */
+(function () {
+  "use strict";
+  const A = window.A;
+  if (!A) return;
+  const attendre = (test, faire, n = 0) => (test() ? faire() : n < 160 && setTimeout(() => attendre(test, faire, n + 1), 250));
+
+  /* ---------- 1. Ne pas déranger ---------- */
+  attendre(() => A.calme && A.calme.activer && A.calme.desactiver && A.etat, () => {
+    const c = A.calme;
+    if (c.__stable) return;
+    c.__stable = 1;
+    const activer0 = c.activer;
+    c.activer = function (minutes, concentration) {
+      let m = Number(minutes);
+      if (!isFinite(m) || m <= 0) m = 480;     // durée absente ou invalide : 8 h, comme le bouton « Ne pas déranger 8 heures »
+      m = Math.min(m, 24 * 60);                // jamais plus de 24 h
+      return activer0.call(this, m, concentration);
+    };
+    const verifier = () => {
+      const r = A.etat.reglages || {}, n = c.ndp || r.ndp;
+      const actif = !!(n && isFinite(n.fin) && n.fin > Date.now());
+      if (n && !actif) {                      // expiré ou corrompu : on termine proprement
+        if (!c.ndp) c.ndp = n;
+        try { c.desactiver("auto"); } catch (e) { c.ndp = null; }
+        r.ndp = null;
+        A.sauver && A.sauver();
+      }
+      const reste = !!(c.ndp && isFinite(c.ndp.fin) && c.ndp.fin > Date.now());
+      document.body.classList.toggle("ndp", reste);
+      if (!reste) document.body.classList.remove("concentration");
+      micro(reste);
+    };
+    /* Pendant Ne pas déranger, l'écoute continue « Astra » est suspendue : chaque relance du micro
+       fait biper Android. Elle reprend à la fin, si elle était active. */
+    let coupe = false;
+    function micro(ndp) {
+      const nat = window.AuralisAndroid;
+      if (!nat || !nat.oreille || !A.ecoute) return;
+      try {
+        if (ndp) { nat.oreille(false); coupe = true; }
+        else if (coupe) { coupe = false; if (A.ecoute.active && A.etat.reglages.ecoute !== false) nat.oreille(true); }
+      } catch (e) {}
+    }
+    verifier();
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) verifier(); });
+    window.addEventListener("focus", verifier);
+    setInterval(verifier, 15e3);
+    A.sur && A.sur("directs", () => setTimeout(verifier, 0));
+  });
+
+  /* ---------- 2. Vue Astra épurée ---------- */
+  const ETATS = { repos: "Prête", ecoute: "Je vous écoute…", parle: "Je parle", reflexion: "Je réfléchis…" };
+  function enTete() {
+    const vue = document.getElementById("vue-cerveau");
+    if (!vue || vue.querySelector(".as-tete")) return;
+    const t = document.createElement("div");
+    t.className = "as-tete";
+    t.innerHTML = '<div class="as-id"><b>Astra</b><small id="as-etat" aria-live="polite">Prête</small></div>' +
+      '<button type="button" class="as-parler" id="as-parler" aria-label="Parler à Astra"><i aria-hidden="true"></i><span>Parler</span></button>';
+    vue.insertBefore(t, vue.firstChild);
+    t.querySelector("#as-parler").addEventListener("click", () => {
+      const av = document.getElementById("avatar");     // même action que toucher le noyau : parler, ou faire taire Astra
+      if (av && typeof av.onclick === "function") av.onclick();
+      else if (A.voix && A.voix.ecouter) A.voix.ecouter(x => A.cerveau.repondre(x)) || (document.getElementById("champ") || {}).focus?.();
+      majEtat();
+    });
+  }
+  let dernierEtat = "";
+  function majEtat() {
+    const m = (A.avatar && A.avatar.mode) || "repos";
+    if (m === dernierEtat) return;
+    dernierEtat = m;
+    const e = document.getElementById("as-etat"), b = document.getElementById("as-parler");
+    if (e) e.textContent = ETATS[m] || "Prête";
+    if (b) { b.classList.toggle("on", m === "ecoute" || m === "parle"); b.querySelector("span").textContent = m === "parle" ? "Arrêter" : m === "ecoute" ? "J’écoute" : "Parler"; }
+    document.body.dataset.asEtat = m;
+  }
+  attendre(() => document.getElementById("vue-cerveau") && A.avatar, () => {
+    enTete(); majEtat();
+    A.sur && A.sur("etat-astra", majEtat);
+    setInterval(majEtat, 700);              // filet de sécurité, très léger
+  });
+
+  /* ---------- 3. Bandeau de parole au-dessus du dock réel ---------- */
+  let hDock = -1;
+  function placer() {
+    const d = document.querySelector("nav.dock");
+    if (!d) return;
+    const r = d.getBoundingClientRect(), h = Math.max(0, Math.round(window.innerHeight - r.top));
+    if (h !== hDock) { hDock = h; document.documentElement.style.setProperty("--st-dock", h + "px"); }
+  }
+  attendre(() => document.querySelector("nav.dock"), () => {
+    placer();
+    window.addEventListener("resize", placer);
+    new ResizeObserver(placer).observe(document.querySelector("nav.dock"));
+  });
+
+  /* ---------- 4. Léger par défaut (une seule fois) ---------- */
+  // après le démarrage complet d'Astra (son état est rechargé pendant l'initialisation)
+  attendre(() => A.etat && A.etat.reglages && A.leger && A.optim && document.body.dataset.vue, () => setTimeout(() => {
+    const r = A.etat.reglages;
+    if (r.stableLeger) return;
+    r.stableLeger = Date.now();
+    try { if (!A.leger.actif) A.leger.appliquer(true); } catch (e) {}
+    try { if (!r.ultra) A.optim.ultra(true); } catch (e) {}
+    A.sauver && A.sauver();
+  }, 2500));
+})();

@@ -1,0 +1,66 @@
+/* Astra · modules de messagerie harmonisés (voir js/messageries.js). S'appuie sur les composants de snap-refonte.css. */
+:is(.es-whatsapp,.es-messenger,.es-sms,.es-instagram){--sx-rouge:#f23c57;--sx-bleu:#2ea8ff;--sx-violet:#a05cff;--sx-vert:#33d17a;--sx-or:#e2c68f;--sx-fond:rgba(255,255,255,.04);--sx-bord:rgba(226,198,143,.16);--sx-texte:#f3ead8;--sx-doux:rgba(243,234,216,.58)}
+.es-whatsapp{--mx-a:#25d366}
+.es-messenger{--mx-a:#2e8bff}
+.es-sms{--mx-a:#3fca6b}
+.es-instagram{--mx-a:#e4405f}
+#espaces .mx-corps{padding:0 14px 20px}
+#espaces .mx-corps.sx-mode-fil{padding:0;display:flex;flex-direction:column;overflow:hidden}
+
+/* onglets : même dessin que Snap, nombre de colonnes variable */
+#espaces .mx-corps .mx-onglets{grid-template-columns:repeat(var(--mx-n,3),1fr)}
+#espaces .mx-corps .sx-onglets button{display:flex;align-items:center;justify-content:center;gap:5px;height:38px;min-width:0;padding:0 4px;border-radius:12px;font:600 12.5px/1 inherit;letter-spacing:0;white-space:nowrap;background:var(--sx-fond)!important;border:1px solid var(--sx-bord)!important;color:var(--sx-doux)!important}
+#espaces .mx-corps .sx-onglets button.on{background:var(--sx-or)!important;border-color:transparent!important;color:#14110c!important}
+#espaces .mx-corps .sx-onglets button b{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--mx-a);color:#06110a;font-size:11px;line-height:18px}
+#espaces .mx-corps .sx-onglets button.on b{background:rgba(0,0,0,.16);color:#14110c}
+#espaces .mx-corps .sx-onglets{background:linear-gradient(180deg,#16130e 75%,rgba(22,19,14,0))}
+
+/* ligne de résumé */
+.mx-resume{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 4px}
+.mx-resume span{display:inline-flex;align-items:baseline;gap:4px;height:26px;padding:0 10px;border-radius:13px;border:1px solid var(--sx-bord);color:var(--sx-doux);font-size:12px;line-height:24px;white-space:nowrap}
+.mx-resume b{color:var(--sx-texte);font-weight:700;font-variant-numeric:tabular-nums}
+.mx-resume span.on{border-color:color-mix(in srgb,var(--mx-a) 60%,transparent);color:var(--sx-texte)}
+.mx-resume span.on b{color:var(--mx-a)}
+
+/* avatar + bulle chiffrée */
+.mx-av{position:relative;width:44px;height:44px;flex:none}
+.mx-av>i{width:100%;height:100%;display:grid;place-items:center;border-radius:50%;font:700 15px/1 inherit;font-style:normal;color:#fff;background:linear-gradient(140deg,hsl(var(--sx-h) 50% 44%),hsl(calc(var(--sx-h) + 40) 45% 26%))}
+.mx-bulle-n{position:absolute;top:-4px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--mx-a);color:#06110a;font:800 11.5px/22px inherit;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 2px #16130e}
+#espaces .mx-corps .sx-ligne{background:var(--sx-fond)!important}
+#espaces .mx-corps .sx-ligne.neuf{border-color:color-mix(in srgb,var(--mx-a) 55%,transparent)}
+.mx-code{color:var(--mx-a);font-weight:800;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.mx-tag{font-style:normal;font-weight:600;color:var(--mx-a)}
+.mx-point{width:16px;height:16px;border-radius:50%;background:var(--mx-a);opacity:.7}
+
+/* conversation */
+.mx-conv-tete{grid-template-columns:auto 40px minmax(0,1fr) auto}
+.mx-conv-tete .mx-av{width:40px;height:40px}
+.mx-conv-tete .sx-txt small{letter-spacing:0;text-transform:none;color:var(--sx-doux);font-size:11.5px}
+.mx-actions{display:flex;gap:6px}
+#espaces .mx-corps .mx-appel{width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid var(--sx-bord);border-radius:50%;background:var(--sx-fond)!important;color:var(--mx-a);font-size:15px}
+#espaces .mx-corps .sx-retour{background:var(--sx-fond)!important}
+.mx-bulle{background:rgba(255,255,255,.06);border-left:2px solid color-mix(in srgb,var(--mx-a) 70%,transparent)}
+.mx-bulle.neuf{background:color-mix(in srgb,var(--mx-a) 14%,transparent)}
+.mx-bulle.moi{background:color-mix(in srgb,var(--mx-a) 20%,#16130e);border-left:0;border-right:2px solid var(--mx-a)}
+.mx-nouveaux{display:flex;align-items:center;gap:10px;margin:8px 0 2px;color:var(--mx-a);font-size:11.5px;font-weight:700;letter-spacing:.04em}
+.mx-nouveaux::before,.mx-nouveaux::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--mx-a) 45%,transparent)}
+.mx-nouveaux span{padding:3px 10px;border-radius:10px;background:color-mix(in srgb,var(--mx-a) 16%,transparent)}
+
+/* réponses rapides */
+#espaces .mx-corps .sx-reacs button{background:var(--sx-fond)!important}
+#espaces .mx-corps .mx-reps .mx-rep{font-size:13px;color:var(--sx-texte);border-color:color-mix(in srgb,var(--mx-a) 45%,transparent)}
+#espaces .mx-corps .mx-reps .mx-ia{font-size:12.5px;color:var(--sx-or)}
+#espaces .mx-corps .sx-ecrire button{background:var(--mx-a)!important;color:#06110a!important}
+#espaces .mx-corps .sx-ecrire input:focus{border-color:var(--mx-a)}
+
+/* SMS : le bloc « Nouveau SMS » d'Astra garde sa place sous le résumé */
+.mx-nouveau-sms:empty{display:none}
+.mx-nouveau-sms{margin:6px 0 2px}
+
+#espaces .mx-corps{container-type:inline-size}
+@container (max-width:340px){
+  #espaces .mx-corps .sx-onglets{gap:4px}
+  #espaces .mx-corps .sx-onglets button{gap:3px;padding:0 3px;font-size:11.5px}
+  #espaces .mx-corps .sx-onglets button b{min-width:16px;height:16px;padding:0 4px;font-size:10px;line-height:16px}
+  .mx-actions .mx-appel:nth-child(n+2){display:none}
+}

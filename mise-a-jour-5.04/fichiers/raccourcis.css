@@ -1,0 +1,22 @@
+/* Astra · raccourcis messageries de l'accueil : icônes des applis (dossier icones/), boutons épurés, bulles animées.
+   Va avec js/raccourcis.js (animation des bulles quand le nombre change). */
+.dock-msg button[data-pf]{position:relative;background:none!important;border:0!important;box-shadow:none!important}
+.dock-msg button[data-pf] .ic-app{width:46px!important;height:46px!important;border:0!important;border-radius:13px!important;transform:none!important;
+  background:center/cover no-repeat var(--ic) !important;box-shadow:0 6px 14px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.12)!important;transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .3s}
+.dock-msg button[data-pf] .ic-app svg{display:none!important}
+.dock-msg button[data-pf="whatsapp"]{--ic:url(icones/app-whatsapp.svg)}
+.dock-msg button[data-pf="messenger"]{--ic:url(icones/app-messenger.svg)}
+.dock-msg button[data-pf="snap"]{--ic:url(icones/app-snap.svg)}
+.dock-msg button[data-pf="sms"]{--ic:url(icones/app-sms.svg)}
+.dock-msg button[data-pf="instagram"]{--ic:url(icones/app-instagram.svg)}
+.dock-msg button[data-pf]:active .ic-app{transform:scale(.9)!important}
+.dock-msg button[data-pf].a-lire .ic-app{box-shadow:0 6px 16px rgba(0,0,0,.5),0 0 0 2px rgba(255,255,255,.08),0 0 18px color-mix(in srgb,var(--pf,#fff) 45%,transparent)!important}
+/* bulle chiffrée */
+.dock-msg button[data-pf] u{position:absolute;top:-5px;left:calc(50% + 12px);min-width:20px;height:20px;padding:0 6px;border-radius:10px;
+  background:linear-gradient(180deg,#ff5468,#e0243d);color:#fff;font:700 11px/20px system-ui,sans-serif;text-decoration:none;text-align:center;
+  box-shadow:0 0 0 2px #0b0a09,0 3px 8px rgba(224,36,61,.45);font-variant-numeric:tabular-nums;animation:rc-pouls 2.6s ease-in-out infinite}
+.dock-msg button[data-pf] u.rc-pop{animation:rc-pop .5s cubic-bezier(.2,1.6,.4,1),rc-pouls 2.6s ease-in-out .5s infinite}
+@keyframes rc-pop{0%{transform:scale(.3)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+@keyframes rc-pouls{0%,100%{box-shadow:0 0 0 2px #0b0a09,0 3px 8px rgba(224,36,61,.45)}50%{box-shadow:0 0 0 2px #0b0a09,0 0 0 6px rgba(255,84,104,.18),0 3px 8px rgba(224,36,61,.45)}}
+.dock-msg button[data-pf] span{font-size:10.5px;letter-spacing:.02em;opacity:.8}
+@media (prefers-reduced-motion:reduce){.dock-msg button[data-pf] u,.dock-msg button[data-pf] u.rc-pop{animation:none}}
