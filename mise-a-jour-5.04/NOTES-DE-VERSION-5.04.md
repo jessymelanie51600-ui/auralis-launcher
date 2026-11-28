@@ -2,6 +2,12 @@
 
 - Messageries refaites : WhatsApp, Messenger, SMS, Instagram et Snapchat ont la même présentation — une ligne par contact, nom sur une seule ligne, bulle chiffrée des nouveaux messages
 - Conversations : l’historique complet des 14 derniers jours, le repère « nouveaux messages » et 3 réponses rapides d’Astra, plus 👍 ❤️ 😂
+- Messageries comme les vraies applis : bulles reçues à gauche, envoyées à droite, groupées, heure et ✓✓ ; barre de saisie avec émojis, micro (dictée par Astra) et envoi
+- Bulles de nouveaux messages par plateforme : elles pointent vers le raccourci de l’appli, qui s’illumine ; un toucher ouvre la conversation
+- Accueil qui se compose seul selon le moment : conduite (navigation et trajet), nouveaux messages, musique, soirée minimaliste ; 3 blocs principaux au plus, le reste en cartes repliables, aucun chevauchement
+- L’interface suit l’heure et le jour : aube, matin, midi, après-midi, soirée, nuit, semaine ou week-end ; le pouls d’Astra anime l’accueil quand elle écoute, réfléchit ou parle
+- Mode Cinéma : salle aux couleurs d’Astra (rideaux, fauteuils, halo), lecteurs officiels YouTube, Vimeo et Dailymotion intégrés, vos vidéos avec éclairage d’ambiance synchronisé, Netflix, Prime Video, Disney+ et Canal+ dans leur appli ; commandes vocales (« pause », « plus de lumière »…)
+- Thème neuronal sobre : tout dans l’or d’Astra, boutons plus discrets
 - Snapchat : onglets Snaps, Chats, Stories, Activité ; les snaps reçus en miniatures pendant 24 h, avec ♡ pour envoyer un ❤️
 - SMS : codes de vérification mis en valeur, SMS de services (codes, colis, banques) rangés à part ; Instagram : onglet Activité
 - Raccourcis de l’accueil : icônes des applis, boutons épurés, bulles de compteur qui s’animent à chaque nouveau message

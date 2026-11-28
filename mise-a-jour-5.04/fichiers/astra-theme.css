@@ -1,0 +1,36 @@
+/* Astra · thème « neurones » : tout dans la couleur de l'accent d'Astra (rgb(var(--a)), or neuronal),
+   boutons sobres (verre teinté + filet fin, plus d'aplats vifs). Chargé en dernier, sans logique. */
+:root{--neur:var(--a,216,189,138)}
+
+/* couleurs des plateformes adoucies : un rappel, fondu dans l'or d'Astra */
+.es-whatsapp{--mx-a:color-mix(in oklab,#25d366 38%,rgb(var(--neur)))}
+.es-messenger{--mx-a:color-mix(in oklab,#2e8bff 38%,rgb(var(--neur)))}
+.es-sms{--mx-a:color-mix(in oklab,#3fca6b 38%,rgb(var(--neur)))}
+.es-instagram{--mx-a:color-mix(in oklab,#e4405f 38%,rgb(var(--neur)))}
+:is(.es-snap,.es-whatsapp,.es-messenger,.es-sms,.es-instagram){--sx-or:rgb(var(--neur));--sx-bord:rgba(var(--neur),.18)}
+
+/* ---- boutons sobres : verre teinté, filet fin, texte clair ---- */
+#espaces .sx-onglets button.on,#espaces .mx-corps .sx-onglets button.on{background:rgba(var(--neur),.16)!important;border:1px solid rgba(var(--neur),.55)!important;color:#f3ead8!important}
+#espaces .sx-onglets button.on b,#espaces .mx-corps .sx-onglets button.on b{background:rgba(var(--neur),.28)!important;color:#f3ead8!important}
+#espaces .mx-corps .sx-onglets button b,#espaces .es-snap .sx-onglets button b{background:rgba(var(--neur),.22)!important;color:#f3ead8!important}
+#espaces .mx-corps .mx-saisie .mx-envoyer,#espaces .es-snap .sx-ecrire button,#espaces .mx-corps .sx-ecrire button{background:rgba(var(--neur),.22)!important;color:#f3ead8!important;border:1px solid rgba(var(--neur),.5)!important}
+#espaces .sx-reacs button,#espaces .mx-corps .sx-reacs button{background:rgba(255,255,255,.03)!important;border-color:rgba(var(--neur),.16)!important}
+#espaces .mx-corps .mx-reps .mx-rep{border-color:rgba(var(--neur),.35)!important}
+.mx-badge,.mx-bulle-n{background:rgba(var(--neur),.85)!important;color:#14110c!important}
+.sx-fil .mx-bulle.moi{background:color-mix(in srgb,rgb(var(--neur)) 18%,#16130f)!important}
+.mx-ligne.neuf .sx-fin small,.mx-vu,.mx-code,.mx-tag{color:rgb(var(--neur))!important}
+#espaces .mx-corps .mx-appel{color:rgb(var(--neur))!important}
+
+/* vue Astra, contexte, cinéma */
+#vue-cerveau .as-parler.on{background:rgba(var(--neur),.24)!important;color:#f3ead8!important}
+#cx-media button{background:rgba(var(--neur),.1)}
+#vue-accueil .cx-bloc .cx-replier{background:rgba(10,10,12,.7);color:rgb(var(--neur))}
+.cn-fichier span{background:rgba(var(--neur),.18);color:#f3ead8;border:1px solid rgba(var(--neur),.55)}
+.cn-plats button i{background:color-mix(in oklab,var(--pt) 40%,rgb(var(--neur)))!important}
+.cn-bord.gauche button{background:color-mix(in srgb,var(--pt) 18%,#14110c)!important}
+
+/* bulles de messages et raccourcis : lueur neuronale, couleur d'appli en simple rappel */
+.bm-bulle{border-color:rgba(var(--neur),.4)!important;background:linear-gradient(120deg,rgba(var(--neur),.12),rgba(10,9,8,.96) 55%)!important;
+  box-shadow:0 12px 30px rgba(0,0,0,.55),0 0 22px rgba(var(--neur),.18)!important}
+.bm-txt em{color:rgb(var(--neur))!important}
+.dock-msg button[data-pf] u{background:rgba(var(--neur),.92)!important;color:#14110c!important;box-shadow:0 0 0 2px #0b0a09!important}

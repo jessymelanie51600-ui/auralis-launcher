@@ -4,15 +4,14 @@
 
 | Fichier de `fichiers/` | Où le mettre | Action |
 |---|---|---|
-| `snap-refonte.css`, `messageries.css`, `raccourcis.css`, `astra-stable.css` | à côté de `refonte.css` | nouveaux |
-| `js/snap-refonte.js`, `js/messageries.js`, `js/raccourcis.js`, `js/astra-stable.js` | dans `js/` | nouveaux |
+| les 8 `.css` (`snap-refonte`, `messageries`, `raccourcis`, `astra-stable`, `astra-contexte`, `astra-cinema`, `astra-bulles`, `astra-theme`) | à côté de `refonte.css` | nouveaux |
+| les 7 `js/*.js` (`snap-refonte`, `messageries`, `raccourcis`, `astra-stable`, `astra-contexte`, `astra-cinema`, `astra-bulles`) | dans `js/` | nouveaux |
 | `version.json` | remplace l'ancien | version 5.04 + notes |
-| `sw.js` | remplace l'ancien | cache « 5.04 » (vide l'ancien cache) + nouveaux fichiers hors ligne |
+| `sw.js` | remplace l'ancien | cache « 5.04 » + nouveaux fichiers hors ligne |
 
-Si votre `sw.js` a changé depuis la 5.03, modifiez seulement ces deux lignes au lieu de le remplacer :
-`const VERSION = '5.04';` et ajouter les 8 nouveaux fichiers à la liste `FICHIERS`.
+Si votre `sw.js` a changé depuis la 5.03, modifiez seulement `const VERSION = '5.04';` et ajoutez les 15 nouveaux fichiers à `FICHIERS`.
 
-## 2. Ajouter 8 lignes dans `index.html`
+## 2. Ajouter 15 lignes dans `index.html`
 
 ```html
 <link rel="stylesheet" href="refonte.css">
@@ -20,15 +19,22 @@ Si votre `sw.js` a changé depuis la 5.03, modifiez seulement ces deux lignes au
 <link rel="stylesheet" href="messageries.css">
 <link rel="stylesheet" href="raccourcis.css">
 <link rel="stylesheet" href="astra-stable.css">
+<link rel="stylesheet" href="astra-contexte.css">
+<link rel="stylesheet" href="astra-cinema.css">
+<link rel="stylesheet" href="astra-bulles.css">
+<link rel="stylesheet" href="astra-theme.css">
 ...
 <script src="js/tout.js"></script>
 <script src="js/snap-refonte.js"></script>
 <script src="js/messageries.js"></script>
 <script src="js/raccourcis.js"></script>
 <script src="js/astra-stable.js"></script>
+<script src="js/astra-contexte.js"></script>
+<script src="js/astra-cinema.js"></script>
+<script src="js/astra-bulles.js"></script>
 ```
 
-L'ordre compte : les 4 scripts **après** `js/tout.js`, `messageries.css` **après** `snap-refonte.css`.
+L'ordre compte : les scripts **après** `js/tout.js`, `astra-theme.css` **en dernier**.
 Les icônes des raccourcis sont celles déjà présentes dans `icones/` (`app-whatsapp.svg`…).
 
 ## 3. Compiler

@@ -17,6 +17,7 @@
     instagram: { nom: "Instagram", accent: "#e4405f", activite: true },
   };
   const REACTIONS = ["👍", "❤️", "😂"];
+  const EMOJIS = ["😀", "😂", "😍", "😘", "😉", "😊", "🙏", "👍", "👌", "🔥", "🎉", "❤️", "😢", "😮", "🤔", "👋"];
   const etats = {};
   const etat = app => etats[app] || (etats[app] = { onglet: "messages", fil: "", brouillon: {}, focus: false, defile: {}, bas: true, garde: [] });
 
@@ -112,9 +113,9 @@
   function ligne(x) {
     const m = x.fil[x.fil.length - 1];
     const code = !m.moi && codeOTP(m.texte);
-    return '<button type="button" class="sx-ligne mx-ligne' + (x.nl ? " neuf" : "") + '" data-mx-ouvre="' + h(fold(x.c.qui)) + '">' + avatar(x.c.qui, x.nl) +
-      '<span class="sx-txt"><b>' + h(x.c.qui) + "</b><span>" + (m.moi ? "Vous : " : "") + (code ? 'Code <b class="mx-code">' + code + "</b>" : h(m.texte)) + "</span></span>" +
-      '<span class="sx-fin"><small>' + quand(m.t) + "</small></span></button>";
+    return '<button type="button" class="sx-ligne mx-ligne' + (x.nl ? " neuf" : "") + '" data-mx-ouvre="' + h(fold(x.c.qui)) + '">' + avatar(x.c.qui, 0) +
+      '<span class="sx-txt"><b>' + h(x.c.qui) + "</b><span>" + (m.moi ? '<i class="mx-vu" aria-label="envoyé">✓✓</i> ' : "") + (code ? 'Code <b class="mx-code">' + code + "</b>" : h(m.texte)) + "</span></span>" +
+      '<span class="sx-fin"><small>' + quand(m.t) + "</small>" + (x.nl ? '<b class="mx-badge" aria-label="' + x.nl + ' nouveau' + (x.nl > 1 ? "x" : "") + '">' + compte(x.nl) + "</b>" : "") + "</span></button>";
   }
 
   function vueListe(app, d, S) {
@@ -142,7 +143,11 @@
       const j = jour(m.t);
       if (j !== jp) { jp = j; fil += '<p class="sx-jour">' + h(j) + "</p>"; }
       if (k === premierNeuf) fil += '<p class="mx-nouveaux" data-mx-nouveaux="1"><span>' + x.nl + " nouveau" + (x.nl > 1 ? "x" : "") + " message" + (x.nl > 1 ? "s" : "") + "</span></p>";
-      fil += '<p class="sx-bulle mx-bulle' + (m.moi ? " moi" : "") + (m.n && !m.n.lu ? " neuf" : "") + '">' + texteMsg(m.texte) + "<small>" + hm(m.t) + "</small></p>";
+      const prec = x.fil[k - 1], suiv = x.fil[k + 1];
+      const suite = prec && !!prec.moi === !!m.moi && jour(prec.t) === j && m.t - prec.t < 5 * 6e4 && k !== premierNeuf;
+      const fin = !(suiv && !!suiv.moi === !!m.moi && jour(suiv.t) === j && suiv.t - m.t < 5 * 6e4);
+      fil += '<p class="sx-bulle mx-bulle' + (m.moi ? " moi" : "") + (m.n && !m.n.lu ? " neuf" : "") + (suite ? " suite" : "") + (fin ? " fin" : "") + '">' +
+        '<span class="mx-txt">' + texteMsg(m.texte) + '</span><small>' + hm(m.t) + (m.moi ? ' <i class="mx-vu" aria-label="envoyé">✓✓</i>' : "") + "</small></p>";
     });
     const reps = reponses(app, { fil: x.fil });
     c.reps = reps; // utilisé par data-es-rep (envoi d'Astra)
@@ -151,7 +156,7 @@
     const ia = A.secret && A.secret() && A.messages && A.messages.reponsesIA;
     return '<div class="sx-conv">' +
       '<header class="sx-conv-tete mx-conv-tete"><button type="button" class="sx-retour" data-mx-retour="1" aria-label="Retour">‹</button>' + avatar(c.qui, 0) +
-      '<span class="sx-txt"><b>' + h(c.qui) + "</b><small>" + x.fil.length + " message" + (x.fil.length > 1 ? "s" : "") + " · " + JOURS + " derniers jours</small></span>" +
+      '<span class="sx-txt"><b>' + h(c.qui) + "</b><small>" + (function () { const r = [...x.fil].reverse().find(m => !m.moi); return r ? "Dernier message " + (quand(r.t).includes(":") ? "à " : "") + quand(r.t) : cfg.nom; })() + "</small></span>" +
       '<span class="mx-actions">' + appels + (app !== "sms" ? '<button type="button" class="mx-appel" data-es-app="' + app + '" aria-label="Ouvrir ' + cfg.nom + '" title="Ouvrir ' + cfg.nom + '">↗</button>' : "") + "</span></header>" +
       '<div class="sx-fil" data-sx-fil="1">' + fil + "</div>" +
       '<footer class="sx-pied">' +
@@ -160,7 +165,10 @@
         REACTIONS.map(r => '<button type="button" data-es-reac="' + i + ":" + r + '">' + r + "</button>").join("") +
         (ia ? '<button type="button" class="mx-ia" data-es-pourmoi="' + i + '">✦ Pour moi</button>' : "") +
         (x.nl ? '<button type="button" class="sx-lu" data-es-lu1="' + i + '">✓ Lu</button>' : "") + "</nav>" +
-        '<form class="es-ecrire sx-ecrire" data-es-ecrire="' + i + '"><input type="text" placeholder="Répondre à ' + h(String(c.qui).split(" ")[0]) + '…" aria-label="Votre réponse" autocomplete="off" value="' + h(S.brouillon[fold(c.qui)] || "") + '" data-mx-brouillon="' + h(fold(c.qui)) + '"><button type="submit" aria-label="Envoyer">➤</button></form>'
+        '<div class="mx-emojis" hidden>' + EMOJIS.map(e => '<button type="button" data-mx-emo="' + e + '">' + e + "</button>").join("") + "</div>" +
+        '<form class="es-ecrire sx-ecrire mx-saisie" data-es-ecrire="' + i + '"><button type="button" class="mx-emo-btn" data-mx-emoji="1" aria-label="Émojis">☺</button>' +
+        '<input type="text" placeholder="Message" aria-label="Votre réponse à ' + h(c.qui) + '" autocomplete="off" value="' + h(S.brouillon[fold(c.qui)] || "") + '" data-mx-brouillon="' + h(fold(c.qui)) + '">' +
+        '<button type="button" class="mx-micro" data-mx-micro="1" aria-label="Dicter à Astra">🎙</button><button type="submit" class="mx-envoyer" aria-label="Envoyer">➤</button></form>'
         : '<p class="sx-note">' + (x.service ? "Ce service n’accepte pas de réponse." : "Astra ne peut pas répondre à ce contact depuis ici.") + "</p>") +
       "</footer></div>";
   }
@@ -214,6 +222,17 @@
     if (ou) { ev.stopPropagation(); S.fil = ou.dataset.mxOuvre; S.bas = true; A.haptique && A.haptique("geste"); maj(app); return; }
     if (ev.target.closest("[data-mx-retour]")) { ev.stopPropagation(); S.fil = ""; S.focus = false; maj(app); return; }
     if (ev.target.closest("[data-es-rep],[data-es-reac]")) S.bas = true; // l'envoi lui-même est fait par Astra
+    const champ = () => document.querySelector("#espaces .es-feuille.es-" + app + " [data-mx-brouillon]");
+    if (ev.target.closest("[data-mx-emoji]")) { ev.stopPropagation(); const z = document.querySelector("#espaces .es-feuille.es-" + app + " .mx-emojis"); if (z) z.hidden = !z.hidden; return; }
+    const emo = ev.target.closest("[data-mx-emo]");
+    if (emo) { ev.stopPropagation(); const c = champ(); if (c) { c.value += emo.dataset.mxEmo; c.dispatchEvent(new Event("input", { bubbles: true })); c.focus(); } return; }
+    if (ev.target.closest("[data-mx-micro]")) {
+      ev.stopPropagation();
+      const c = champ(); if (!c) return;
+      const ok = A.voix && A.voix.ecouter && A.voix.ecouter(t => { c.value = (c.value ? c.value + " " : "") + t; c.dispatchEvent(new Event("input", { bubbles: true })); c.focus(); });
+      if (!ok) c.focus();
+      return;
+    }
   }, true);
   document.addEventListener("scroll", ev => {
     const t = ev.target; if (!(t instanceof Element)) return;
