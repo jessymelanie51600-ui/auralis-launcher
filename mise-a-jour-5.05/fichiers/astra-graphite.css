@@ -264,3 +264,134 @@ html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app nav.dock{
 html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app :is(.cx-bloc,.uc-astra,#nx-bande,#cx-journee,.fi-intel,.uc-tete){
   background:linear-gradient(165deg,#ffffff 0%,#f7f8fa 55%,#eef1f7 100%)!important}
 html.theme-graphite:not(#z):not(#zz):not(#zzz) body #vue-accueil .cx-bloc.cx-replie::after{background:linear-gradient(165deg,#ffffff 0%,#f5f6f9 60%,#ecf0f8 100%)!important}
+
+/* ================================================================= CLAIR FUTURISTE
+ * Plus aucune couleur d'origine : tout en verre clair, dégradés fondus bleu → violet → cyan. */
+html.theme-graphite{
+  --q-grad:linear-gradient(135deg,#4f7cff 0%,#8b5cf6 55%,#22c8e8 100%);
+  --q-grad-doux:linear-gradient(135deg,rgba(79,124,255,.14),rgba(139,92,246,.10) 55%,rgba(34,200,232,.12));
+  --q-verre:linear-gradient(160deg,rgba(255,255,255,.92) 0%,rgba(244,247,255,.78) 55%,rgba(236,241,255,.72) 100%);
+  --q-bord:rgba(255,255,255,.85);
+  --q-ombre:0 1px 0 rgba(255,255,255,.9) inset,0 1px 2px rgba(40,50,90,.06),0 14px 34px -16px rgba(60,80,160,.28);
+  --nc:#4f7cff!important;--nc2:#8b5cf6!important;
+}
+/* fond : aurore claire fondue */
+html.theme-graphite:not(#z):not(#zz):not(#q1) body #app{background:
+  radial-gradient(60% 38% at 100% 0%,rgba(139,92,246,.18),transparent 70%),
+  radial-gradient(55% 35% at 0% 22%,rgba(79,124,255,.16),transparent 70%),
+  radial-gradient(70% 40% at 80% 70%,rgba(34,200,232,.12),transparent 70%),
+  radial-gradient(60% 40% at 10% 100%,rgba(139,92,246,.10),transparent 70%),
+  linear-gradient(180deg,#f7f8fc 0%,#eef1f8 55%,#e6eaf4 100%)!important}
+html.theme-graphite:not(#z):not(#zz):not(#q1) body #app #astra-interface{--nc:#4f7cff!important;--nc2:#8b5cf6!important}
+
+/* les anciens éléments graphite foncé deviennent du verre clair */
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app :is(#astra-interface,.as-tete,#vers-cerveau,#vocal){
+  background:var(--q-verre)!important;border:1px solid var(--q-bord)!important;box-shadow:var(--q-ombre)!important;
+  -webkit-backdrop-filter:blur(22px) saturate(1.5)!important;backdrop-filter:blur(22px) saturate(1.5)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app :is(#astra-interface,.as-tete,#vers-cerveau,#vocal) :is(b,strong,span,p,div,em,u,label,button,i,small){color:var(--g-texte)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app :is(#astra-interface,.as-tete,#vers-cerveau,#vocal) :is(small,.ai-dit,#as-etat,#cerveau-dernier){color:var(--g-doux)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app #astra-interface .gu-jauge{background:rgba(255,255,255,.6)!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:inset 0 1px 3px rgba(40,50,90,.06)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app #astra-interface svg text{fill:var(--g-texte)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app :is(#astra-interface,#f1-ers,.ul,.uc-tete) svg :is(circle,path)[stroke]:not([stroke="none"]){stroke:#6d7cff!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app #astra-interface .ai-facteurs span{background:var(--q-grad-doux)!important;border:1px solid rgba(79,124,255,.25)!important;color:#3b4fd0!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app :is(.ai-dit>i,.uc-astra>i,i[style*="216"]){background:var(--q-grad)!important}
+/* titre ASTRA en dégradé */
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app .as-tete .as-id>b{background:var(--q-grad)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app .as-tete .as-parler{background:var(--q-grad)!important;border:0!important;box-shadow:0 8px 18px -8px rgba(79,124,255,.7)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app .as-tete .as-parler span{color:#fff!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app .as-tete .as-parler i{background:#fff!important;box-shadow:none!important}
+
+/* barre du bas : verre clair */
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app nav.dock{background:var(--q-verre)!important;border:1px solid var(--q-bord)!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 18px 40px -18px rgba(60,80,160,.35)!important;-webkit-backdrop-filter:blur(26px) saturate(1.6)!important;backdrop-filter:blur(26px) saturate(1.6)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app nav.dock *{color:var(--g-doux)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app nav.dock .dock-msg{background:rgba(255,255,255,.45)!important;border:1px solid rgba(255,255,255,.8)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app nav.dock>.dock-fixe.actif{background:var(--q-grad-doux)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app nav.dock>.dock-fixe.actif *{color:#3b4fd0!important}
+/* icônes : verre clair, pictogramme graphite, lueur de la plateforme fondue dessous */
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app .dock-msg .ic-app{
+  background:linear-gradient(155deg,rgba(255,255,255,.98) 0%,rgba(240,244,255,.85) 60%,rgba(228,234,252,.8) 100%)!important;border:1px solid rgba(255,255,255,.95)!important;
+  box-shadow:inset 0 1px 0 #fff,inset 0 -6px 12px -8px rgba(60,80,160,.18),0 8px 18px -10px rgba(60,80,160,.45)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app .dock-msg .ic-app,html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app .dock-msg .ic-app svg{color:#2b3040!important;filter:none!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app .dock-msg .ic-app svg [fill="#101012"]{fill:#f2f5ff!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app .dock-msg .ic-app::before{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,0))!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app .dock-msg .ic-app::after{opacity:.35!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app .dock-msg button.fi-urgent .ic-app{box-shadow:inset 0 1px 0 #fff,0 0 0 2px rgba(255,255,255,.9),0 0 0 4px color-mix(in srgb,var(--pf) 55%,transparent),0 10px 22px -8px var(--pf)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app .dock-msg button.fi-urgent span{color:#2b3040!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app :is(nav.dock u,nav.dock b,nav.dock .pastille,.mx-badge,.sx-fin em){background:var(--q-grad)!important;color:#fff!important;border:2px solid #fff!important}
+/* orbe d'Astra : sphère claire et irisée au lieu de la sphère noire */
+html.theme-graphite:not(#z):not(#q1) body #app .orbe-vivant{opacity:0!important}
+/* Astra vivante et numérique : noyau lumineux, halo qui tourne, trame qui défile */
+html.theme-graphite:not(#z):not(#q1) body #app .orbe{position:relative!important;border-radius:50%!important;overflow:hidden!important;isolation:isolate;
+  background:radial-gradient(circle at 50% 50%,#ffffff 0%,#e3e9ff 16%,#9fb1ff 34%,#6a6cf6 56%,#3b2fb8 76%,#14183a 100%)!important;
+  box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 18px 2px rgba(79,124,255,.45),0 0 40px 6px rgba(139,92,246,.25)!important;
+  animation:q-pouls 3.4s ease-in-out infinite!important}
+html.theme-graphite:not(#z):not(#q1) body #app .orbe::before{content:""!important;position:absolute!important;inset:-35%!important;z-index:1;border-radius:0!important;
+  background:conic-gradient(from 0deg,transparent 0 52%,rgba(34,200,232,.95) 62%,transparent 70%,transparent 78%,rgba(139,92,246,.9) 88%,transparent 96%)!important;
+  mix-blend-mode:screen;animation:q-tour 2.6s linear infinite!important;opacity:1!important;filter:none!important}
+html.theme-graphite:not(#z):not(#q1) body #app .orbe::after{content:""!important;position:absolute!important;inset:0!important;z-index:2;border-radius:50%!important;
+  background:repeating-linear-gradient(180deg,rgba(255,255,255,.22) 0 1px,transparent 1px 4px),radial-gradient(circle at 34% 28%,rgba(255,255,255,.85),transparent 34%)!important;
+  background-size:100% 8px,100% 100%!important;mix-blend-mode:overlay;animation:q-trame 1.6s linear infinite!important;opacity:1!important}
+html.theme-graphite:not(#z):not(#q1) body #app .orbe>i{position:absolute!important;z-index:3;inset:12%!important;border-radius:50%!important;background:none!important;
+  border:1px solid rgba(255,255,255,.55)!important;animation:q-orbite 4s linear infinite!important;box-shadow:none!important}
+html.theme-graphite:not(#z):not(#q1) body #app .orbe>i:nth-of-type(2){inset:26%!important;border-color:rgba(34,200,232,.7)!important;animation-duration:3s!important;animation-direction:reverse!important}
+html.theme-graphite:not(#z):not(#q1) body #app .orbe>i:nth-of-type(3){inset:40%!important;background:#fff!important;border:0!important;box-shadow:0 0 12px 4px rgba(255,255,255,.9),0 0 24px 8px rgba(79,124,255,.7)!important;animation:q-coeur 1.7s ease-in-out infinite!important}
+html.theme-graphite:not(#z):not(#q1) body #app .orbe>em{z-index:4}
+/* quand Astra parle : le cœur bat plus vite et le halo s'accélère */
+html.theme-graphite:not(#z):not(#q1) body.parle #app .orbe::before{animation-duration:1.1s!important}
+html.theme-graphite:not(#z):not(#q1) body.parle #app .orbe>i:nth-of-type(3){animation-duration:.7s!important}
+@keyframes q-tour{to{transform:rotate(360deg)}}
+@keyframes q-trame{from{background-position:0 0,0 0}to{background-position:0 8px,0 0}}
+@keyframes q-orbite{from{transform:rotate(0) scaleX(1)}50%{transform:rotate(180deg) scaleX(.82)}to{transform:rotate(360deg) scaleX(1)}}
+@keyframes q-coeur{0%,100%{transform:scale(.85);opacity:.85}50%{transform:scale(1.15);opacity:1}}
+@keyframes q-pouls{0%,100%{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 16px 2px rgba(79,124,255,.4),0 0 34px 4px rgba(139,92,246,.2)}
+  50%{box-shadow:0 0 0 2px rgba(255,255,255,.95),0 0 26px 6px rgba(79,124,255,.6),0 0 56px 12px rgba(34,200,232,.28)}}
+@media (prefers-reduced-motion:reduce){html.theme-graphite body #app .orbe,html.theme-graphite body #app .orbe::before,html.theme-graphite body #app .orbe::after,html.theme-graphite body #app .orbe>i{animation:none!important}}
+html.theme-graphite:not(#z):not(#q1) body #app :is(.dock-cerveau,.ile-astra) .orbe{border-radius:50%;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 10px 26px -8px rgba(79,124,255,.55)!important}
+
+/* accents : dégradé fondu partout où il y avait de l'or ou du noir */
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app :is(.niveaux-astra button.on,.sx-onglets button.on,.mx-onglets button.on){background:var(--q-grad)!important;border-color:transparent!important;box-shadow:0 8px 18px -10px rgba(79,124,255,.8)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app :is(#saisie,#saisie-accueil) .rond,html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app .es-ecrire :is(button[type=submit],.rond){
+  background:var(--q-grad)!important;box-shadow:0 8px 16px -8px rgba(79,124,255,.8)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app .uc-mastra+*,html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app [class*="progres"] i{background:var(--q-grad)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app :is(#astra-interface,#cx-journee,.as-tete,.fi-intel)::before{background:var(--q-grad)!important;opacity:.9}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app :is(.cx-bloc,.uc-astra,#nx-bande,#cx-journee,.fi-intel,.uc-tete,.sx-ligne,.mx-ligne){
+  background:var(--q-verre)!important;border:1px solid var(--q-bord)!important;box-shadow:var(--q-ombre)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #vue-accueil .cx-bloc.cx-replie::after{background:var(--q-verre)!important;border:1px solid var(--q-bord)!important;box-shadow:var(--q-ombre)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app .uc-salut,html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app .uc-tuile small{background:var(--q-grad);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent}
+
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app :is(nav.dock u,nav.dock b,nav.dock .pastille,.mx-badge){outline:0!important}
+
+/* bulle parlée : la même Astra vivante (au lieu de l'hexagone sombre) et une onde aux couleurs fondues */
+html.theme-graphite:not(#z):not(#zz):not(#q1) body #app #vocal .vocal-orbe{position:relative!important;flex:0 0 auto;width:44px!important;height:44px!important;border-radius:50%!important;overflow:hidden!important;clip-path:none!important;
+  background:radial-gradient(circle at 50% 50%,#ffffff 0%,#e3e9ff 16%,#9fb1ff 34%,#6a6cf6 56%,#3b2fb8 76%,#14183a 100%)!important;border:0!important;
+  box-shadow:0 0 0 2px #fff,0 0 16px 2px rgba(79,124,255,.45)!important;animation:q-pouls 3.4s ease-in-out infinite!important}
+html.theme-graphite:not(#z):not(#zz):not(#q1) body #app #vocal .vocal-orbe::before{content:""!important;position:absolute!important;inset:-35%!important;
+  background:conic-gradient(from 0deg,transparent 0 52%,rgba(34,200,232,.95) 62%,transparent 70%,transparent 78%,rgba(139,92,246,.9) 88%,transparent 96%)!important;
+  mix-blend-mode:screen;animation:q-tour 1.4s linear infinite!important;clip-path:none!important}
+html.theme-graphite:not(#z):not(#zz):not(#q1) body #app #vocal .vocal-orbe>i{position:absolute!important;inset:36%!important;border-radius:50%!important;background:#fff!important;clip-path:none!important;border:0!important;
+  box-shadow:0 0 10px 3px rgba(255,255,255,.9),0 0 20px 6px rgba(79,124,255,.6)!important;animation:q-coeur .8s ease-in-out infinite!important}
+html.theme-graphite:not(#z):not(#zz):not(#q1) body #app #vocal .vocal-orbe>i+i{inset:14%!important;background:none!important;border:1px solid rgba(255,255,255,.6)!important;box-shadow:none!important;animation:q-orbite 3s linear infinite!important}
+/* l'onde dessinée par l'appli est dorée : on la teinte au bleu-violet d'Astra */
+html.theme-graphite:not(#z):not(#zz):not(#q1) body #app #vocal-onde{filter:hue-rotate(195deg) saturate(1.8) brightness(.95)!important}
+
+/* icônes : dégradé aux vraies couleurs de chaque messagerie, pictogramme blanc, reflet de verre */
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body #app .dock-msg button .ic-app{border:1px solid rgba(255,255,255,.55)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -8px 14px -8px rgba(0,0,0,.25),0 10px 20px -10px var(--pf,#4f7cff)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body #app .dock-msg button[data-pf=whatsapp] .ic-app{background:linear-gradient(160deg,#5ef08a 0%,#25d366 45%,#128c4a 100%)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body #app .dock-msg button[data-pf=messenger] .ic-app{background:linear-gradient(200deg,#ff6a8a 0%,#a33bff 45%,#0a7cff 100%)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body #app .dock-msg button[data-pf=snap] .ic-app{background:linear-gradient(160deg,#fffb7a 0%,#fffc00 45%,#f2c400 100%)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body #app .dock-msg button[data-pf=sms] .ic-app{background:linear-gradient(160deg,#7cc0ff 0%,#3b8cff 50%,#1a5fd6 100%)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body #app .dock-msg button[data-pf=instagram] .ic-app{background:linear-gradient(45deg,#feda75 0%,#fa7e1e 25%,#d62976 50%,#962fbf 75%,#4f5bd5 100%)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body #app .dock-msg button[data-pf=telegram] .ic-app{background:linear-gradient(160deg,#5fd0ff,#229ed9 55%,#1679b8)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body #app .dock-msg button[data-pf=post] .ic-app{background:linear-gradient(160deg,#5aa2ff 0%,#1877f2 50%,#0b55c4 100%)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body #app .dock-msg button .ic-app,html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body #app .dock-msg button .ic-app svg{color:#fff!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body #app .dock-msg button[data-pf=snap] .ic-app,html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body #app .dock-msg button[data-pf=snap] .ic-app svg{color:#fff!important;filter:drop-shadow(0 0 1px rgba(0,0,0,.55))!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body #app .dock-msg button .ic-app svg [fill="#101012"]{fill:rgba(0,0,0,.25)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body #app .dock-msg button .ic-app::before{background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0))!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body #app .dock-msg button .ic-app::after{display:none!important}
+/* derniers éléments dorés (notifications, radio) */
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app .un-l>i{color:#fff!important;border-color:transparent!important;background:var(--q-grad)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1) body #app :is(.ar-marque em,#ar-src,.ar-bouton>i,.ar-recherche>i){background:var(--q-grad)!important;color:#fff!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body #app .dock-msg button .ic-app svg *{color:#fff!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body #app .dock-msg button[data-post] .ic-app{background:linear-gradient(160deg,#5aa2ff 0%,#1877f2 50%,#0b55c4 100%)!important;--pf:#1877f2}
