@@ -250,3 +250,17 @@ html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app :is(.mx-onglets,.sx-ong
 html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app :is(.mx-onglets,.sx-onglets) button.on b{background:rgba(255,255,255,.18)!important;color:#fff!important}
 html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app .mx-onglets button.on{background:linear-gradient(160deg,#3a3f46,#22252a)!important;border-color:transparent!important}
 html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app .mx-onglets button.on span{color:#fff!important}
+
+/* ---------------------------------------------------------------- couleurs fondues : graphite et bleu d'Astra se mélangent */
+html.theme-graphite:not(#z):not(#zz) body #app{background:
+  radial-gradient(70% 40% at 100% 0%,rgba(79,124,255,.16),transparent 70%),
+  radial-gradient(60% 35% at 0% 30%,rgba(124,157,255,.10),transparent 70%),
+  radial-gradient(80% 45% at 50% 105%,rgba(37,40,45,.22),transparent 70%),
+  linear-gradient(180deg,#f3f4f7 0%,#e7e9ee 50%,#d6dae1 100%)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app :is(#astra-interface,.as-tete,#vers-cerveau){
+  background:radial-gradient(90% 120% at 100% 0%,rgba(79,124,255,.28),transparent 60%),linear-gradient(160deg,#33373e,#202327)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app nav.dock{
+  background:radial-gradient(60% 140% at 50% 0%,rgba(79,124,255,.18),transparent 70%),linear-gradient(180deg,#30343a,#1f2226)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app :is(.cx-bloc,.uc-astra,#nx-bande,#cx-journee,.fi-intel,.uc-tete){
+  background:linear-gradient(165deg,#ffffff 0%,#f7f8fa 55%,#eef1f7 100%)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #vue-accueil .cx-bloc.cx-replie::after{background:linear-gradient(165deg,#ffffff 0%,#f5f6f9 60%,#ecf0f8 100%)!important}
