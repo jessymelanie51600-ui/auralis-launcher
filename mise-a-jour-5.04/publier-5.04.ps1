@@ -130,8 +130,28 @@ if ($liens.Count) { $h = $h.Insert($posL, $nl + ($liens -join $nl)) }
 Ecrire $ixP $h
 Ok "index.html : $($liens.Count) <link> et $($scrip.Count) <script> ajoutés"
 
+# build.gradle (astra-natif) : la tâche preparerWeb ne copie dans l'APK qu'une liste fixe de fichiers web.
+# On y ajoute les 20 fichiers 5.04, sinon ils ne sont pas embarqués.
+$gradle = Get-ChildItem -Path $Racine -Recurse -Depth 4 -Filter 'build.gradle' -ErrorAction SilentlyContinue |
+    Where-Object { $_.FullName -notmatch $Exclus -and (Select-String -Path $_.FullName -Pattern 'preparerWeb' -Quiet) } | Select-Object -First 1
+if (-not $gradle) { Arreter "build.gradle contenant la tâche preparerWeb introuvable (astra-natif\app\build.gradle)." }
+$g = Lire $gradle.FullName
+$avant = "'spotify-retour.html','sw.js','version.json')"
+$ajout = (@($Css | ForEach-Object { "'$_.css'" }) + @($Js | ForEach-Object { "'js/$_.js'" })) -join ','
+if ($g.Contains("'js/astra-optimiseur.js'")) {
+    Ok "build.gradle : les fichiers 5.04 sont déjà dans la liste copiée dans l'APK"
+} elseif ($g.Contains($avant)) {
+    $sg = Join-Path $Racine 'sauvegardes\build.gradle-avant-5.04'
+    if (-not (Test-Path $sg)) { New-Item -ItemType Directory -Force (Split-Path $sg) | Out-Null; Copy-Item $gradle.FullName $sg }
+    Ecrire $gradle.FullName ($g.Replace($avant, "'spotify-retour.html','sw.js','version.json',$ajout)"))
+    Ok "build.gradle : 20 fichiers 5.04 ajoutés à la liste copiée dans l'APK (sauvegarde : $sg)"
+} else {
+    Arreter "build.gradle : la liste 'index.html','style.css',... de preparerWeb n'a pas la forme attendue. Rien n'a été modifié dans build.gradle."
+}
+
 # ---------------------------------------------------------------- 3. Compilation
 $dernierFichier = (Get-ChildItem $App -Recurse -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime
+if ($gradle.LastWriteTime -gt $dernierFichier) { $dernierFichier = (Get-Item $gradle.FullName).LastWriteTime }
 $apkPret = Get-ChildItem -Path $Racine -Recurse -Filter 'Astra*5.04*.apk' -ErrorAction SilentlyContinue |
     Where-Object { $_.Length -gt 200KB -and $_.FullName -notmatch '\\sauvegardes?\\' -and $_.LastWriteTime -gt $dernierFichier } |
     Sort-Object LastWriteTime -Descending | Select-Object -First 1
