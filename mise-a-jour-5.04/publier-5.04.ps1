@@ -55,7 +55,8 @@ $apps = @(Get-ChildItem -Path $Racine -Recurse -Depth 6 -Filter 'index.html' -Er
     Where-Object { $_.FullName -notmatch $Exclus -and (Test-Path (Join-Path $_.DirectoryName 'js\tout.js')) -and (Test-Path (Join-Path $_.DirectoryName 'refonte.css')) } |
     ForEach-Object DirectoryName)
 if ($apps.Count -eq 0) { Arreter "Dossier de l'appli (index.html + refonte.css + js\tout.js) introuvable sous $Racine." }
-$App = Choisir $apps "dossiers d'appli"
+$apps = @($apps | Sort-Object { $_ -match '\\assets\\' })   # les copies extraites d'anciens APK en dernier
+$App = Choisir $apps "dossiers d'appli (prenez celui du projet, pas une copie Astra-x.xx\assets)"
 Ok "Dossier de l'appli : $App"
 
 # ---------------------------------------------------------------- 1. Téléchargement de la mise à jour
@@ -78,12 +79,14 @@ Ok "20 fichiers + version.json + sw.js récupérés"
 
 # ---------------------------------------------------------------- 2. Sauvegarde puis application
 Etape "Sauvegarde de l'appli"
-$dejaSauv = Get-ChildItem (Join-Path $Racine 'sauvegardes') -Directory -Filter 'appli-avant-5.04-*' -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -First 1
+# nom de sauvegarde propre à chaque dossier d'appli (ex. astra-app), pour ne jamais confondre deux dossiers
+$Marque = ((Split-Path (Split-Path $App) -Leaf) + '-' + (Split-Path $App -Leaf)) -replace '[^A-Za-z0-9._-]', '_'
+$dejaSauv = Get-ChildItem (Join-Path $Racine 'sauvegardes') -Directory -Filter "appli-avant-5.04-$Marque-*" -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -First 1
 if ($dejaSauv) {
     $Sauv = $dejaSauv.FullName
     Ok "Sauvegarde déjà faite lors d'un premier passage : $Sauv"
 } else {
-    $Sauv = Join-Path $Racine ("sauvegardes\appli-avant-5.04-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+    $Sauv = Join-Path $Racine ("sauvegardes\appli-avant-5.04-$Marque-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
     New-Item -ItemType Directory -Force (Split-Path $Sauv) | Out-Null
     Copy-Item $App $Sauv -Recurse
     Ok "Copie : $Sauv"
