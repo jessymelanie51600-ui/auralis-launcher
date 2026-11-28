@@ -162,6 +162,18 @@
   }
   attendre(() => document.body, () => new MutationObserver(() => { const f = document.getElementById("bulle-maj"); if (f && !f.classList.contains("cache")) themesMaj(); }).observe(document.body, { childList: true, subtree: true }));
 
+  /* ---------- 7. Hors connexion : la carte prévient au lieu de lever une erreur ---------- */
+  let dernierAvisCarte = 0;
+  window.addEventListener("unhandledrejection", ev => {
+    const m = String((ev.reason && ev.reason.message) || ev.reason || "");
+    if (!/biblioth[eè]que de carte injoignable/i.test(m)) return;
+    ev.preventDefault();                                   // erreur connue et attendue sans réseau : on la gère
+    if (Date.now() - dernierAvisCarte > 60e3) {
+      dernierAvisCarte = Date.now();
+      try { A.cerveau && A.cerveau.dire && A.cerveau.dire("La carte a besoin d’Internet. Je la charge dès que la connexion revient."); } catch (e) {}
+    }
+  });
+
   /* ---------- 4. Léger par défaut (une seule fois) ---------- */
   // après le démarrage complet d'Astra (son état est rechargé pendant l'initialisation)
   attendre(() => A.etat && A.etat.reglages && A.leger && A.optim && document.body.dataset.vue, () => setTimeout(() => {
