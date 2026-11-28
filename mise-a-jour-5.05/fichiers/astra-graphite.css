@@ -1,0 +1,252 @@
+/* Astra 5.05 · thème « Graphite » : clair, épuré, futuriste.
+ * Actif quand <html> porte la classe theme-graphite (par défaut ; « thème sombre » / « thème graphite » pour changer).
+ * L'accent suit la teinte d'Astra (--nc), le reste est en gris graphite. Le mode cinéma reste sombre. */
+
+html.theme-graphite{
+  --g-fond:#eceef1;
+  --g-fond2:#e4e7eb;
+  --g-carte:#f9fafb;
+  --g-carte2:#ffffff;
+  --g-creux:#eef0f3;
+  --g-filet:rgba(28,33,42,.09);
+  --g-filet2:rgba(28,33,42,.16);
+  --g-texte:#23272e;
+  --g-doux:#69707b;
+  --g-pale:#9aa1ab;
+  --g-accent:#4f7cff;
+  /* la couleur d'Astra remplace l'or partout (variables d'origine) */
+  --nc:#4f7cff!important;--nc2:#7c9dff!important;--nc-rgb:79,124,255!important;
+  --a:79,124,255!important;--amb:79,124,255!important;--neur:79,124,255!important;
+  --or:#4f7cff!important;--txt-or:#3f68e6!important;--pro-or-fort:#4f7cff!important;--ar-or:#4f7cff!important;
+  --t1:79,124,255!important;--t3:79,124,255!important;--t4:79,124,255!important;
+  --g-ombre:0 1px 1px rgba(20,25,35,.04),0 8px 24px -10px rgba(20,25,35,.14);
+  --g-graphite:#25282d;
+  --g-graphite2:#30343a;
+  --g-sur:#f2f3f5;
+  --g-sur-doux:#a7adb6;
+  /* les finitions 5.05 reprennent ces couleurs */
+  --fi-carte:var(--g-carte);
+  --fi-carte2:var(--g-carte2);
+  --fi-filet:var(--g-filet);
+  --fi-filet2:var(--g-filet2);
+  --fi-or:var(--g-accent);
+  --fi-texte:var(--g-texte);
+  --fi-doux:var(--g-doux);
+  color-scheme:light;
+}
+
+/* ---------------------------------------------------------------- fond */
+html.theme-graphite:not(#z),html.theme-graphite:not(#z) body{background:var(--g-fond)!important;background-image:none!important}
+html.theme-graphite::before,html.theme-graphite::after,html.theme-graphite body::before,html.theme-graphite body::after{display:none!important}
+html.theme-graphite:not(#z) body #app{background:
+  radial-gradient(120% 60% at 50% -10%,rgba(255,255,255,.9),transparent 60%),
+  linear-gradient(180deg,var(--g-fond),var(--g-fond2))!important;color:var(--g-texte)!important}
+/* trame futuriste discrète : une grille très fine */
+html.theme-graphite:not(#z) body #app::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:0;opacity:.5;
+  background-image:linear-gradient(rgba(28,33,42,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(28,33,42,.035) 1px,transparent 1px);
+  background-size:28px 28px;-webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%)}
+html.theme-graphite #ciel-immersif,html.theme-graphite #souffle,html.theme-graphite .ai-lueur,html.theme-graphite .ci-voile{display:none!important}
+
+/* ---------------------------------------------------------------- texte : graphite partout, accents gardés plus bas */
+html.theme-graphite:not(#z) body #app :is(b,strong,span,p,small,em,h1,h2,h3,h4,h5,h6,label,div,button,a,li,header,section,article,form,u,time):not(.cinema *):not(.pa-feuille *){color:var(--g-texte)!important;text-shadow:none!important}
+html.theme-graphite:not(#z) body #app :is(small,.discret,.es-cerveau,.uc-date,.sx-meta,.sx-note,.sx-txt>small,.mx-ligne small,#cle-etat,#as-etat,.ai-dit,.cj-vide,.un-l span){color:var(--g-doux)!important}
+html.theme-graphite:not(#z) body #app :is(h5,.es-sec,.sx-sec,.uc-salut,.ai-facteurs span,#astra-interface small,.cx-journee small,.uc-tuile small,.pa-rub small,.ul-carte-titre,.un-tete small,.sx-jour){color:var(--g-pale)!important;letter-spacing:.12em}
+html.theme-graphite:not(#z) body #app :is(input,textarea){color:var(--g-texte)!important;caret-color:var(--g-accent)}
+html.theme-graphite:not(#z) body #app :is(input,textarea)::placeholder{color:var(--g-pale)!important}
+html.theme-graphite:not(#z) body #app a{color:var(--g-accent)!important}
+
+/* ---------------------------------------------------------------- cartes et surfaces */
+html.theme-graphite:not(#z) body #app :is(#astra-interface,.cx-bloc,.uc-astra,#nx-bande,#trajet,#ul-notifs,#cx-media,#cx-journee,#vers-cerveau,
+  .as-tete,.fi-intel,.carte-matin,.pa-rub,.verre,.widget,.uc-tuile,.gu-jauge){
+  background:var(--g-carte)!important;border:1px solid var(--g-filet)!important;box-shadow:var(--g-ombre)!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.theme-graphite:not(#z) body #app .uc-tete{background:transparent!important;border:0!important;box-shadow:none!important}
+html.theme-graphite:not(#z) body #app :is(.uc-tuile,.gu-jauge){background:var(--g-creux)!important;box-shadow:none!important}
+html.theme-graphite:not(#z) body #vue-accueil .cx-bloc.cx-replie::after{background:var(--g-carte)!important;border-color:var(--g-filet)!important;color:var(--g-texte)!important;box-shadow:var(--g-ombre)}
+/* petit trait d'accent Astra sur les cartes majeures : touche futuriste */
+html.theme-graphite:not(#z) body #app :is(#astra-interface,#cx-journee,.as-tete,.fi-intel){position:relative;overflow:hidden}
+html.theme-graphite:not(#z) body #app :is(#astra-interface,#cx-journee,.as-tete,.fi-intel)::before{content:"";position:absolute;left:18px;right:18px;top:0;height:2px;border-radius:0 0 2px 2px;
+  background:linear-gradient(90deg,transparent,var(--g-accent),transparent);opacity:.75}
+html.theme-graphite:not(#z) body #app .uc-temps,html.theme-graphite:not(#z) body #app .uc-temps *{color:var(--g-texte)!important;font-weight:200}
+
+/* champs de saisie */
+html.theme-graphite:not(#z) body #app :is(#saisie,#saisie-accueil,form.es-ecrire,.saisie){background:var(--g-carte2)!important;border:1px solid var(--g-filet2)!important;box-shadow:var(--g-ombre)!important}
+html.theme-graphite:not(#z) body #app :is(#champ,#champ-accueil,#cle-cerveau-champ,.champ,.pa-texte,.cn-url){background:var(--g-creux)!important;border:1px solid var(--g-filet)!important}
+html.theme-graphite:not(#z) body #app :is(#saisie,#saisie-accueil) input{background:transparent!important;border:0!important}
+
+/* boutons */
+html.theme-graphite:not(#z) body #app :is(.bouton,#idees-autres,#cle-cerveau-ok,.as-parler,.ul-bt,.cx-replier,.cj-act button,.niveaux-astra button,.sx-onglets button,
+  .sx-retour,.sx-ext,.pa-actions button:not(.pa-pub),.mx-onglet,.es-feuille header button,.rond:not(.plein)){
+  background:var(--g-carte2)!important;border:1px solid var(--g-filet2)!important;box-shadow:none!important;color:var(--g-texte)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app :is(.niveaux-astra button.on,.sx-onglets button.on,.mx-onglet.on){background:var(--g-texte)!important;border-color:var(--g-texte)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app :is(.niveaux-astra button.on,.sx-onglets button.on,.mx-onglet.on) *{color:#fff!important}
+html.theme-graphite:not(#z) body #app .niveaux-astra button i{background:var(--g-pale)!important}
+html.theme-graphite:not(#z) body #app .niveaux-astra button.on i{background:var(--g-accent)!important}
+html.theme-graphite:not(#z) body #app :is(.rond.plein,button.plein,.saisie .rond){background:var(--g-texte)!important;border:0!important;color:#fff!important}
+html.theme-graphite:not(#z) body #app :is(.rond.plein,button.plein) *{color:#fff!important}
+html.theme-graphite:not(#z) body #app .as-parler i{background:var(--g-accent)!important;box-shadow:0 0 0 4px color-mix(in srgb,var(--g-accent) 18%,transparent)!important}
+
+/* ---------------------------------------------------------------- barre du bas et bulle d'Astra */
+html.theme-graphite:not(#z):not(#zz) body #app nav.dock{background:rgba(249,250,251,.94)!important;border:1px solid var(--g-filet)!important;
+  box-shadow:0 12px 30px -12px rgba(20,25,35,.25)!important;-webkit-backdrop-filter:blur(20px) saturate(1.4)!important;backdrop-filter:blur(20px) saturate(1.4)!important}
+html.theme-graphite:not(#z):not(#zz) body #app nav.dock *{color:var(--g-doux)!important}
+html.theme-graphite:not(#z):not(#zz) body #app nav.dock :is(.on,.actif,[aria-current]) *{color:var(--g-texte)!important}
+html.theme-graphite:not(#z):not(#zz) body #app nav.dock .dock-msg{border-bottom:1px solid var(--g-filet)!important;background:transparent!important}
+html.theme-graphite:not(#z):not(#zz) body #app #vocal{background:rgba(249,250,251,.97)!important;border:1px solid var(--g-filet)!important;box-shadow:var(--g-ombre)!important}
+html.theme-graphite:not(#z):not(#zz) body #app #vocal *{color:var(--g-texte)!important}
+html.theme-graphite:not(#z):not(#zz) body #app #vocal .vocal-etat{color:var(--g-accent)!important}
+
+/* icônes sobres : tuile claire, pictogramme graphite au trait, pastille de couleur de la plateforme */
+html.theme-graphite:not(#z):not(#zz) body #app .dock-msg .ic-app{background:var(--g-carte2)!important;border:1px solid var(--g-filet2)!important;
+  box-shadow:0 1px 1px rgba(20,25,35,.05),0 6px 14px -8px rgba(20,25,35,.3)!important;color:var(--g-texte)!important;position:relative;display:grid!important;place-items:center!important}
+html.theme-graphite:not(#z):not(#zz) body #app .dock-msg .ic-app svg{display:block!important;width:24px!important;height:24px!important;color:var(--g-texte)!important;opacity:1!important}
+html.theme-graphite:not(#z):not(#zz) body #app .dock-msg .ic-app svg [fill="#101012"]{fill:var(--g-carte2)!important}
+html.theme-graphite:not(#z):not(#zz) body #app .dock-msg .ic-app::after{content:"";position:absolute;left:50%;bottom:5px;width:14px;height:2px;margin-left:-7px;border-radius:2px;background:var(--pf,var(--g-accent))}
+html.theme-graphite:not(#z):not(#zz) body #app .dock-msg button span{color:var(--g-doux)!important;font-weight:500}
+html.theme-graphite:not(#z):not(#zz) body #app .dock-msg button u,html.theme-graphite:not(#z):not(#zz) body #app .dock-msg button b{background:var(--g-accent)!important;color:#fff!important;border:2px solid var(--g-carte2)!important}
+
+/* ---------------------------------------------------------------- panneaux (messageries, post du jour) */
+html.theme-graphite:not(#z) body :is(#espaces,#post-actu){background:rgba(236,238,241,.55)!important;-webkit-backdrop-filter:blur(8px)!important;backdrop-filter:blur(8px)!important}
+html.theme-graphite:not(#z) body :is(#espaces,#post-actu) .es-feuille{background:var(--g-fond)!important;border:1px solid var(--g-filet)!important;box-shadow:0 20px 50px -20px rgba(20,25,35,.35)!important}
+html.theme-graphite:not(#z) body :is(#espaces,#post-actu) .es-feuille>header{background:var(--g-carte2)!important;border-bottom:1px solid var(--g-filet)!important}
+html.theme-graphite:not(#z) body #app :is(.sx-ligne,.mx-ligne,.sx-tuile .sx-vignette){background:var(--g-carte2)!important;border:1px solid var(--g-filet)!important;box-shadow:var(--g-ombre)!important}
+html.theme-graphite:not(#z) body #app :is(.sx-pied,.mx-pied,.sx-onglets,.mx-onglets,.pa-actions){background:var(--g-fond)!important;border-color:var(--g-filet)!important}
+html.theme-graphite:not(#z) body #app .pa-actions{background:linear-gradient(180deg,rgba(236,238,241,0),var(--g-fond) 28%)!important}
+html.theme-graphite:not(#z) body #app :is(.sx-bulle,.mx-bulle):not(.moi){background:var(--g-carte2)!important;border:1px solid var(--g-filet)!important}
+html.theme-graphite:not(#z) body #app :is(.sx-bulle,.mx-bulle).moi{background:var(--g-texte)!important}
+html.theme-graphite:not(#z) body #app :is(.sx-bulle,.mx-bulle).moi *,html.theme-graphite:not(#z) body #app :is(.sx-bulle,.mx-bulle).moi{color:#fff!important}
+html.theme-graphite:not(#z) body #app .sx-msg-snap{background:var(--g-carte2)!important}
+/* ce qui garde sa couleur : avatars, miniatures, étiquettes, pastilles */
+html.theme-graphite:not(#z) body #app :is(.sx-av,.mx-av,.sx-vignette em,.sx-type,.sx-ligne>i,.mx-ligne>i,.pa-logo,.pa-pub),
+html.theme-graphite:not(#z) body #app :is(.sx-av,.mx-av,.sx-vignette,.pa-pub) *{color:#fff!important}
+html.theme-graphite:not(#z) body #app .sx-vignette{background:linear-gradient(150deg,hsl(var(--sx-h,230) 45% 62%),hsl(var(--sx-h,230) 50% 46%))!important}
+html.theme-graphite:not(#z) body #app .sx-tag.sx-rouge,html.theme-graphite:not(#z) body #app .sx-msg-snap span{color:#e0284a!important}
+html.theme-graphite:not(#z) body #app .sx-tag.sx-violet{color:#8b3dff!important}
+html.theme-graphite:not(#z) body #app :is(.sx-fin em,.mx-ligne em,.mx-n){background:var(--g-accent)!important;color:#fff!important}
+html.theme-graphite:not(#z) body #app .pa-texte{background:#fff!important;color:#1c1e21!important}
+
+/* ---------------------------------------------------------------- interface d'Astra */
+html.theme-graphite:not(#z) body #vue-cerveau .msg{background:var(--g-carte2)!important;border:1px solid var(--g-filet)!important;box-shadow:var(--g-ombre)!important}
+html.theme-graphite:not(#z) body #vue-cerveau .msg.moi{background:var(--g-texte)!important}
+html.theme-graphite:not(#z) body #vue-cerveau .msg.moi,html.theme-graphite:not(#z) body #vue-cerveau .msg.moi *{color:#fff!important}
+html.theme-graphite:not(#z) body #vue-cerveau .fi-intel #btn-intel span{border-color:var(--g-filet2)!important;color:var(--g-accent)!important}
+html.theme-graphite:not(#z) body #vue-cerveau .fi-intel #cle-cerveau .cle-cerveau{background:var(--g-creux)!important}
+html.theme-graphite:not(#z) body #vue-cerveau .as-tete b{letter-spacing:.28em}
+
+
+/* ---------------------------------------------------------------- graphite foncé : les éléments forts */
+html.theme-graphite:not(#z) body #app :is(#astra-interface,.as-tete,#vers-cerveau){
+  background:linear-gradient(160deg,var(--g-graphite2),var(--g-graphite))!important;border:1px solid rgba(255,255,255,.06)!important;
+  box-shadow:0 14px 30px -16px rgba(20,25,35,.55)!important}
+html.theme-graphite:not(#z) body #app :is(#astra-interface,.as-tete,#vers-cerveau) :is(b,strong,span,p,div,em,u,label,button,i){color:var(--g-sur)!important}
+html.theme-graphite:not(#z) body #app :is(#astra-interface,.as-tete,#vers-cerveau) :is(small,.ai-dit,#as-etat,#cerveau-dernier){color:var(--g-sur-doux)!important}
+html.theme-graphite:not(#z) body #app #astra-interface .gu-jauge{background:rgba(255,255,255,.05)!important;border-color:rgba(255,255,255,.07)!important;box-shadow:none!important}
+html.theme-graphite:not(#z) body #app #astra-interface svg text{fill:var(--g-sur)!important}
+html.theme-graphite:not(#z) body #app #astra-interface .ai-facteurs span{background:rgba(255,255,255,.08)!important;color:var(--g-sur)!important;border-color:rgba(255,255,255,.1)!important}
+html.theme-graphite:not(#z) body #app .as-tete .as-parler{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.12)!important}
+html.theme-graphite:not(#z) body #app #vers-cerveau #etat-cerveau{color:var(--g-accent)!important;border-color:var(--g-accent)!important}
+/* barre du bas graphite */
+html.theme-graphite:not(#z):not(#zz) body #app nav.dock{background:linear-gradient(180deg,var(--g-graphite2),var(--g-graphite))!important;border:1px solid rgba(255,255,255,.06)!important;
+  box-shadow:0 8px 20px -12px rgba(20,25,35,.35)!important}
+html.theme-graphite:not(#z):not(#zz) body #app nav.dock::before,html.theme-graphite:not(#z):not(#zz) body #app nav.dock::after{background:none!important;box-shadow:none!important}
+html.theme-graphite:not(#z):not(#zz) body #app nav.dock *{color:var(--g-sur-doux)!important}
+html.theme-graphite:not(#z):not(#zz) body #app nav.dock .dock-msg{border-bottom:1px solid rgba(255,255,255,.07)!important}
+html.theme-graphite:not(#z):not(#zz) body #app .dock-msg .ic-app{background:linear-gradient(160deg,#3a3f46,#2c3036)!important;border:1px solid rgba(255,255,255,.08)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 14px -8px rgba(0,0,0,.6)!important}
+html.theme-graphite:not(#z):not(#zz) body #app .dock-msg .ic-app,html.theme-graphite:not(#z):not(#zz) body #app .dock-msg .ic-app svg{color:var(--g-sur)!important}
+html.theme-graphite:not(#z):not(#zz) body #app .dock-msg .ic-app svg [fill="#101012"]{fill:#30343a!important}
+html.theme-graphite:not(#z):not(#zz) body #app .dock-msg button u,html.theme-graphite:not(#z):not(#zz) body #app .dock-msg button b{border-color:var(--g-graphite)!important}
+/* bulle parlée d'Astra graphite */
+html.theme-graphite:not(#z):not(#zz) body #app #vocal{background:linear-gradient(160deg,var(--g-graphite2),var(--g-graphite))!important;border:1px solid rgba(255,255,255,.06)!important}
+html.theme-graphite:not(#z):not(#zz) body #app #vocal *{color:var(--g-sur)!important}
+html.theme-graphite:not(#z):not(#zz) body #app #vocal .vocal-etat{color:var(--g-accent)!important}
+
+/* ---------------------------------------------------------------- champ de réponse des conversations */
+html.theme-graphite:not(#z):not(#zz) body #app .es-ecrire{background:var(--g-carte2)!important;border-top:1px solid var(--g-filet)!important}
+html.theme-graphite:not(#z):not(#zz) body #app .es-ecrire :is(input,textarea){background:var(--g-creux)!important;border:1px solid var(--g-filet)!important;color:var(--g-texte)!important}
+html.theme-graphite:not(#z):not(#zz) body #app .es-ecrire button[type=submit],html.theme-graphite:not(#z):not(#zz) body #app .es-ecrire .rond{background:var(--g-graphite)!important;color:#fff!important;border:0!important}
+html.theme-graphite:not(#z):not(#zz) body #app .es-ecrire button[type=submit] *{color:#fff!important}
+html.theme-graphite:not(#z):not(#zz) body #app :is(.mx-emo,.sx-reac,.es-reac,.mx-reps button,.mx-rep){background:var(--g-carte2)!important;border:1px solid var(--g-filet)!important}
+
+/* ---------------------------------------------------------------- icônes en verre (sur la barre graphite) */
+html.theme-graphite:not(#z):not(#zz) body #app .dock-msg .ic-app{
+  background:linear-gradient(155deg,rgba(255,255,255,.26) 0%,rgba(255,255,255,.08) 42%,rgba(255,255,255,.03) 100%)!important;
+  border:1px solid rgba(255,255,255,.22)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(1.6)!important;backdrop-filter:blur(14px) saturate(1.6)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -8px 14px -10px rgba(0,0,0,.45),0 10px 18px -10px rgba(0,0,0,.7)!important;overflow:hidden}
+/* reflet en haut de la tuile */
+html.theme-graphite:not(#z):not(#zz) body #app .dock-msg .ic-app::before{content:"";position:absolute;left:3px;right:3px;top:2px;height:45%;border-radius:11px 11px 50% 50%/11px 11px 14px 14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0));pointer-events:none}
+/* lueur de la couleur de la plateforme sous le verre */
+html.theme-graphite:not(#z):not(#zz) body #app .dock-msg .ic-app::after{left:6px!important;right:6px;bottom:-10px!important;width:auto!important;height:18px!important;margin:0!important;border-radius:50%!important;
+  background:var(--pf,var(--g-accent))!important;filter:blur(9px);opacity:.55}
+html.theme-graphite:not(#z):not(#zz) body #app .dock-msg .ic-app svg{position:relative;z-index:1;color:#fff!important;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+/* dock intelligent : la messagerie la plus urgente s'illumine */
+html.theme-graphite:not(#z):not(#zz) body #app .dock-msg button.fi-urgent .ic-app{border-color:color-mix(in srgb,var(--pf) 70%,white)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 0 2px color-mix(in srgb,var(--pf) 45%,transparent),0 10px 22px -8px var(--pf)!important}
+html.theme-graphite:not(#z):not(#zz) body #app .dock-msg button.fi-urgent span{color:var(--g-sur)!important;font-weight:600}
+
+/* ---------------------------------------------------------------- corrections de lisibilité sur graphite */
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app nav.dock :is(.actif,.on,[aria-current]),
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app nav.dock :is(.actif,.on,[aria-current]) *{color:#fff!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app .as-tete .as-parler{background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.18)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app .as-tete .as-parler span{color:#fff!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app nav.dock :is(u,b,.pastille){background:var(--g-accent)!important;color:#fff!important}
+
+/* ---------------------------------------------------------------- relief des cadres et widgets */
+html.theme-graphite{
+  --g-relief:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(20,25,35,.04),0 1px 2px rgba(20,25,35,.06),0 4px 10px -2px rgba(20,25,35,.06),0 18px 32px -18px rgba(20,25,35,.22);
+  --g-relief-creux:inset 0 2px 4px rgba(20,25,35,.07),inset 0 0 0 1px rgba(20,25,35,.05);
+}
+html.theme-graphite:not(#z):not(#zz) body #app :is(.cx-bloc,.uc-astra,#nx-bande,#ul-notifs,#cx-media,#cx-journee,.fi-intel,.carte-matin,.sx-ligne,.mx-ligne,#saisie-accueil,#saisie,.uc-tete){
+  background:linear-gradient(180deg,#ffffff 0%,#f6f7f9 100%)!important;box-shadow:var(--g-relief)!important;border:1px solid rgba(20,25,35,.07)!important}
+html.theme-graphite:not(#z):not(#zz) body #vue-accueil .cx-bloc.cx-replie::after{background:linear-gradient(180deg,#ffffff,#f4f5f7)!important;box-shadow:var(--g-relief)!important;border:1px solid rgba(20,25,35,.07)!important}
+/* widgets intérieurs (agenda, pas, écran, jauges) : légèrement creusés */
+html.theme-graphite:not(#z):not(#zz) body #app :is(.uc-tuile,#cle-cerveau .cle-cerveau){background:linear-gradient(180deg,#eef0f3,#f4f5f7)!important;box-shadow:var(--g-relief-creux)!important;border:0!important}
+html.theme-graphite:not(#z):not(#zz) body #app :is(.cj-act button,#idees-autres,.niveaux-astra button:not(.on),#cle-cerveau-ok)){
+  background:linear-gradient(180deg,#ffffff,#f1f3f5)!important;box-shadow:inset 0 1px 0 #fff,0 1px 2px rgba(20,25,35,.1),0 4px 10px -6px rgba(20,25,35,.2)!important;border:1px solid rgba(20,25,35,.1)!important}
+html.theme-graphite:not(#z):not(#zz) body #app :is(#astra-interface,.as-tete,#vers-cerveau){
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 2px 4px rgba(20,25,35,.12),0 20px 36px -18px rgba(20,25,35,.55)!important}
+
+/* ---------------------------------------------------------------- bas d'écran clair, dock modulable et arrondi */
+html.theme-graphite:not(#z) body #app::after{display:none!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app nav.dock{border-radius:30px!important;padding-left:6px!important;padding-right:6px!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app nav.dock .dock-msg{margin:6px 6px 0!important;padding:8px 4px 10px!important;border-radius:24px!important;
+  background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.06)!important;border-bottom:1px solid rgba(255,255,255,.06)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app .dock-msg .ic-app{border-radius:16px!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app .dock-msg .ic-app::before{border-radius:14px 14px 50% 50%/14px 14px 14px 14px!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app nav.dock>.dock-fixe,html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app nav.dock>.dock-cameleon{border-radius:18px!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app nav.dock>.dock-fixe.actif{background:rgba(255,255,255,.07)!important}
+
+/* ---------------------------------------------------------------- fond en dégradé graphite */
+html.theme-graphite:not(#z) body #app{background:
+  radial-gradient(130% 55% at 50% -8%,rgba(255,255,255,.95),transparent 62%),
+  linear-gradient(180deg,#f3f4f6 0%,#e6e8ec 45%,#d3d7dd 100%)!important}
+
+/* ---------------------------------------------------------------- aucun bouton ni case carrés : tout arrondi, en relief */
+html.theme-graphite:not(#z):not(#zz) body #app :is(.bouton,button.petit,#cle-cerveau-ok,#idees-autres,.cj-act button,.ul-bt,.cx-replier,.as-parler,.sx-onglets button,.mx-onglet,.niveaux-astra button,.es-feuille header button,.sx-retour,.sx-ext,.mx-emo,.sx-reac,.es-reac,.mx-reps button){
+  border-radius:16px!important}
+html.theme-graphite:not(#z):not(#zz) body #app :is(.es-feuille header button,.sx-retour,.sx-ext){border-radius:50%!important}
+html.theme-graphite:not(#z):not(#zz) body #app :is(input,textarea,.champ,#cle-cerveau-champ){border-radius:14px!important;box-shadow:inset 0 2px 4px rgba(20,25,35,.06)!important;border:1px solid rgba(20,25,35,.1)!important;outline:none}
+html.theme-graphite:not(#z):not(#zz) body #app :is(#saisie,#saisie-accueil){border-radius:26px!important;padding-right:6px!important}
+/* bouton d'envoi : un rond graphite en relief, flèche blanche */
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app :is(#saisie,#saisie-accueil) .rond{width:42px!important;height:42px!important;min-width:42px!important;border-radius:50%!important;transform:none!important;clip-path:none!important;
+  background:linear-gradient(160deg,#3a3f46,#22252a)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 4px 10px -4px rgba(20,25,35,.5)!important;display:grid!important;place-items:center!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app :is(#saisie,#saisie-accueil) .rond,html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app :is(#saisie,#saisie-accueil) .rond *{color:#fff!important;transform:none!important}
+/* petites pastilles carrées d'origine → rondes */
+html.theme-graphite:not(#z):not(#zz) body #app :is(.ai-ico,.sx-carre,.un-l>i){border-radius:50%!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app #astra-interface .ai-ico{background:linear-gradient(160deg,#6b8cff,#3d63f0)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)!important}
+
+/* champ de saisie : un seul cadre (pas de case dans la case) */
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app :is(#saisie,#saisie-accueil) input{background:transparent!important;border:0!important;box-shadow:none!important}
+
+/* listes de conversations : même rendu pour toutes les messageries */
+html.theme-graphite:not(#z):not(#zz) body #app :is(.mx-liste,.sx-liste,.mx-groupe,.mx-sec+div){background:transparent!important;border:0!important;box-shadow:none!important;display:flex!important;flex-direction:column!important;gap:8px!important}
+html.theme-graphite:not(#z):not(#zz) body #app .mx-ligne{border:1px solid rgba(20,25,35,.07)!important;outline:0!important;margin:0!important}
+html.theme-graphite:not(#z):not(#zz) body #app .mx-ligne.neuf,html.theme-graphite:not(#z):not(#zz) body #app .sx-ligne.neuf{border-left:3px solid var(--g-accent)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app :is(.mx-ligne em,.mx-n,.mx-bulle-n,.mx-ligne .mx-fin em,.sx-fin em){background:var(--g-accent)!important;color:#fff!important;border:0!important;box-shadow:none!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app .mx-badge{background:var(--g-accent)!important;color:#fff!important;border:0!important;box-shadow:0 2px 6px -2px color-mix(in srgb,var(--g-accent) 70%,transparent)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app :is(.mx-onglets,.sx-onglets) button b{background:color-mix(in srgb,var(--g-accent) 14%,white)!important;color:var(--g-accent)!important;border-radius:999px!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app :is(.mx-onglets,.sx-onglets) button.on b{background:rgba(255,255,255,.18)!important;color:#fff!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app .mx-onglets button.on{background:linear-gradient(160deg,#3a3f46,#22252a)!important;border-color:transparent!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz) body #app .mx-onglets button.on span{color:#fff!important}

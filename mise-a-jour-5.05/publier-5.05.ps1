@@ -1,0 +1,323 @@
+﻿# Astra 5.05 : applique la mise à jour, compile, vérifie la signature et publie la release GitHub v5.05.
+# Usage (dans PowerShell, depuis le dossier du projet) :
+#   powershell -ExecutionPolicy Bypass -File .\publier-5.05.ps1
+# Options : -Racine <dossier du projet>   -SansTest (ne demande pas de vérifier l'appli avant de publier)
+param(
+    [string]$Racine = $(if ($PSScriptRoot) { $PSScriptRoot } else { (Get-Location).Path }),
+    [switch]$SansTest
+)
+$ErrorActionPreference = 'Stop'
+$Depot      = 'jessymelanie51600-ui/auralis-launcher'
+$Version    = '5.05'
+$Tag        = 'v5.05'
+$CodeMin    = 2304   # versionCode de la 5.04 publiée
+# Empreinte SHA-256 du certificat qui signe les 5.03 et 5.04 publiées (C=FR, O=Auralis, CN=Astra)
+$CertAttendu = '6C5BAD4D5601CF04E1EBCD0B6FC622265CB1D3B9C9034E3848FE34B003325852'
+$Exclus     = '\\(sauvegardes?|build|intermediates|node_modules|\.git|\.gradle|astra-5\.05-tmp)\\'
+$Branche    = 'claude/determined-hypatia-67tv7f'   # branche où se trouve mise-a-jour-5.05
+$Utf8       = New-Object System.Text.UTF8Encoding $false
+$Debut      = Get-Date
+
+function Etape($t) { Write-Host ""; Write-Host "=== $t ===" -ForegroundColor Cyan }
+function Ok($t)    { Write-Host "  OK  $t" -ForegroundColor Green }
+function Arreter($t)  { Write-Host ""; Write-Host "ARRÊT : $t" -ForegroundColor Red; exit 1 }
+function Lire($p)  { [IO.File]::ReadAllText($p, [Text.Encoding]::UTF8) }
+function Ecrire($p, $t) { if ((Test-Path $p) -and ((Lire $p) -ceq $t)) { return }; [IO.File]::WriteAllText($p, $t, $Utf8) }
+function Trouver($nom) {
+    # cherche un outil Android : SDK habituel, PATH, puis sous le dossier du projet
+    $sdks = @($env:ANDROID_HOME, $env:ANDROID_SDK_ROOT, "$env:LOCALAPPDATA\Android\Sdk") | Where-Object { $_ -and (Test-Path "$_\build-tools") }
+    foreach ($s in $sdks) {
+        $f = Get-ChildItem "$s\build-tools" -Directory | Sort-Object { try { [version]($_.Name -replace '[^0-9.].*$','') } catch { [version]'0.0' } } -Descending |
+            ForEach-Object { Join-Path $_.FullName $nom } | Where-Object { Test-Path $_ } | Select-Object -First 1
+        if ($f) { return $f }
+    }
+    $c = Get-Command $nom -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($c) { return $c.Source }
+    return (Get-ChildItem -Path $Racine -Recurse -Depth 7 -Filter $nom -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object FullName)
+}
+function Choisir($liste, $quoi) {
+    if ($liste.Count -eq 1) { return $liste[0] }
+    Write-Host "Plusieurs $quoi trouvés :"
+    for ($i = 0; $i -lt $liste.Count; $i++) { Write-Host "  [$($i+1)] $($liste[$i])" }
+    $n = Read-Host "Numéro à utiliser"
+    return $liste[[int]$n - 1]
+}
+
+# ---------------------------------------------------------------- 0. Repérage
+Etape "Repérage du projet dans $Racine"
+$compil = @(Get-ChildItem -Path $Racine -Recurse -Depth 5 -Filter 'compiler-apk.ps1' -ErrorAction SilentlyContinue |
+    Where-Object { $_.FullName -notmatch $Exclus -and $_.Directory.Name -eq 'outils' } | ForEach-Object FullName)
+if ($compil.Count -eq 0) { Arreter "outils\compiler-apk.ps1 introuvable sous $Racine. Relancez avec -Racine '<dossier du projet>'." }
+$Compilateur = Choisir $compil 'scripts compiler-apk.ps1'
+$Projet = Split-Path (Split-Path $Compilateur)
+Ok "Script de compilation : $Compilateur"
+
+$apps = @(Get-ChildItem -Path $Racine -Recurse -Depth 6 -Filter 'index.html' -ErrorAction SilentlyContinue |
+    Where-Object { $_.FullName -notmatch $Exclus -and (Test-Path (Join-Path $_.DirectoryName 'js\tout.js')) -and (Test-Path (Join-Path $_.DirectoryName 'refonte.css')) } |
+    ForEach-Object DirectoryName)
+if ($apps.Count -eq 0) { Arreter "Dossier de l'appli (index.html + refonte.css + js\tout.js) introuvable sous $Racine." }
+$apps = @($apps | Sort-Object { $_ -match '\\assets\\' })   # les copies extraites d'anciens APK en dernier
+$App = Choisir $apps "dossiers d'appli (prenez celui du projet, pas une copie Astra-x.xx\assets)"
+Ok "Dossier de l'appli : $App"
+
+# ---------------------------------------------------------------- 1. Téléchargement de la mise à jour
+Etape "Téléchargement de mise-a-jour-5.05"
+$Tmp = Join-Path $env:TEMP 'astra-5.05-tmp'
+if (Test-Path $Tmp) { Remove-Item $Tmp -Recurse -Force }
+New-Item -ItemType Directory $Tmp | Out-Null
+[Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+Invoke-WebRequest "https://github.com/$Depot/archive/refs/heads/$Branche.zip" -OutFile (Join-Path $Tmp 'main.zip') -UseBasicParsing
+Expand-Archive (Join-Path $Tmp 'main.zip') -DestinationPath $Tmp
+$MajRacine = Get-ChildItem $Tmp -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'mise-a-jour-5.05') } | Select-Object -First 1
+if (-not $MajRacine) { Arreter "mise-a-jour-5.05 absent de la branche $Branche." }
+$Maj = Join-Path $MajRacine.FullName 'mise-a-jour-5.05'
+$F   = Join-Path $Maj 'fichiers'
+$Css = 'astra-finitions','astra-graphite'
+$Js  = 'astra-finitions'
+$Remplaces = 'js\snap-refonte.js'   # fichiers existants mis à jour
+foreach ($c in $Css) { if (-not (Test-Path "$F\$c.css")) { Arreter "Fichier manquant dans la mise à jour : $c.css" } }
+foreach ($j in $Js)  { if (-not (Test-Path "$F\js\$j.js")) { Arreter "Fichier manquant dans la mise à jour : js\$j.js" } }
+foreach ($r in $Remplaces) { if (-not (Test-Path "$F\$r")) { Arreter "Fichier manquant dans la mise à jour : $r" } }
+Ok "3 nouveaux fichiers, snap-refonte.js et version.json récupérés"
+
+# ---------------------------------------------------------------- 2. Sauvegarde puis application
+Etape "Sauvegarde de l'appli"
+# nom de sauvegarde propre à chaque dossier d'appli (ex. astra-app), pour ne jamais confondre deux dossiers
+$Marque = ((Split-Path (Split-Path $App) -Leaf) + '-' + (Split-Path $App -Leaf)) -replace '[^A-Za-z0-9._-]', '_'
+$dejaSauv = Get-ChildItem (Join-Path $Racine 'sauvegardes') -Directory -Filter "appli-avant-5.05-$Marque-*" -ErrorAction SilentlyContinue | Sort-Object Name | Select-Object -First 1
+if ($dejaSauv) {
+    $Sauv = $dejaSauv.FullName
+    Ok "Sauvegarde déjà faite lors d'un premier passage : $Sauv"
+} else {
+    $Sauv = Join-Path $Racine ("sauvegardes\appli-avant-5.05-$Marque-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
+    New-Item -ItemType Directory -Force (Split-Path $Sauv) | Out-Null
+    Copy-Item $App $Sauv -Recurse
+    Ok "Copie : $Sauv"
+}
+
+Etape "Application de LISEZ-MOI.md"
+foreach ($c in $Css) { Copy-Item "$F\$c.css" (Join-Path $App "$c.css") -Force }
+foreach ($j in $Js)  { Copy-Item "$F\js\$j.js" (Join-Path $App "js\$j.js") -Force }
+Copy-Item "$F\version.json" (Join-Path $App 'version.json') -Force
+foreach ($r in $Remplaces) { Copy-Item "$F\$r" (Join-Path $App $r) -Force }
+Ok "astra-finitions.css, astra-graphite.css, js\astra-finitions.js, js\snap-refonte.js et version.json copiés"
+
+# sw.js : on ne change que VERSION et la liste FICHIERS du fichier local
+$swP = Join-Path $App 'sw.js'
+$sw = Lire $swP
+if ($sw -notmatch "const VERSION = '[^']*';") { Arreter "sw.js : ligne const VERSION introuvable." }
+$sw = [regex]::Replace($sw, "const VERSION = '[^']*';", "const VERSION = '$Version';")
+$m = [regex]::Match($sw, "const FICHIERS = \[(.*?)\];")
+if (-not $m.Success) { Arreter "sw.js : liste FICHIERS introuvable." }
+$liste = New-Object System.Collections.Generic.List[string]
+[regex]::Matches($m.Groups[1].Value, "'([^']*)'") | ForEach-Object { $liste.Add($_.Groups[1].Value) }
+foreach ($x in (($Css | ForEach-Object { "$_.css" }) + ($Js | ForEach-Object { "js/$_.js" }))) { if (-not $liste.Contains($x)) { $liste.Add($x) } }
+$nouv = "const FICHIERS = [" + (($liste | ForEach-Object { "'$_'" }) -join ', ') + "];"
+$sw = $sw.Substring(0, $m.Index) + $nouv + $sw.Substring($m.Index + $m.Length)
+Ecrire $swP $sw
+Ok "sw.js : VERSION = '$Version', FICHIERS = $($liste.Count) fichiers"
+
+# index.html : 10 <link> après refonte.css, 10 <script> après js/tout.js (sans doublon)
+$ixP = Join-Path $App 'index.html'
+$h = Lire $ixP
+$nl = if ($h.Contains("`r`n")) { "`r`n" } else { "`n" }
+$mL = [regex]::Matches($h, '<link[^>]*href="astra-optimiseur\.css"[^>]*>')
+$mS = [regex]::Matches($h, '<script[^>]*src="js/astra-optimiseur\.js"[^>]*></script>')
+if ($mL.Count -ne 1) { Arreter "index.html : la ligne <link ... astra-optimiseur.css> (5.04) doit apparaître une seule fois (trouvée $($mL.Count) fois). La 5.04 est-elle installée ?" }
+if ($mS.Count -ne 1) { Arreter "index.html : la ligne <script src=`"js/astra-optimiseur.js`"> (5.04) doit apparaître une seule fois (trouvée $($mS.Count) fois)." }
+$liens = @($Css | Where-Object { $h -notmatch "href=`"$([regex]::Escape($_)).css`"" } | ForEach-Object { "<link rel=`"stylesheet`" href=`"$_.css`">" })
+$scrip = @($Js  | Where-Object { $h -notmatch "src=`"js/$([regex]::Escape($_)).js`"" } | ForEach-Object { "<script src=`"js/$_.js`"></script>" })
+# insertion de la fin vers le début pour garder les positions valides
+$posS = $mS[0].Index + $mS[0].Length; $posL = $mL[0].Index + $mL[0].Length
+if ($scrip.Count) { $h = $h.Insert($posS, $nl + ($scrip -join $nl)) }
+if ($liens.Count) { $h = $h.Insert($posL, $nl + ($liens -join $nl)) }
+Ecrire $ixP $h
+Ok "index.html : $($liens.Count) <link> et $($scrip.Count) <script> ajoutés"
+
+# build.gradle (astra-natif) : la tâche preparerWeb ne copie dans l'APK qu'une liste fixe de fichiers web.
+# On y ajoute les fichiers 5.05, sinon ils ne sont pas embarqués.
+$gradle = Get-ChildItem -Path $Racine -Recurse -Depth 4 -Filter 'build.gradle' -ErrorAction SilentlyContinue |
+    Where-Object { $_.FullName -notmatch $Exclus -and (Select-String -Path $_.FullName -Pattern 'preparerWeb' -Quiet) } | Select-Object -First 1
+if (-not $gradle) { Arreter "build.gradle contenant la tâche preparerWeb introuvable (astra-natif\app\build.gradle)." }
+$g = Lire $gradle.FullName
+$apres = "'js/astra-optimiseur.js')"
+$ajout = (@($Css | ForEach-Object { "'$_.css'" }) + @($Js | ForEach-Object { "'js/$_.js'" })) -join ','
+if ($g.Contains("'js/astra-finitions.js'")) {
+    Ok "build.gradle : les fichiers 5.05 sont déjà dans la liste copiée dans l'APK"
+} elseif ($g.Contains($apres)) {
+    $sg = Join-Path $Racine 'sauvegardes\build.gradle-avant-5.05'
+    if (-not (Test-Path $sg)) { New-Item -ItemType Directory -Force (Split-Path $sg) | Out-Null; Copy-Item $gradle.FullName $sg }
+    Ecrire $gradle.FullName ($g.Replace($apres, "'js/astra-optimiseur.js',$ajout)"))
+    Ok "build.gradle : 3 fichiers 5.05 ajoutés à la liste copiée dans l'APK (sauvegarde : $sg)"
+} else {
+    Arreter "build.gradle : la liste de preparerWeb ne contient pas les fichiers 5.04 ('js/astra-optimiseur.js'). Rien n'a été modifié dans build.gradle."
+}
+
+# ---------------------------------------------------------------- 3. Compilation
+$dernierFichier = (Get-ChildItem $App -Recurse -File | Sort-Object LastWriteTime -Descending | Select-Object -First 1).LastWriteTime
+$dg = (Get-Item $gradle.FullName).LastWriteTime   # date relue : build.gradle a pu être modifié juste avant
+if ($dg -gt $dernierFichier) { $dernierFichier = $dg }
+$apkPret = Get-ChildItem -Path $Racine -Recurse -Filter 'Astra*5.05*.apk' -ErrorAction SilentlyContinue |
+    Where-Object { $_.Length -gt 200KB -and $_.FullName -notmatch '\\sauvegardes?\\' -and $_.LastWriteTime -gt $dernierFichier } |
+    Sort-Object LastWriteTime -Descending | Select-Object -First 1
+if ($apkPret) {
+    Etape "Compilation"
+    Ok "Déjà compilé après les dernières modifications : $($apkPret.FullName) (on ne recompile pas)"
+    $depuis = $apkPret.LastWriteTime.AddSeconds(-1)
+} else {
+    Etape "Compilation : compiler-apk.ps1 -Version $Version"
+    Write-Host "  (si le mot de passe de la clé est demandé, tapez-le ici, dans cette fenêtre)" -ForegroundColor Yellow
+    $depuis = Get-Date
+    Push-Location $Projet
+    try { & $Compilateur -Version $Version } finally { Pop-Location }
+}
+
+# le vrai APK : récent, de taille réelle (> 200 Ko), de préférence nommé Astra*.apk
+$apk = Get-ChildItem -Path $Racine -Recurse -Filter '*.apk' -ErrorAction SilentlyContinue |
+    Where-Object { $_.LastWriteTime -ge $depuis -and $_.Length -gt 200KB -and $_.FullName -notmatch '\\(sauvegardes?|intermediates)\\' } |
+    Sort-Object @{ e = { $_.Name -notlike 'Astra*' } }, @{ e = 'LastWriteTime'; Descending = $true } | Select-Object -First 1
+if (-not $apk) { Arreter "Aucun APK de plus de 200 Ko produit par la compilation." }
+$TailleApk = $apk.Length
+$Apk = $apk.FullName
+Ok "APK : $Apk ($TailleApk octets)"
+
+# ---------------------------------------------------------------- 4. Vérifications
+Etape "Vérification de l'APK"
+$apksigner = Trouver 'apksigner.bat'
+$aapt = @((Trouver 'aapt2.exe'), (Trouver 'aapt.exe')) | Where-Object { $_ }
+
+# contenu : la 5.05 est bien embarquée
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zip = [IO.Compression.ZipFile]::OpenRead($Apk)
+try {
+    $noms = $zip.Entries | ForEach-Object FullName
+    $manque = @(($Js | ForEach-Object { "js/$_.js" }) + ($Css | ForEach-Object { "$_.css" }) | Where-Object { $n = $_; -not ($noms | Where-Object { $_ -like "assets/*/$n" -or $_ -eq "assets/$n" }) })
+    if ($manque.Count) {
+        $tj = $zip.Entries | Where-Object { $_.FullName -like 'assets/*js/tout.js' } | Select-Object -First 1
+        $tout = ''
+        if ($tj) { $sr = New-Object IO.StreamReader($tj.Open(), [Text.Encoding]::UTF8); $tout = $sr.ReadToEnd(); $sr.Close() }
+        $integres = @($manque | Where-Object { $_ -like 'js/*' -and $tout -and ((Lire (Join-Path $App ($_ -replace '/', '\'))) -split "`n" | Where-Object { $_.Trim().Length -gt 50 } | Select-Object -Skip 3 -First 1 | ForEach-Object { $tout.Contains($_.Trim()) }) })
+        Write-Host "  Fichiers de l'APK (assets) :" ; $noms | Where-Object { $_ -like 'assets/*' -and $_ -notlike 'assets/*/icones/*' } | ForEach-Object { Write-Host "    $_" }
+        Arreter "L'APK $Apk ne contient pas séparément : $($manque -join ', ').`n  Dont intégrés dans tout.js : $(if ($integres.Count) { $integres -join ', ' } else { 'aucun' })."
+    }
+    $vj = $zip.Entries | Where-Object { $_.FullName -like 'assets/*version.json' } | Select-Object -First 1
+    if ($vj) { $sr = New-Object IO.StreamReader($vj.Open(), [Text.Encoding]::UTF8); $vtxt = $sr.ReadToEnd(); $sr.Close(); if ($vtxt -notmatch '"version"\s*:\s*"5\.05"') { Arreter "version.json dans l'APK n'indique pas 5.05." } }
+} finally { $zip.Dispose() }
+Ok "Les fichiers 5.05 et version.json 5.05 sont dans l'APK"
+
+# versionName / versionCode
+$vCode = $null; $vName = $null
+foreach ($outil in $aapt) {
+    if ($outil) {
+        $l = (& $outil dump badging $Apk 2>$null | Select-String '^package:' | Select-Object -First 1)
+        if ($l) { $vCode = [int]([regex]::Match($l, "versionCode='(\d+)'").Groups[1].Value); $vName = [regex]::Match($l, "versionName='([^']*)'").Groups[1].Value; break }
+    }
+}
+if (-not $vCode) {
+    $mj = Get-ChildItem -Path $Racine -Recurse -Filter 'mise-a-jour.json' -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -gt $Debut } | Select-Object -First 1
+    if ($mj) { $o = Lire $mj.FullName | ConvertFrom-Json; $vCode = [int]$o.versionCode; $vName = $o.versionName; Write-Host "  (versionCode lu dans $($mj.FullName))" }
+}
+if (-not $vCode) { $vCode = [int](Read-Host "versionCode introuvable automatiquement (aapt absent). Tapez le versionCode affiché par la compilation"); $vName = $Version }
+if ($vName -ne $Version) { Arreter "versionName = '$vName' (attendu $Version)." }
+if ($vCode -le $CodeMin) { Arreter "versionCode = $vCode, pas supérieur à $CodeMin : le téléphone ne proposerait pas la mise à jour." }
+Ok "versionName $vName, versionCode $vCode"
+
+# signature
+$empreinte = $null; $sujet = ''
+if ($apksigner) {
+    $out = & $apksigner verify --print-certs $Apk 2>&1 | Out-String
+    if ($LASTEXITCODE -ne 0) { Arreter "apksigner : signature invalide.`n$out" }
+    $empreinte = [regex]::Match($out, 'certificate SHA-256 digest:\s*([0-9a-fA-F]+)').Groups[1].Value
+    $sujet = [regex]::Match($out, 'certificate DN:\s*(.+)').Groups[1].Value.Trim()
+}
+if (-not $empreinte) {
+    $kt = @((Get-Command keytool -ErrorAction SilentlyContinue | ForEach-Object Source), "$env:JAVA_HOME\bin\keytool.exe", "$env:ProgramFiles\Android\Android Studio\jbr\bin\keytool.exe") | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+    if (-not $kt) { Arreter "Ni apksigner ni keytool trouvés : impossible de vérifier la signature, publication annulée." }
+    $out = & $kt -printcert -jarfile $Apk 2>&1 | Out-String
+    $empreinte = [regex]::Match($out, 'SHA256:\s*([0-9A-Fa-f:]+)').Groups[1].Value
+    $sujet = [regex]::Match($out, 'Owner:\s*(.+)').Groups[1].Value.Trim()
+}
+$empreinte = ($empreinte -replace ':', '').ToUpper()
+if ($empreinte -ne $CertAttendu) {
+    Arreter "L'APK n'est PAS signé par le même certificat que la 5.03.`n  attendu : $CertAttendu (CN=Astra, O=Auralis, C=FR)`n  obtenu  : $empreinte $sujet`nLe téléphone refuserait la mise à jour. Rien n'a été publié."
+}
+Ok "Signé par le même certificat que la 5.03 : $sujet"
+Ok "SHA-256 du certificat : $empreinte"
+
+# ---------------------------------------------------------------- 5. Test
+if (-not $SansTest) {
+    Etape "Test avant publication"
+    $adb = @((Get-Command adb -ErrorAction SilentlyContinue | ForEach-Object Source), "$env:ANDROID_HOME\platform-tools\adb.exe", "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe") | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+    $tel = $false
+    if ($adb) { $tel = [bool]((& $adb devices) | Select-String "`tdevice$") }
+    if ($tel) {
+        Write-Host "  Téléphone détecté : installation de l'APK..."
+        & $adb install -r $Apk
+    } else {
+        Write-Host "  Pas de téléphone branché (USB + débogage) : ouverture de l'appli dans le navigateur."
+        Start-Process (Join-Path $App 'index.html')
+    }
+    Write-Host "  Vérifiez : accueil (cartes, thème graphite), Snapchat, WhatsApp, interface d'Astra, Post du jour, « quelles sont les nouveautés »." -ForegroundColor Yellow
+    $r = Read-Host "  Tout est bon, je publie ? (O/N)"
+    if ($r -notmatch '^[oOyY]') { Arreter "Publication annulée à votre demande. L'APK est prêt : $Apk" }
+}
+
+# ---------------------------------------------------------------- 6. Publication
+Etape "Publication de la release $Tag"
+$api = "https://api.github.com/repos/$Depot/releases/tags/$Tag"
+$existe = $null
+try { $existe = Invoke-RestMethod $api -UseBasicParsing } catch { }
+$Lien = "https://github.com/$Depot/releases/tag/$Tag"
+if ($existe) {
+    Ok "La release $Tag est déjà en ligne (publiée par compiler-apk.ps1) : $Lien"
+    $existe.assets | ForEach-Object { Write-Host "    - $($_.name) ($($_.size) octets)" }
+} else {
+    $Pub = Join-Path $Tmp 'publication'; New-Item -ItemType Directory $Pub | Out-Null
+    Copy-Item $Apk (Join-Path $Pub 'Astra.apk')
+    $vjs = Lire "$F\version.json" | ConvertFrom-Json
+    $info = [ordered]@{
+        versionCode = $vCode
+        versionName = $Version
+        version     = $Version
+        notes       = ($vjs.notes -join ' | ')
+        apk         = "https://github.com/$Depot/releases/download/$Tag/Astra.apk"
+        taille      = (Get-Item $Apk).Length
+        sha256      = (Get-FileHash $Apk -Algorithm SHA256).Hash.ToLower()
+        date        = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ss.fffZ')
+    }
+    Ecrire (Join-Path $Pub 'mise-a-jour.json') ($info | ConvertTo-Json)
+    $notes = (Lire "$Maj\NOTES-DE-VERSION-5.05.md") -split "`r?`n" | Where-Object { $_ -notmatch '^APK\s*:' }
+    Ecrire (Join-Path $Pub 'notes.md') (($notes -join "`n").Trim() + "`n")
+    Ok "mise-a-jour.json prêt (taille $($info.taille), sha256 $($info.sha256))"
+
+    $gh = Get-Command gh -ErrorAction SilentlyContinue
+    $connecte = $false
+    if ($gh) { & gh auth status *> $null; $connecte = ($LASTEXITCODE -eq 0) }
+    if ($connecte) {
+        & gh release create $Tag (Join-Path $Pub 'Astra.apk') (Join-Path $Pub 'mise-a-jour.json') --repo $Depot --target main --title "Astra $Version" --notes-file (Join-Path $Pub 'notes.md') --latest
+        if ($LASTEXITCODE -ne 0) { Arreter "gh release create a échoué. Les fichiers sont dans $Pub." }
+        Start-Sleep 3
+        $rel = Invoke-RestMethod $api -UseBasicParsing
+        Ok "Release en ligne : $($rel.html_url)"
+        $rel.assets | ForEach-Object { Write-Host "    - $($_.name) ($($_.size) octets)" }
+    } else {
+        Write-Host "  gh n'est pas installé ou pas connecté. Publication manuelle :" -ForegroundColor Yellow
+        Write-Host "   1. La page « nouvelle release » s'ouvre : Tag = $Tag, titre = Astra $Version"
+        Write-Host "   2. Collez le texte de $Pub\notes.md"
+        Write-Host "   3. Glissez Astra.apk et mise-a-jour.json depuis $Pub"
+        Write-Host "   4. Cochez « Set as the latest release » puis « Publish release »"
+        Start-Process "https://github.com/$Depot/releases/new?tag=$Tag&target=main&title=Astra%20$Version"
+        Start-Process explorer.exe $Pub
+        Write-Host "  (ou installez gh : winget install GitHub.cli ; gh auth login ; puis relancez ce script)"
+    }
+}
+
+# ---------------------------------------------------------------- 7. Résumé
+Etape "Résumé"
+Write-Host "  APK              : $Apk"
+Write-Host "  versionCode      : $vCode (versionName $Version)"
+Write-Host "  Certificat       : $sujet"
+Write-Host "  Empreinte SHA-256: $empreinte"
+Write-Host "  Release          : $Lien"
+Write-Host "  Sauvegarde       : $Sauv"
+Write-Host "  Reste à vérifier sur le téléphone : vraies notifications et conversations, micro (plus de bip), appels, GPS, Ne pas déranger." -ForegroundColor Yellow
