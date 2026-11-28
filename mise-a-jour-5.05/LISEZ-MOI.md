@@ -1,37 +1,37 @@
-# Mise à jour Astra 5.05 — finitions, thème Graphite
+# Mise à jour Astra 5.05
 
-À installer **après la 5.04** (elle s'appuie sur ses fichiers).
+À installer **après la 5.04**. Le plus simple : `publier-5.05.ps1` fait tout (sauvegarde, copie, `index.html`, `sw.js`,
+`build.gradle`, compilation, vérification de la signature, nettoyage du téléphone s'il est branché, release `v5.05`).
 
-## Ce qui change
+## Fichiers
 
-| Fichier de `fichiers/` | Où le mettre | Action |
+| Fichier de `fichiers/` | Où | Action |
 |---|---|---|
-| `astra-finitions.css`, `astra-graphite.css` | à côté de `refonte.css` | nouveaux |
-| `js/astra-finitions.js` | dans `js/` | nouveau |
-| `js/snap-refonte.js` | dans `js/` | remplace (Snapchat s'ouvre sur toutes les conversations) |
-| `version.json` | remplace | version 5.05 + notes |
+| `astra-finitions.css`, `astra-graphite.css`, `astra-ambiances.css`, `astra-lien.css` | à côté de `refonte.css` | nouveaux |
+| `js/astra-finitions.js`, `js/astra-ambiances.js`, `js/astra-lien.js` | dans `js/` | nouveaux |
+| `js/snap-refonte.js` | dans `js/` | remplace |
+| `version.json` | remplace | 5.05 + notes |
 
-`index.html` : 3 lignes, **après** les lignes 5.04, pour qu'elles restent en dernier :
+`fichiers/` contient les versions allégées (livrées), `sources/` les mêmes en version lisible.
+
+`index.html` : après les lignes 5.04 (elles doivent rester en dernier) :
 
 ```html
-<link rel="stylesheet" href="astra-optimiseur.css">
 <link rel="stylesheet" href="astra-finitions.css">
 <link rel="stylesheet" href="astra-graphite.css">
+<link rel="stylesheet" href="astra-ambiances.css">
+<link rel="stylesheet" href="astra-lien.css">
 ...
-<script src="js/astra-optimiseur.js"></script>
 <script src="js/astra-finitions.js"></script>
+<script src="js/astra-ambiances.js"></script>
+<script src="js/astra-lien.js"></script>
 ```
 
-`sw.js` : `const VERSION = '5.05';` et les 3 nouveaux fichiers dans `FICHIERS`.
+`build.gradle` (tâche `preparerWeb`) : les 7 nouveaux fichiers doivent être dans la liste copiée dans l'APK (le script le fait).
 
-`astra-natif\app\build.gradle` (tâche `preparerWeb`) : ajouter `'astra-finitions.css','astra-graphite.css','js/astra-finitions.js'`
-à la liste des fichiers copiés dans l'APK, sinon ils n'y sont pas.
+## Astra ↔ Astra
+Voir `ASTRA-A-ASTRA-FIREBASE.md` (base Firebase à créer une fois, 5 minutes).
 
-## Le plus simple
-
-`publier-5.05.ps1` fait tout : sauvegarde, copie, `index.html`, `sw.js`, `build.gradle`, compilation,
-vérification (versionCode > 2304, même certificat `CN=Astra, O=Auralis`, fichiers présents dans l'APK) puis release `v5.05`.
-
-## Commandes vocales
-
-« thème sombre » / « thème graphite » pour changer de thème.
+## Commandes vocales nouvelles
+« thème sombre » / « thème graphite » · « ambiance forêt / océan / pluie / feu de cheminée / nuit d'été », « arrête l'ambiance » ·
+« ouvre Astra à Astra », « dis à … que … », « où est … », « partage ma position ».

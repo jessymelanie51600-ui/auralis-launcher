@@ -72,13 +72,13 @@ $MajRacine = Get-ChildItem $Tmp -Directory | Where-Object { Test-Path (Join-Path
 if (-not $MajRacine) { Arreter "mise-a-jour-5.05 absent de la branche $Branche." }
 $Maj = Join-Path $MajRacine.FullName 'mise-a-jour-5.05'
 $F   = Join-Path $Maj 'fichiers'
-$Css = 'astra-finitions','astra-graphite'
-$Js  = 'astra-finitions'
+$Css = 'astra-finitions','astra-graphite','astra-ambiances','astra-lien'
+$Js  = 'astra-finitions','astra-ambiances','astra-lien'
 $Remplaces = 'js\snap-refonte.js'   # fichiers existants mis à jour
 foreach ($c in $Css) { if (-not (Test-Path "$F\$c.css")) { Arreter "Fichier manquant dans la mise à jour : $c.css" } }
 foreach ($j in $Js)  { if (-not (Test-Path "$F\js\$j.js")) { Arreter "Fichier manquant dans la mise à jour : js\$j.js" } }
 foreach ($r in $Remplaces) { if (-not (Test-Path "$F\$r")) { Arreter "Fichier manquant dans la mise à jour : $r" } }
-Ok "3 nouveaux fichiers, snap-refonte.js et version.json récupérés"
+Ok "7 nouveaux fichiers, snap-refonte.js et version.json récupérés"
 
 # ---------------------------------------------------------------- 2. Sauvegarde puis application
 Etape "Sauvegarde de l'appli"
@@ -100,7 +100,7 @@ foreach ($c in $Css) { Copy-Item "$F\$c.css" (Join-Path $App "$c.css") -Force }
 foreach ($j in $Js)  { Copy-Item "$F\js\$j.js" (Join-Path $App "js\$j.js") -Force }
 Copy-Item "$F\version.json" (Join-Path $App 'version.json') -Force
 foreach ($r in $Remplaces) { Copy-Item "$F\$r" (Join-Path $App $r) -Force }
-Ok "astra-finitions.css, astra-graphite.css, js\astra-finitions.js, js\snap-refonte.js et version.json copiés"
+Ok "astra-finitions, astra-graphite, astra-ambiances (.css et .js), js\snap-refonte.js et version.json copiés"
 
 # sw.js : on ne change que VERSION et la liste FICHIERS du fichier local
 $swP = Join-Path $App 'sw.js'
@@ -142,13 +142,13 @@ if (-not $gradle) { Arreter "build.gradle contenant la tâche preparerWeb introu
 $g = Lire $gradle.FullName
 $apres = "'js/astra-optimiseur.js')"
 $ajout = (@($Css | ForEach-Object { "'$_.css'" }) + @($Js | ForEach-Object { "'js/$_.js'" })) -join ','
-if ($g.Contains("'js/astra-finitions.js'")) {
+if ($g.Contains("'js/astra-lien.js'")) {
     Ok "build.gradle : les fichiers 5.05 sont déjà dans la liste copiée dans l'APK"
 } elseif ($g.Contains($apres)) {
     $sg = Join-Path $Racine 'sauvegardes\build.gradle-avant-5.05'
     if (-not (Test-Path $sg)) { New-Item -ItemType Directory -Force (Split-Path $sg) | Out-Null; Copy-Item $gradle.FullName $sg }
     Ecrire $gradle.FullName ($g.Replace($apres, "'js/astra-optimiseur.js',$ajout)"))
-    Ok "build.gradle : 3 fichiers 5.05 ajoutés à la liste copiée dans l'APK (sauvegarde : $sg)"
+    Ok "build.gradle : 7 fichiers 5.05 ajoutés à la liste copiée dans l'APK (sauvegarde : $sg)"
 } else {
     Arreter "build.gradle : la liste de preparerWeb ne contient pas les fichiers 5.04 ('js/astra-optimiseur.js'). Rien n'a été modifié dans build.gradle."
 }
@@ -253,6 +253,14 @@ if (-not $SansTest) {
     if ($tel) {
         Write-Host "  Téléphone détecté : installation de l'APK..."
         & $adb install -r $Apk
+        $n = Read-Host "  Nettoyer et optimiser le téléphone maintenant (caches de toutes les applis + optimisation Android) ? (O/N)"
+        if ($n -match '^[oOyY]') {
+            Write-Host "  Vidage des caches des applis..."
+            & $adb shell pm trim-caches 999G
+            Write-Host "  Optimisation des applis (peut prendre quelques minutes)..."
+            & $adb shell cmd package bg-dexopt-job
+            Ok "Téléphone nettoyé et optimisé"
+        }
     } else {
         Write-Host "  Pas de téléphone branché (USB + débogage) : ouverture de l'appli dans le navigateur."
         Start-Process (Join-Path $App 'index.html')
