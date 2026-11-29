@@ -44,7 +44,7 @@
   }, true);
 
   /* ------------------------------------------------------------------ espaces, rail, thème, raccourcis */
-  const ESPACES = ["accueil", "messages", "astra", "carte", "cinema", "jeux", "systeme"];
+  const ESPACES = ["accueil", "messages", "astra", "carte", "cinema", "jeux", "arena", "systeme"];
   function aller(ws) {
     if (ws === "gps") ws = "carte";
     if (!ESPACES.includes(ws)) return;
@@ -76,7 +76,7 @@
     if (e.altKey && e.key.toLowerCase() === "n") { e.preventDefault(); basculerNotes(); return; }
     if (e.altKey && e.key.toLowerCase() === "a" && PC.pont) { e.preventDefault(); PC.pont.ouvrir(); return; }
     if (e.key === "Escape") { if (!$("fenNotes").hidden) $("fenNotes").hidden = true; else if (PC.pont && document.getElementById("astra-lien") && !document.getElementById("astra-lien").classList.contains("cache")) document.getElementById("astra-lien").classList.add("cache"); else document.activeElement && document.activeElement.blur(); return; }
-    if (!saisie && !e.ctrlKey && !e.altKey && /^[1-7]$/.test(e.key)) aller(ESPACES[+e.key - 1]);
+    if (!saisie && !e.ctrlKey && !e.altKey && /^[1-8]$/.test(e.key)) aller(ESPACES[+e.key - 1]);
   });
 
   /* ------------------------------------------------------------------ horloge, réseau */

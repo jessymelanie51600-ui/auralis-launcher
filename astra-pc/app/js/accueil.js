@@ -80,6 +80,7 @@
     const recent = jeux.filter(j => j.joue && Date.now() - new Date(j.joue) < 4 * 864e5).sort((a, b) => new Date(b.joue) - new Date(a.joue))[0];
     const choix = [
       c.bat.n != null && c.bat.n <= 20 && !c.bat.charge && ["Batterie", "Il reste " + c.bat.n + " % de batterie : branchez le chargeur.", null],
+      window.AstraArena && AstraArena.direct() && (m => ["En direct", m.dom.nom + " " + (m.dom.score ?? 0) + " – " + (m.ext.score ?? 0) + " " + m.ext.nom + " · " + m.detail, ["Voir le match", () => PC.aller("arena")]])(AstraArena.direct()),
       c.prochain && c.prochain.h <= hm(new Date(Date.now() + 3600e3)) && ["Rendez-vous", "À " + c.prochain.h + " : " + c.prochain.texte + ".", ["Voir l’agenda", () => { $("agTexte").scrollIntoView({ behavior: "smooth", block: "center" }); }]],
       c.nl && ["Messages", c.nl + " message" + (c.nl > 1 ? "s" : "") + " de votre téléphone vous attend" + (c.nl > 1 ? "ent" : "") + ".", ["Lire", () => PC.aller("messages")]],
       c.pluie && ["Météo", "Pluie probable vers " + c.pluie.t.slice(11, 16) + " (" + c.pluie.pluie + " %).", null],
