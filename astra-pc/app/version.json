@@ -1,7 +1,8 @@
 {
-    "version": "2.13",
+    "version": "2.14",
     "date": "2026-11-29",
     "notes": [
+        "Sécurité : Astra ↔ Astra n’accepte que des messages de forme valide et n’affiche plus aucune donnée reçue sans la nettoyer",
         "NOVA : voyant du serveur (vert qui pulse en ligne, rouge hors ligne), temps de réponse, en ligne depuis, vérification toutes les 10 s, et l’activité de NOVA",
         "Messageries du PC (espace Messages) : les notifications de Snapchat (web), WhatsApp, Messenger, Instagram, Discord, Telegram… reçues par Windows s’affichent dans Astra, en direct ; clic pour ouvrir la messagerie ; la dernière arrive dans le widget intelligent",
         "NOVA : Astra le démarre tout seul à chaque ouverture s’il est arrêté, bouton « Démarrer NOVA », et en cas d’échec le widget affiche ce que NOVA a écrit pour comprendre la panne",

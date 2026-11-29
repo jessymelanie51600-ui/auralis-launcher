@@ -89,6 +89,9 @@
 
   /* ------------------------------------------------------------------ messages */
   function recevoir(id, m) {
+    // un message reçu n'est accepté que s'il a la bonne forme (sécurité : rien d'autre n'est affiché)
+    if (!m || typeof m !== "object" || !/^(texte|vocal|ping)$/.test(m.type) || typeof m.t !== "number" || typeof m.de !== "string"
+      || (m.texte != null && typeof m.texte !== "string") || (m.duree != null && typeof m.duree !== "number")) return;
     messages.set(id, m);
     const deMoi = m.de === E().moi.id;
     if (!deMoi && !m.lu && m.t > (E().vuJusqua || 0)) {
@@ -310,7 +313,7 @@
       let corps = "";
       if (m.type === "texte") corps = h(m.texte);
       else if (m.type === "ping") corps = '<span class="al-pense">✦ pense à ' + (moi ? h(E().autreNom || "l’autre") : "vous") + "</span>";
-      else if (m.type === "vocal") corps = '<button type="button" class="al-lire" data-al-lire="' + h(id) + '"><i></i><span class="al-onde"></span><em>' + (m.duree ? m.duree + " s" : "vocal") + "</em></button>" + (m.texte ? '<span class="al-transcrit">« ' + h(m.texte) + " »</span>" : "");
+      else if (m.type === "vocal") corps = '<button type="button" class="al-lire" data-al-lire="' + h(id) + '"><i></i><span class="al-onde"></span><em>' + (Number(m.duree) > 0 ? Math.round(Number(m.duree)) + " s" : "vocal") + "</em></button>" + (m.texte ? '<span class="al-transcrit">« ' + h(m.texte) + " »</span>" : "");
       return sep + '<div class="al-msg' + (moi ? " moi" : "") + '"><p>' + corps + "<small>" + hm(m.t) + "</small></p></div>";
     }).join("");
     const corps = fen.querySelector(".al-corps"), n = l.length;
