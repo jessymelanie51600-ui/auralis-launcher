@@ -127,8 +127,10 @@ Ok "sw.js : VERSION = '$Version', FICHIERS = $($liste.Count) fichiers"
 
 # index.html : les fichiers 5.05 doivent y être reliés (rien à ajouter en 5.06)
 $h = Lire (Join-Path $App 'index.html')
-$manquants = @(@($Css | Where-Object { $h -notmatch "href=`"$([regex]::Escape($_)).css`"" } | ForEach-Object { "$_.css" }) + @($Js | Where-Object { $h -notmatch "src=`"js/$([regex]::Escape($_)).js`"" } | ForEach-Object { "js/$_.js" }) | Where-Object { $_ })
-if ($manquants.Count) { Arreter "index.html ne relie pas : $($manquants -join ', '). La 5.05 n'est pas appliquée dans ce dossier." }
+$manquants = New-Object System.Collections.Generic.List[string]
+foreach ($c in $Css) { if (-not $h.Contains("href=`"$c.css`"")) { $manquants.Add("$c.css") } }
+foreach ($j in $Js)  { if (-not $h.Contains("src=`"js/$j.js`"")) { $manquants.Add("js/$j.js") } }
+if ($manquants.Count -gt 0) { Arreter "index.html ne relie pas : $($manquants -join ', '). La 5.05 n'est pas appliquée dans ce dossier." }
 Ok "index.html relie bien les fichiers 5.05"
 
 # build.gradle (astra-natif) : la tâche preparerWeb ne copie dans l'APK qu'une liste fixe de fichiers web.
