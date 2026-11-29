@@ -1,0 +1,59 @@
+/* Astra PC · NOVA : votre espace de projets (appli locale http://localhost:3199) relié à Astra.
+ * État en direct (ouvert / arrêté), et, quand NOVA fournit /api/astra/resume, les vrais chiffres :
+ * nouveaux fichiers, projets, fichiers, espace, derniers fichiers. Le jeton d'accès est copié par le lanceur (../donnees/nova.js). */
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const h = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const PC = window.AstraPC || {};
+  const conf = () => Object.assign({ url: "http://localhost:3199", jeton: "" }, window.ASTRA_NOVA || {});
+  const taille = o => !o ? "0 o" : o >= 1 << 30 ? (o / (1 << 30)).toFixed(1).replace(".", ",") + " Go" : o >= 1 << 20 ? Math.round(o / (1 << 20)) + " Mo" : Math.max(1, Math.round(o / 1024)) + " Ko";
+  const depuis = d => { const m = Math.round((Date.now() - new Date(d)) / 60000); return m < 1 ? "à l’instant" : m < 60 ? "il y a " + m + " min" : m < 1440 ? "il y a " + Math.round(m / 60) + " h" : new Date(d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }); };
+  let precedent = null, nouveauxAvant = null;
+  window.AstraNova = { etat: null, resume: null };
+
+  function charger(fin) { const s = document.createElement("script"); s.src = "../donnees/nova.js?t=" + Date.now(); s.onload = s.onerror = () => { s.remove(); fin(); }; document.head.appendChild(s); }
+
+  async function verifier() {
+    const c = conf(); let ouvert = false, r = null;
+    try { await fetch(c.url + "/", { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(2500) }); ouvert = true; } catch (e) {}
+    if (ouvert && c.jeton) {
+      try { const x = await fetch(c.url + "/api/astra/resume", { headers: { "X-Astra-Jeton": c.jeton }, cache: "no-store", signal: AbortSignal.timeout(4000) }); if (x.ok) r = await x.json(); } catch (e) {}
+    }
+    AstraNova.etat = ouvert; AstraNova.resume = r;
+    rendre(ouvert, r);
+  }
+  function rendre(ouvert, r) {
+    $("novaEtat").textContent = ouvert ? "ouvert" : "arrêté";
+    $("wNova").classList.toggle("ouvert", ouvert);
+    $("novaChiffres").hidden = !r;
+    if (r) {
+      $("novaNouveaux").textContent = r.nouveaux || 0; $("novaProjets").textContent = r.projets || 0;
+      $("novaFichiers").textContent = r.fichiers || 0; $("novaEspace").textContent = taille(r.espace);
+      $("novaListe").innerHTML = (r.derniers || []).slice(0, 4).map(f => '<li><button data-nova="' + h(f.lien || "/") + '"><b>' + h(f.nom) + "</b><small>" + h(f.projet || "") + " · " + taille(f.taille) + " · " + depuis(f.date) + "</small></button></li>").join("");
+      $("novaNote").textContent = r.nom ? "Espace de " + r.nom + (r.partages ? " · " + r.partages + " partage" + (r.partages > 1 ? "s" : "") : "") : "";
+      $("novaNouv").textContent = r.nouveaux ? "Nouveautés (" + r.nouveaux + ")" : "Nouveautés";
+      // un nouveau fichier arrive dans NOVA : Astra prévient
+      if (nouveauxAvant != null && r.nouveaux > nouveauxAvant && PC.notifier) PC.notifier("NOVA", (r.nouveaux - nouveauxAvant) + " nouveau" + (r.nouveaux - nouveauxAvant > 1 ? "x" : "") + " fichier" + (r.nouveaux - nouveauxAvant > 1 ? "s" : "") + (r.derniers && r.derniers[0] ? " : " + r.derniers[0].nom : ""));
+      nouveauxAvant = r.nouveaux || 0;
+    } else {
+      $("novaListe").innerHTML = "";
+      $("novaNote").textContent = ouvert ? (conf().jeton ? "NOVA est ouvert. Les chiffres s’afficheront dès que NOVA aura sa liaison Astra." : "NOVA est ouvert. Liaison Astra en attente : elle s’active à la prochaine ouverture d’Astra PC.")
+        : "NOVA est arrêté. Il démarre avec Windows ; sinon lancez-le depuis son raccourci.";
+    }
+    if (precedent !== ouvert && precedent !== null && PC.toast) PC.toast(ouvert ? "NOVA est ouvert." : "NOVA s’est arrêté.");
+    precedent = ouvert;
+  }
+  function ouvrir(chemin) {
+    const c = conf(), u = c.url + (chemin || "/");
+    const W = Math.min(screen.availWidth - 60, 1320), H = Math.min(screen.availHeight - 60, 880);
+    const w = window.open(u, "astra-nova", "popup=yes,width=" + W + ",height=" + H + ",left=" + Math.round((screen.availWidth - W) / 2) + ",top=" + Math.round((screen.availHeight - H) / 2));
+    if (w) try { w.focus(); } catch (e) {}
+    setTimeout(verifier, 3000);
+  }
+  $("novaOuvrir").addEventListener("click", () => ouvrir("/"));
+  $("novaNouv").addEventListener("click", () => ouvrir("/nouveautes"));
+  $("novaListe").addEventListener("click", e => { const b = e.target.closest("[data-nova]"); if (b) ouvrir(b.dataset.nova); });
+  (PC.commandes || []).push(t => { if (/^(ouvre |lance )?nova$/i.test(t.trim())) { ouvrir("/"); return "J’ouvre NOVA."; } return null; });
+  charger(verifier); setInterval(() => { if (!document.hidden) verifier(); }, 20000);
+})();

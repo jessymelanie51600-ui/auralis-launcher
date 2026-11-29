@@ -45,6 +45,14 @@ if (Test-Path $det) {
     }
 }
 
+# NOVA (espace de projets local) : Astra lit son jeton d'accès pour afficher ses chiffres dans le widget NOVA
+$jetonNova = @("$env:USERPROFILE\NOVA\application\donnees\astra-jeton.txt", "$env:USERPROFILE\Desktop\NOVA\application\donnees\astra-jeton.txt") | Where-Object { Test-Path $_ } | Select-Object -First 1
+if ($jetonNova) {
+    $j = (Get-Content $jetonNova -Raw).Trim() -replace '[^A-Za-z0-9]', ''
+    New-Item -ItemType Directory (Join-Path $Dossier 'donnees') -Force | Out-Null
+    [IO.File]::WriteAllText((Join-Path $Dossier 'donnees\nova.js'), "window.ASTRA_NOVA = { url: 'http://localhost:3199', jeton: '$j' };", (New-Object System.Text.UTF8Encoding($false)))
+}
+
 # 3. notifications autorisées d'office pour Astra PC (uniquement dans son propre profil Edge, jamais dans votre Edge habituel)
 $profil = Join-Path $Dossier 'profil'
 $ouvert = Get-CimInstance Win32_Process -Filter "Name='msedge.exe' OR Name='chrome.exe'" | Where-Object { $_.CommandLine -like "*$profil*" }

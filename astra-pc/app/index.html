@@ -114,12 +114,22 @@
             </div>
 
             <!-- tâches et agenda -->
-            <article class="carte w-6">
+            <article class="carte w-4 w-nova" id="wNova">
+              <div class="carte-tete"><h2><span class="nova-logo">N</span>NOVA</h2><span class="pilule" id="novaEtat">…</span></div>
+              <div class="nova-chiffres" id="novaChiffres" hidden>
+                <div><b id="novaNouveaux">0</b><small>nouveaux</small></div><div><b id="novaProjets">0</b><small>projets</small></div>
+                <div><b id="novaFichiers">0</b><small>fichiers</small></div><div><b id="novaEspace">0</b><small>utilisés</small></div>
+              </div>
+              <ul class="nova-liste" id="novaListe"></ul>
+              <p class="note" id="novaNote">Votre espace de projets NOVA, sur ce PC.</p>
+              <div class="nova-btns"><button class="bouton plein" id="novaOuvrir">Ouvrir NOVA</button><button class="bouton" id="novaNouv">Nouveautés</button></div>
+            </article>
+            <article class="carte w-4">
               <div class="carte-tete"><h2>Tâches</h2><span class="pilule" id="tachesCompte">0</span></div>
               <form id="formTache" class="ligne-saisie"><input id="tacheInput" placeholder="Ajouter une tâche…" autocomplete="off" /><button class="bouton plein">Ajouter</button></form>
               <ul id="listeTaches" class="liste"></ul>
             </article>
-            <article class="carte w-6">
+            <article class="carte w-4">
               <div class="carte-tete"><h2>Agenda</h2><span class="pilule" id="agendaCompte">aujourd’hui</span></div>
               <form id="formAgenda" class="ligne-saisie"><input id="agHeure" type="time" aria-label="Heure" /><input id="agTexte" placeholder="Rendez-vous…" autocomplete="off" /><button class="bouton plein">+</button></form>
               <ul id="listeAgenda" class="liste"></ul>
@@ -321,5 +331,6 @@
   <script src="js/salle.js"></script>
   <script src="js/radio.js"></script>
   <script src="js/agent.js"></script>
+  <script src="js/nova.js"></script>
 </body>
 </html>

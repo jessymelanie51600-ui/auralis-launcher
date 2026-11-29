@@ -360,3 +360,17 @@ html[data-theme="pur"] .fenetre{background:#fff}
 .ag-flux li.etape b{color:#4f7cff}
 @keyframes agArrive{from{opacity:0;transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.ag.travaille .ag-orbe i,.ag-flux li{animation:none}}
+/* NOVA */
+.nova-logo{display:inline-grid;place-items:center;width:24px;height:24px;margin-right:8px;border-radius:8px;vertical-align:-4px;font:800 13px/1 var(--police);color:#fff;background:linear-gradient(135deg,#0ea5e9,#6366f1 60%,#a855f7)}
+.w-nova #novaEtat{color:var(--pale)}
+.w-nova.ouvert #novaEtat{color:#16855a;border-color:rgba(22,133,90,.3);background:rgba(22,133,90,.08)}
+.nova-chiffres{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.nova-chiffres div{padding:8px;border-radius:12px;background:var(--sous);border:1px solid var(--bord);display:flex;flex-direction:column;min-width:0}
+.nova-chiffres b{font-size:17px;white-space:nowrap}.nova-chiffres small{font-size:11px;color:var(--pale)}
+#novaNouveaux{color:#6366f1}
+.nova-liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.nova-liste:empty{display:none}
+.nova-liste button{width:100%;display:flex;flex-direction:column;align-items:flex-start;padding:7px 10px;border-radius:10px;border:1px solid transparent;background:none;color:var(--texte);cursor:pointer;text-align:left}
+.nova-liste button:hover{background:var(--sous);border-color:var(--bord)}
+.nova-liste b{font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.nova-liste small{color:var(--pale);font-size:11.5px}
+.nova-btns{display:flex;gap:8px;flex-wrap:wrap}

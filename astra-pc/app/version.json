@@ -1,7 +1,8 @@
 {
-    "version": "2.9",
+    "version": "2.10",
     "date": "2026-11-29",
     "notes": [
+        "NOVA relié à Astra : widget sur l’accueil (NOVA ouvert ou arrêté, nouveaux fichiers, projets, fichiers, espace, derniers fichiers), notification quand un fichier arrive, ouverture de NOVA dans sa fenêtre, « ouvre NOVA » dans Spotlight",
         "Agent Astra (Système) : range tout seul les APK dans « APK projet » sur le bureau, vide le bureau, classe les téléchargements de plus de 7 jours, nettoie les fichiers temporaires ; aperçu avant d’agir, mode autonome à chaque ouverture, journal en direct de chaque action, annulation du dernier rangement ; vos dossiers de projets ne sont jamais touchés",
         "Radio : 24 radios françaises connues (France Inter, franceinfo, RTL, Europe 1, RMC, NRJ, Fun, Skyrock, Nostalgie, Chérie FM, FIP, Radio Nova…), et toutes les radios du monde par la recherche ; favoris, lecteur dans la barre du haut, « radio NRJ » ou « coupe la radio » dans Spotlight",
         "Widget intelligent : Astra choisit ce qui compte maintenant (batterie, rendez-vous, messages, pluie, radio, matinale, jeu à reprendre, tâches, pause) et propose l’action utile",
