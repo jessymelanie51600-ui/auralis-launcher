@@ -1,0 +1,108 @@
+/* Astra PC · pont vers le téléphone (Astra ↔ Astra)
+ * Ce fichier prépare sur le PC ce que le module Astra ↔ Astra du téléphone attend (mémoire, voix, dictée, batterie),
+ * puis charge ce même module (js/astra-lien.js) : PC et téléphone parlent exactement le même langage chiffré.
+ * Il ajoute les parties propres au PC : la carte « Astra ↔ Astra » de l'espace Écosystème, la position du téléphone
+ * sur la grande carte de l'espace GPS, et les commandes de la barre Spotlight (Ctrl+K). */
+(function () {
+  "use strict";
+  const PC = window.AstraPC = window.AstraPC || { commandes: [] };
+  const CLE = "astra_pc_etat";
+
+  /* ------------------------------------------------------------------ ce qu'Astra attend */
+  let etat = {};
+  try { etat = JSON.parse(localStorage.getItem(CLE) || "{}") || {}; } catch (e) { etat = {}; }
+  etat.reglages = etat.reglages || {};
+  etat.profil = etat.profil || {};
+  const fold = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[’']/g, " ").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+  const ecouter = cb => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) { PC.toast && PC.toast("Dictée non disponible sur ce navigateur."); return; }
+    try { const r = new SR(); r.lang = "fr-FR"; r.onresult = e => cb(e.results[0][0].transcript); r.onerror = () => cb(""); r.start(); } catch (e) { cb(""); }
+  };
+  const appareil = { batterie: null, charge: false };
+  if (navigator.getBattery) navigator.getBattery().then(b => { const m = () => { appareil.batterie = Math.round(b.level * 100); appareil.charge = b.charging; }; m(); b.addEventListener("levelchange", m); b.addEventListener("chargingchange", m); }).catch(() => {});
+
+  const A = window.A = window.A || {
+    etat,
+    sauver() { try { localStorage.setItem(CLE, JSON.stringify(etat)); } catch (e) {} },
+    fold,
+    haptique() {},
+    cerveau: { dire: t => { if (t) { PC.parler && PC.parler(t); PC.toast && PC.toast(t); } }, repondre: () => undefined },
+    voix: { ecouter, dire: t => PC.parler && PC.parler(t) },
+    tableau: { appareil },
+    geo: null,
+  };
+
+  /* ------------------------------------------------------------------ le module partagé avec le téléphone */
+  const s = document.createElement("script");
+  s.src = "js/astra-lien.js";
+  s.onload = demarrer;
+  document.body.appendChild(s);
+
+  function demarrer() {
+    const L = window.A.astraLien; if (!L) return;
+    PC.pont = { ouvrir: L.ouvrir, envoyer: L.envoyer };
+
+    // commandes Spotlight : « dis à Léa que… », « où est Léa », « ouvre Astra à Astra », « partage ma position »
+    PC.commandes.push(cmd => {
+      const r = A.cerveau.repondre(cmd);
+      if (r && typeof r.then === "function") { r.then(t => t && PC.toast && PC.toast(t)); return "Astra ↔ Astra"; }
+      return null;
+    });
+
+    rendreCarte(); setInterval(rendreCarte, 5000);
+    setInterval(majCarteLeaflet, 5000);
+    if (PC.bus) PC.bus.on("WORKSPACE", () => setTimeout(majCarteLeaflet, 400));
+  }
+
+  /* ------------------------------------------------------------------ carte « Astra ↔ Astra » de l'espace Écosystème */
+  const h = x => String(x == null ? "" : x).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const ilya = t => { const s = Math.round((Date.now() - t) / 1000); return s < 45 ? "à l’instant" : s < 3600 ? "il y a " + Math.round(s / 60) + " min" : s < 86400 ? "il y a " + Math.round(s / 3600) + " h" : "le " + new Date(t).toLocaleDateString("fr-FR"); };
+  function rendreCarte() {
+    const L = window.A.astraLien, box = document.getElementById("pontCarte"), badge = document.getElementById("bridgeStatusBadge");
+    if (!L || !box) return;
+    const relie = L.pret(), e = L.etat(), s = e.autre, nom = L.nom() || "votre téléphone", enLigne = s && Date.now() - s.t < 150000;
+    if (badge) { badge.dataset.pont = "1"; badge.textContent = !relie ? "Non relié" : enLigne ? "En ligne" : s ? "Vu " + ilya(s.t) : "Relié"; }
+    let html;
+    if (!relie) {
+      html = '<div class="glass-sub p-3 space-y-1"><div class="font-bold">Reliez ce PC à votre Astra</div>' +
+        '<div style="color:var(--text-faint);">Messages, position et état de votre téléphone, chiffrés de bout en bout. Même base Firebase et même code que sur le téléphone.</div></div>' +
+        '<button type="button" class="btn-ac px-3 py-2 text-xs" data-pont="ouvrir">Relier mon téléphone</button>';
+    } else {
+      const fil = L.fil(3).map(m => '<div class="flex gap-2"><span class="font-semibold shrink-0">' + h(m.de === (L.moi() || {}).id ? "Vous" : (m.nom || nom)) + "</span><span class=\"truncate\" style=\"color:var(--text-muted);\">" +
+        h(m.type === "texte" ? m.texte : m.type === "vocal" ? "message vocal" + (m.texte ? " · « " + m.texte + " »" : "") : "✦ pense à vous") + "</span></div>").join("");
+      html = '<div class="grid grid-cols-2 gap-2.5">' +
+        '<div class="glass-sub p-3 space-y-1"><div class="text-[10.5px]" style="color:var(--text-faint);">Relié à</div><div class="font-bold truncate">' + h(nom) + '</div><div class="text-[11px]" style="color:' + (enLigne ? "#059669" : "var(--text-faint)") + ';">' + (enLigne ? "En ligne · " + h(s.activite || "") : s ? "Vu " + ilya(s.t) : "En attente") + "</div></div>" +
+        '<div class="glass-sub p-3 space-y-1"><div class="text-[10.5px]" style="color:var(--text-faint);">Téléphone</div><div class="font-bold">' + (s && s.bat != null ? s.bat + " %" + (s.charge ? " ⚡" : "") : "—") + "</div><div class=\"text-[11px]\" style=\"color:var(--text-faint);\">" + (s && s.pos ? "Position " + ilya(s.pos.t) : "Position non partagée") + "</div></div></div>" +
+        (fil ? '<div class="glass-sub p-3 space-y-1.5">' + fil + "</div>" : "") +
+        '<div class="flex flex-wrap gap-2"><button type="button" class="btn-ac px-3 py-1.5 text-xs" data-pont="ouvrir">Ouvrir Astra ↔ Astra</button>' +
+        '<button type="button" class="btn-soft px-3 py-1.5 text-xs" data-pont="carte">Voir sur la carte</button></div>';
+    }
+    if (box.__html !== html) { box.innerHTML = html; box.__html = html; }
+  }
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-pont]"); if (!b) return;
+    if (b.dataset.pont === "ouvrir") window.A.astraLien && window.A.astraLien.ouvrir();
+    if (b.dataset.pont === "carte") { PC.aller && PC.aller("gps"); setTimeout(() => majCarteLeaflet(true), 500); }
+  });
+
+  /* ------------------------------------------------------------------ téléphone sur la grande carte (espace GPS) */
+  let marqueur = null, trace = null;
+  function majCarteLeaflet(centrer) {
+    const L = window.A.astraLien, carte = PC.carte && document.getElementById("ws-gps") && document.getElementById("ws-gps").classList.contains("active") ? PC.carte() : null;
+    if (!L || !carte || typeof window.L === "undefined") return;
+    const pts = (L.trace() || []).filter(p => p && p.lat != null);
+    if (!pts.length) return;
+    const der = pts[pts.length - 1], nom = L.nom() || "Téléphone";
+    if (!marqueur) {
+      const icone = window.L.divIcon({ className: "", iconSize: [26, 26], iconAnchor: [13, 13],
+        html: '<div class="pc-tel-marqueur"><i></i></div>' });
+      marqueur = window.L.marker([der.lat, der.lon], { icon: icone, zIndexOffset: 900 }).addTo(carte);
+      trace = window.L.polyline([], { color: "#8b5cf6", weight: 4, opacity: 0.8, lineJoin: "round" }).addTo(carte);
+    }
+    marqueur.setLatLng([der.lat, der.lon]);
+    marqueur.bindTooltip(h(nom) + " · " + ilya(der.t), { direction: "top", offset: [0, -14] });
+    trace.setLatLngs(pts.map(p => [p.lat, p.lon]));
+    if (centrer) carte.setView([der.lat, der.lon], Math.max(carte.getZoom(), 14));
+  }
+})();

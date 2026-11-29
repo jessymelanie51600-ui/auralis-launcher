@@ -469,7 +469,7 @@
       if (/^(ouvre|lance|affiche)( l| le| la)? ?astra (a|vers|et) astra$|^astra a astra$/.test(t)) { ouvrir(); return rep("Voici Astra à Astra."); }
       if (nom && pret()) {
         const m1 = new RegExp("^(?:dis|ecris|envoie un message) a " + nom + " (?:que |qu )?(.+)$").exec(t);
-        if (m1) { const i = brut.toLowerCase().indexOf(m1[1].slice(0, 6)); const txt = i >= 0 ? brut.slice(i) : m1[1]; envoyer("texte", { texte: txt.charAt(0).toUpperCase() + txt.slice(1) }); return rep("C’est envoyé à " + E().autreNom + "."); }
+        if (m1) { const mo = /\bqu(?:e\s+|[’']\s*)(.+)$/i.exec(brut) || /^\S+\s+(?:à|a)\s+\S+\s+(.+)$/i.exec(brut); const txt = mo ? mo[1].trim() : m1[1]; envoyer("texte", { texte: txt.charAt(0).toUpperCase() + txt.slice(1) }); return rep("C’est envoyé à " + E().autreNom + "."); }
         if (new RegExp("^envoie un (?:vocal|message vocal) a " + nom + "$").test(t)) { vocalDictee(); return Promise.resolve(""); }
         if (new RegExp("^(?:ou est|ou se trouve|localise) " + nom + "$").test(t)) {
           ouvrir(); const s = autre.etat, p = s && s.pos, moi = maPosition();
@@ -501,6 +501,7 @@
   document.addEventListener("visibilitychange", () => { if (!document.hidden && pret()) { if (!flux || flux.readyState === 2) ecouter(); publierEtat(); } });
   [800, 3000].forEach(t => setTimeout(demarrer, t));
 
-  A.astraLien = { icone: ICONE, ouvrir, fermer, envoyer: t => envoyer("texte", { texte: t }), partager, jumeler, dejumeler, pret, etat: () => ({ autre: autre.etat, positions: autre.positions.length, messages: messages.size }) };
+  A.astraLien = { icone: ICONE, ouvrir, fermer, envoyer: t => envoyer("texte", { texte: t }), partager, jumeler, dejumeler, pret, etat: () => ({ autre: autre.etat, positions: autre.positions.length, messages: messages.size }),
+  trace: () => autre.positions.slice(-60), fil: n => [...messages.values()].sort((x, y) => x.t - y.t).slice(-(n || 5)), moi: () => E().moi, nom: () => E().autreNom || "" };
   (function inscrire(n) { const g = A.gardien; if (!g || !g.inscrire) { if (n < 120) setTimeout(() => inscrire(n + 1), 250); return; } try { g.inscrire("astraLien", { init: demarrer }); } catch (e) {} })(0);
 })();
