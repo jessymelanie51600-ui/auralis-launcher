@@ -38,7 +38,7 @@
     racine.id = "epure"; racine.setAttribute("aria-label", "Accueil");
     racine.innerHTML =
       '<header class="ep-tete"><button class="ep-heure" data-ep="horloge" aria-label="Agenda"><b id="ep-h"></b></button><p id="ep-date"></p>' +
-      '<button class="ep-astra" data-ep="astra"><i></i><span id="ep-astra">Astra est là.</span></button></header>' +
+      '<button class="ep-meteo" data-ep="meteo" id="ep-meteo" hidden></button><div class="ep-prevision" id="ep-prevision" hidden></div></header>' +
       '<div class="ep-widgets" id="ep-widgets"></div>' +
       '<ol class="ep-liste" id="ep-liste"></ol>' +
       '<nav class="ep-bas"><button data-ep="tableau">Tableau</button><button data-ep="applis">Applis</button></nav>' +
@@ -47,7 +47,9 @@
     lettres = racine.querySelector("#ep-alpha"); bulle = racine.querySelector("#ep-bulle");
     racine.addEventListener("click", clic);
     // alphabet : toucher ou glisser sur les lettres
-    const choisir = e => { const t = e.touches ? e.touches[0] : e; const el = document.elementFromPoint(t.clientX, t.clientY); if (el && el.dataset && el.dataset.l) montrerLettre(el.dataset.l, el); };
+    const vague = y => { lettres.querySelectorAll("[data-l]").forEach(s => { const r = s.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - y), k = Math.max(0, 1 - d / 90); s.style.transform = k ? "translateX(" + (-26 * k) + "px) scale(" + (1 + .9 * k) + ")" : ""; }); };
+    const choisir = e => { const t = e.touches ? e.touches[0] : e; vague(t.clientY); const el = document.elementFromPoint(lettres.getBoundingClientRect().left + 15, t.clientY); if (el && el.dataset && el.dataset.l) montrerLettre(el.dataset.l, el); };
+    lettres.addEventListener("touchend", () => setTimeout(() => vague(-999), 250), { passive: true });
     lettres.addEventListener("touchstart", e => { choisir(e); }, { passive: true });
     lettres.addEventListener("touchmove", e => { choisir(e); }, { passive: true });
     lettres.addEventListener("click", choisir);
@@ -72,6 +74,7 @@
     else if (k === "applis") A.app.tiroir(true);
     else if (k === "astra") A.app.aller("cerveau");
     else if (k === "horloge") A.app.aller("agenda");
+    else if (k === "meteo") { const P = racine.querySelector("#ep-prevision"); P.hidden = !P.hidden; racine.classList.toggle("prevision", !P.hidden); rendre(); }
   }
 
   /* ---------- météo réelle : Open-Meteo à la position du téléphone, gardée 30 min (pas de requêtes en rafale) */
@@ -83,9 +86,11 @@
     if (meteo && Date.now() - meteo.t < 30 * 60e3) return;
     const pos = await position(); if (!pos) return;
     try {
-      const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + pos.lat.toFixed(3) + "&longitude=" + pos.lon.toFixed(3) + "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1");
+      const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + pos.lat.toFixed(3) + "&longitude=" + pos.lon.toFixed(3) + "&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code,precipitation_probability&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2");
       const d = await r.json(); if (!d.current) return;
-      meteo = { t: Date.now(), pos, temp: Math.round(d.current.temperature_2m), code: d.current.weather_code, min: Math.round(d.daily.temperature_2m_min[0]), max: Math.round(d.daily.temperature_2m_max[0]) };
+      const H = d.hourly || {}, now = Date.now(), heures = [];
+      (H.time || []).forEach((x, i) => { const ts = new Date(x).getTime(); if (ts > now - 36e5 && ts < now + 24 * 36e5 && heures.length < 24) heures.push({ h: new Date(x).getHours(), t: Math.round(H.temperature_2m[i]), c: H.weather_code[i], p: H.precipitation_probability ? H.precipitation_probability[i] : null }); });
+      meteo = { t: Date.now(), pos, temp: Math.round(d.current.temperature_2m), code: d.current.weather_code, min: Math.round(d.daily.temperature_2m_min[0]), max: Math.round(d.daily.temperature_2m_max[0]), heures };
       try { localStorage.setItem("astra_epure_meteo", JSON.stringify(meteo)); } catch (e) {}
       rendre();
     } catch (e) {}
@@ -99,6 +104,7 @@
     { k: "agenda", sur: "Agenda", val: () => { const v = texte("#uc-t1 b") || "Libre"; const s = texte("#uc-t1 span"); return [v, /rien de pr/i.test(s) ? "" : s]; }, faire: () => A.app.aller("agenda"), dispo: () => !!document.getElementById("vue-agenda") },
     { k: "messages", sur: "Messages", val: () => { const l = ((A.etat && A.etat.notifs) || []).filter(n => !n.lu && (n.type === "message" || /whatsapp|messenger|snap|sms|instagram|telegram|signal/i.test(n.app || n.source || n.paquet || ""))); const qui = [...new Set(l.map(n => String(n.titre || "").split(" · ")[0]).filter(Boolean))]; return [l.length ? l.length + " non lu" + (l.length > 1 ? "s" : "") : "À jour", qui.slice(0, 2).join(", ")]; }, faire: () => A.notifCentre && A.notifCentre.ouvrir && A.notifCentre.ouvrir(), dispo: () => !!(A.notifCentre && A.notifCentre.ouvrir) },
     { k: "energie", sur: "Énergie", val: () => { const ap = (A.tableau && A.tableau.appareil) || {}; let b = ap.batterie != null ? ap.batterie : ap.niveau != null ? ap.niveau : null; if (b == null) { const m = /(\d{1,3})\s?%/.exec(texte("#uc-tete")); if (m) b = +m[1]; } if (b != null && b <= 1) b = Math.round(b * 100); return [(b != null ? b + " %" : "—") + ((ap.enCharge || ap.charge) ? " ⚡" : ""), (texte("#uc-t2 b") || "0") + " pas"]; }, faire: () => A.app.aller("activite"), dispo: () => !!document.getElementById("vue-activite") },
+    { k: "ambiance", sur: "Ambiance", val: () => [texte("#amb-cadre .amb-nom") || "Ambiance", document.querySelector("#amb-cadre.joue") ? "❚❚ en écoute" : "▶"], faire: () => { const b = document.querySelector("#amb-cadre .amb-jouer"); if (b) b.click(); }, dispo: () => !!document.querySelector("#amb-cadre .amb-jouer") },
   ];
 
   /* ---------- affichage */
@@ -107,21 +113,22 @@
     if (!racine || racine.hidden) return;
     const d = new Date();
     racine.querySelector("#ep-h").textContent = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-    const meteo = (document.querySelector("#uc-tete .uc-meteo, #uc-tete [class*=meteo]") || {}).textContent || "";
+    const meteoTxt = (document.querySelector("#uc-tete .uc-meteo, #uc-tete [class*=meteo]") || {}).textContent || "";
     const bat = (document.querySelector("#uc-tete [class*=batt], #uc-tete [class*=bat]") || {}).textContent || "";
-    racine.querySelector("#ep-date").textContent = [d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }), meteo.replace(/\s+/g, " ").trim().slice(0, 18), bat.replace(/\s+/g, " ").trim()].filter(x => x && !/--/.test(x)).join(" · ");
-    const dit = (document.getElementById("cerveau-dernier") || {}).textContent || "";
-    racine.querySelector("#ep-astra").textContent = dit.trim() ? dit.trim().replace(/^…\s*/, "") : "Astra est là. Touchez pour lui parler.";
-    const ws = WIDGETS.filter(w => !w.dispo || w.dispo());
-    const wh = ws.map(w => { const [v, s] = w.val(); return '<button class="ep-w ep-w-' + w.k + (w.k === "ambiance" && document.querySelector("#amb-cadre.joue") ? " joue" : "") + '" data-w="' + w.k + '"><small>' + h(w.sur) + "</small><b>" + h(v) + "</b>" + (s ? "<span>" + h(s) + "</span>" : "") + "</button>"; }).join("");
-    const W = racine.querySelector("#ep-widgets"); if (W.__h !== wh) { W.innerHTML = wh; W.__h = wh; }
+    racine.querySelector("#ep-date").textContent = [d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }), meteoTxt.replace(/\s+/g, " ").trim().slice(0, 18), bat.replace(/\s+/g, " ").trim()].filter(x => x && !/--/.test(x)).join(" · ");
+    const Mb = racine.querySelector("#ep-meteo"), Pr = racine.querySelector("#ep-prevision");
+    if (meteo && Date.now() - meteo.t < 3 * 36e5) {
+      const c = CIEL(meteo.code); Mb.hidden = false;
+      Mb.innerHTML = "<i>" + c[0] + "</i><b>" + meteo.temp + "°</b><span>" + h(c[1]) + " · " + meteo.min + "° / " + meteo.max + "°</span><em>" + (Pr.hidden ? "24 h ›" : "‹ fermer") + "</em>";
+      const ph = (meteo.heures || []).filter((x, i) => i % 3 === 0).slice(0, 8).map(x => "<div><small>" + x.h + " h</small><i>" + CIEL(x.c)[0] + "</i><b>" + x.t + "°</b>" + (x.p != null && x.p >= 30 ? "<em>" + x.p + " %</em>" : "") + "</div>").join("");
+      if (Pr.__h !== ph) { Pr.innerHTML = ph; Pr.__h = ph; }
+    } else Mb.hidden = true;
     visibles = FAVORIS.map(f => Object.assign({}, f, { a: f.appli ? trouver(f.appli) : null })).filter(f => !f.cache && (f.astra ? f.dispo() : !!f.a));
     const L = racine.querySelector("#ep-liste");
-    const place = Math.max(0, Math.floor(((L.clientHeight || 0) - 12) / 48) - visibles.length);
-    if (place > 0) {
-      const deja = new Set(visibles.filter(f => f.a).map(f => f.a.paquet + "|" + f.a.nom));
-      applis().filter(a => !deja.has(a.paquet + "|" + a.nom)).slice(0, place).forEach(a => visibles.push({ nom: a.nom, a }));
-    }
+    const ws = WIDGETS.filter(w => w.k !== "meteo" && (!w.dispo || w.dispo())).slice(0, 4);   // la météo a sa ligne au-dessus
+    const wh = ws.map(w => { const [v, s] = w.val(); return '<button class="ep-w ep-w-' + w.k + (w.k === "ambiance" && document.querySelector("#amb-cadre.joue") ? " joue" : "") + '" data-w="' + w.k + '"><small>' + h(w.sur) + "</small><b>" + h(v) + "</b>" + (s ? "<span>" + h(s) + "</span>" : "") + "</button>"; }).join("");
+    const W = racine.querySelector("#ep-widgets"); if (W.__h !== wh) { W.innerHTML = wh; W.__h = wh; }
+    visibles = visibles.slice(0, 6);   // 6 favoris au plus : l'accueil reste aéré, tout le reste est dans « Applis » ou l'alphabet
     L.innerHTML = visibles.map((f, i) => {
       const N = f.astra ? { n: 0, der: null } : derniereNotif(f, f.a), sous = N.der ? ((N.der.titre ? N.der.titre + " : " : "") + (N.der.texte || "")) : f.etat ? f.etat() : "";
       return '<li><button data-fav="' + i + '"' + (f.astra ? ' class="astra"' : "") + ">" + (f.a && icone(f.a) ? '<img alt="" src="' + h(icone(f.a)) + '">' : f.astra ? "<i></i>" : "") +

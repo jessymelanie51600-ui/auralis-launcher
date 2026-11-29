@@ -84,7 +84,7 @@ if (-not $MajRacine) { Arreter "mise-a-jour-5.07 absent de la branche $Branche."
 $Maj = Join-Path $MajRacine.FullName 'mise-a-jour-5.07'
 $F   = Join-Path $Maj 'fichiers'
 $Css = 'astra-finitions','astra-graphite','astra-ambiances','astra-lien','astra-compact','astra-epure'
-$Js  = 'astra-finitions','astra-ambiances','astra-lien','astra-compact','astra-epure'
+$Js  = 'astra-finitions','astra-ambiances','astra-lien','astra-compact','astra-epure','astra-bienvenue'
 $Css505 = 'astra-finitions','astra-graphite','astra-ambiances','astra-lien'
 $Js505  = 'astra-finitions','astra-ambiances','astra-lien'
 foreach ($c in $Css) { if (-not (Test-Path "$F\$c.css")) { Arreter "Fichier manquant dans la mise à jour : $c.css" } }
@@ -114,7 +114,7 @@ foreach ($c in $Css) { Copy-Item "$F\$c.css" (Join-Path $App "$c.css") -Force }
 foreach ($j in $Js)  { Copy-Item "$F\js\$j.js" (Join-Path $App "js\$j.js") -Force }
 Copy-Item "$F\js\snap-refonte.js" (Join-Path $App 'js\snap-refonte.js') -Force
 Copy-Item "$F\version.json" (Join-Path $App 'version.json') -Force
-Ok "Fichiers 5.07 copiés (6 feuilles de style, 6 scripts, version.json)"
+Ok "Fichiers 5.07 copiés (6 feuilles de style, 7 scripts, version.json)"
 
 # sw.js : on ne change que VERSION et la liste FICHIERS du fichier local
 $swP = Join-Path $App 'sw.js'
@@ -151,6 +151,10 @@ foreach ($n in 'astra-compact', 'astra-epure') {
     }
     $apresL = "$n.css"; $apresS = "js/$n.js"
 }
+if (-not $h.Contains('src="js/astra-bienvenue.js"')) {
+    $m = [regex]::Match($h, '<script[^>]*src="js/astra-epure\.js"[^>]*></script>'); if (-not $m.Success) { Arreter "index.html : ligne js/astra-epure.js introuvable." }
+    $h = $h.Insert($m.Index + $m.Length, $nl + '<script src="js/astra-bienvenue.js"></script>')
+}
 Ecrire $ixP $h
 Ok "index.html : astra-compact et astra-epure (css et js) reliés"
 
@@ -161,10 +165,10 @@ $gradle = Get-ChildItem -Path $Racine -Recurse -Depth 4 -Filter 'build.gradle' -
 if (-not $gradle) { Arreter "build.gradle contenant la tâche preparerWeb introuvable (astra-natif\app\build.gradle)." }
 $g = Lire $gradle.FullName
 if (-not $g.Contains("'js/astra-lien.js'")) { Arreter "build.gradle : les fichiers 5.05 ne sont pas dans la liste copiée dans l'APK. Lancez d'abord publier-5.05.ps1." }
-if (-not $g.Contains("'js/astra-epure.js'")) {
+if (-not $g.Contains("'js/astra-bienvenue.js'")) {
     $sg = Join-Path $Racine 'sauvegardes\build.gradle-avant-5.07'
     if (-not (Test-Path $sg)) { New-Item -ItemType Directory -Force (Split-Path $sg) | Out-Null; Copy-Item $gradle.FullName $sg }
-    $g = $g.Replace("'js/astra-lien.js','astra-compact.css','js/astra-compact.js'", "'js/astra-lien.js'").Replace("'js/astra-lien.js'", "'js/astra-lien.js','astra-compact.css','js/astra-compact.js','astra-epure.css','js/astra-epure.js'")
+    $g = $g.Replace("'js/astra-lien.js','astra-compact.css','js/astra-compact.js'", "'js/astra-lien.js'").Replace("'js/astra-lien.js','astra-compact.css','js/astra-compact.js','astra-epure.css','js/astra-epure.js'", "'js/astra-lien.js'").Replace("'js/astra-lien.js'", "'js/astra-lien.js','astra-compact.css','js/astra-compact.js','astra-epure.css','js/astra-epure.js','js/astra-bienvenue.js'")
     Ecrire $gradle.FullName $g
     Ok "build.gradle : astra-compact et astra-epure ajoutés à la liste copiée dans l'APK (sauvegarde : $sg)"
 } else { Ok "build.gradle : les fichiers 5.07 sont déjà dans la liste" }

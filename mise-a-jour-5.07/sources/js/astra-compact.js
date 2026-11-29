@@ -98,6 +98,18 @@
   new MutationObserver(() => { clearTimeout(sansArena.m); sansArena.m = setTimeout(sansArena, 80); }).observe(document.documentElement, { childList: true, subtree: true });
   sansArena();
 
+  /* ---------- 9. écrans lourds : la carte (MapLibre, 3D) libère ses tuiles quand on l'a quittée depuis 5 minutes,
+     et les écrans cachés ne sont plus dessinés */
+  let quitteCarte = 0, purge = 0;
+  const gl = () => { try { return A.carte && A.carte.gl && A.carte.gl(); } catch (e) { return null; } };
+  function surVue(v) {
+    const m = gl();
+    if (v === "carte") { clearTimeout(purge); if (m && m.__purgee) { m.__purgee = false; try { Object.values(m.style.sourceCaches || {}).forEach(s => s.reload && s.reload()); m.triggerRepaint(); } catch (e) {} } return; }
+    if (!quitteCarte || v !== "carte") { quitteCarte = Date.now(); clearTimeout(purge);
+      purge = setTimeout(() => { const g = gl(); if (!g || (A.etat && A.etat.seance && A.etat.seance.vue === "carte")) return; try { Object.values(g.style.sourceCaches || {}).forEach(s => s.clearTiles && s.clearTiles()); g.__purgee = true; } catch (e) {} }, 5 * 60e3); }
+  }
+  (function brancherVues(n) { if (!A.sur) { if (n < 120) setTimeout(() => brancherVues(n + 1), 250); return; } try { A.sur("vue", () => surVue(A.etat && A.etat.seance && A.etat.seance.vue)); } catch (e) {} })(0);
+
   /* ---------- 4. « Faire relire par Astra » avec un champ vide : on le dit au lieu de ne rien faire */
   document.addEventListener("click", e => {
     const b = e.target.closest && e.target.closest('[aria-label="Faire relire par Astra"]'); if (!b) return;
