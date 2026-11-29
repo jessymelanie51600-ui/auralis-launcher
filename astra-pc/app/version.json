@@ -1,7 +1,11 @@
 {
-    "version": "2.6",
+    "version": "2.7",
     "date": "2026-11-29",
     "notes": [
+        "Salle de cinéma refaite : la vidéo seule, sans aucun menu YouTube, ambilight vivant autour de l’image, timeline d’Astra (clic, glisser, aperçu du temps), lecture/pause, ±10 s, volume, vitesse, plein écran ; clavier : Espace, flèches, M, F, 0–9",
+        "Carte plus lisible : rues et noms de villes deux fois plus grands, noms de lieux sur la vue satellite",
+        "Notifications Windows autorisées d’office pour Astra PC, bouton « Tester » dans Système",
+        "Menus : les chiffres à côté des espaces sont retirés ; le widget Notifications devient « Messages Astra ↔ Astra » (uniquement de vrais messages)",
         "Nouvel espace Jeux (touche 6) : Astra détecte les jeux installés sur ce PC (Steam, Epic Games, GOG, Ubisoft Connect, EA app, Battle.net, Riot) et les affiche avec jaquette, image de fond, description, genres, studio, éditeur, date de sortie, note Metacritic, taille, dernière partie, captures d’écran, et un bouton Jouer",
         "Accueil refait avec les widgets de l’accueil du téléphone, en version PC : horloge et météo, interface du moment, Astra, Ma journée, fil de la journée, votre téléphone, ambiances, conseil d’Astra, notifications, navigation",
         "Cinéma : fenêtre cinéma dédiée 16:9 (sans onglets ni barre d’adresse) pour Netflix, Prime Video, Disney+, Canal+, YouTube et france.tv ; Vimeo et Dailymotion se lisent dans Astra en plein écran",

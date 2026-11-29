@@ -40,7 +40,38 @@ if (Test-Path $det) {
     Start-Process $ps -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$det`""
 }
 
-# 3. ouverture dans une fenêtre d'appli (sans barres de navigateur), profil propre à Astra PC
+# 3. notifications autorisées d'office pour Astra PC (uniquement dans son propre profil Edge, jamais dans votre Edge habituel)
+$profil = Join-Path $Dossier 'profil'
+$ouvert = Get-CimInstance Win32_Process -Filter "Name='msedge.exe' OR Name='chrome.exe'" | Where-Object { $_.CommandLine -like "*$profil*" }
+if (-not $ouvert) {
+    try {
+        $prefs = Join-Path $profil 'Default\Preferences'
+        New-Item -ItemType Directory (Split-Path $prefs) -Force | Out-Null
+        $p = if (Test-Path $prefs) { Get-Content $prefs -Raw -Encoding UTF8 | ConvertFrom-Json } else { New-Object PSObject }
+        $n = $p
+        foreach ($c in 'profile', 'content_settings', 'exceptions', 'notifications') {
+            if (-not ($n.PSObject.Properties.Name -contains $c)) { $n | Add-Member -NotePropertyName $c -NotePropertyValue (New-Object PSObject) }
+            $n = $n.$c
+        }
+        $maintenant = [string][int64](((Get-Date).ToUniversalTime() - [datetime]'1601-01-01').Ticks / 10)
+        $page = ([System.Uri](Join-Path $Dossier 'app\index.html')).AbsoluteUri
+        $change = $false
+        foreach ($motif in "$page,*", 'file:///*,*') {
+            $e = $n.PSObject.Properties[$motif]
+            if (-not $e -or $e.Value.setting -ne 1) {
+                if ($e) { $n.PSObject.Properties.Remove($motif) }
+                $n | Add-Member -NotePropertyName $motif -NotePropertyValue ([pscustomobject]@{ last_modified = $maintenant; setting = 1 })
+                $change = $true
+            }
+        }
+        if ($change) {
+            if (Test-Path $prefs) { Copy-Item $prefs "$prefs.astra-sauvegarde" -Force }
+            [IO.File]::WriteAllText($prefs, (ConvertTo-Json $p -Depth 100 -Compress), (New-Object System.Text.UTF8Encoding($false)))
+        }
+    } catch { }
+}
+
+# 4. ouverture dans une fenêtre d'appli (sans barres de navigateur), profil propre à Astra PC
 $navig = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe",
            "$env:LOCALAPPDATA\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
            "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe", "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe") |

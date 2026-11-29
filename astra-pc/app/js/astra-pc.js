@@ -30,6 +30,12 @@
     } catch (e) { toast(texte); }
   }
 
+  // autorisation des notifications Windows : demandée dès l'ouverture, puis au premier clic si Windows a attendu un geste
+  function autoriserNotifs() { try { if ("Notification" in window && Notification.permission === "default") return Notification.requestPermission(); } catch (e) {} return Promise.resolve(window.Notification && Notification.permission); }
+  autoriserNotifs();
+  document.addEventListener("pointerdown", function premier() { if (!window.Notification || Notification.permission !== "default") return document.removeEventListener("pointerdown", premier, true); autoriserNotifs(); }, true);
+  PC.notifier = notifier;
+
   /* ------------------------------------------------------------------ liens extérieurs : jamais dans la fenêtre d'Astra */
   document.addEventListener("click", e => {
     const a = e.target.closest("a[href]"); if (!a) return;
@@ -242,11 +248,11 @@
   rendreChat(); modeAstra();
 
   /* ------------------------------------------------------------------ carte et itinéraires réels */
-  let carte = null, fond = null, marqueurMoi = null, ligne = null, modeRoute = "driving";
+  let carte = null, fond = null, etiquettes = null, marqueurMoi = null, ligne = null, modeRoute = "driving";
   // fonds acceptés depuis une appli ouverte en fichier (OpenStreetMap refuse les demandes sans site d'origine)
   const FONDS = {
-    plan: ["https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", "© OpenStreetMap © CARTO"],
-    sombre: ["https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", "© OpenStreetMap © CARTO"],
+    plan: ["https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png", "© OpenStreetMap © CARTO", true],
+    sombre: ["https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}@2x.png", "© OpenStreetMap © CARTO", true],
     satellite: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", "© Esri"],
     secours: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", "© Esri"],
   };
@@ -263,7 +269,10 @@
     if (!carte) return; if (!FONDS[k]) k = "plan";
     if (fond) carte.removeLayer(fond);
     let erreurs = 0, chargees = 0;
-    fond = L.tileLayer(FONDS[k][0], { attribution: FONDS[k][1], maxZoom: 19 }).addTo(carte);
+    if (etiquettes) { carte.removeLayer(etiquettes); etiquettes = null; }
+    // tuiles 512 px affichées un niveau plus haut : rues et noms de villes deux fois plus grands, lisibles sur un écran de PC
+    fond = L.tileLayer(FONDS[k][0], FONDS[k][2] ? { attribution: FONDS[k][1], maxZoom: 20, tileSize: 512, zoomOffset: -1 } : { attribution: FONDS[k][1], maxZoom: 19 }).addTo(carte);
+    if (k === "satellite") etiquettes = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}", { maxZoom: 19 }).addTo(carte);
     fond.on("tileload", () => chargees++);
     // si ce fond ne répond pas (pare-feu, fournisseur indisponible), on passe tout seul au suivant
     fond.on("tileerror", () => { if (++erreurs === 6 && chargees === 0 && navigator.onLine && (fondCarte.essais = (fondCarte.essais || 0) + 1) <= 3) { const suite = { plan: "secours", secours: "satellite", sombre: "plan", satellite: "secours" }[k]; toast("Fond de carte indisponible, j’essaie un autre fournisseur."); fondCarte(suite); } });
@@ -309,20 +318,12 @@
     if (w) { try { w.focus(); } catch (e) {} } else toast("Windows a bloqué la fenêtre : autorisez les fenêtres pop-up pour Astra.");
   }
   function film(q) { fenetreCinema("https://www.justwatch.com/fr/recherche?q=" + encodeURIComponent(q)); }
-  // lien vidéo : Vimeo et Dailymotion dans la salle intégrée ; YouTube et le reste dans la fenêtre cinéma
+  // lien vidéo : YouTube, Vimeo et Dailymotion dans la salle de cinéma d'Astra (js/salle.js) ; le reste dans la fenêtre cinéma
   function lireLien(u) {
-    let m;
-    if ((m = /vimeo\.com\/(?:video\/)?(\d+)/.exec(u))) return salle("https://player.vimeo.com/video/" + m[1] + "?autoplay=1&title=0&byline=0");
-    if ((m = /(?:dailymotion\.com\/video\/|dai\.ly\/)([a-z0-9]+)/i.exec(u))) return salle("https://www.dailymotion.com/embed/video/" + m[1] + "?autoplay=1");
-    if ((m = /(?:youtube\.com\/(?:watch\?v=|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(u))) return fenetreCinema("https://www.youtube.com/watch?v=" + m[1]);
+    if (window.AstraSalle && AstraSalle.lire(u)) return;
     if (/^https?:\/\//i.test(u)) return fenetreCinema(u);
     toast("Collez l’adresse complète de la vidéo (elle commence par https://).");
   }
-  function salle(src) { $("salleLecteur").src = src; $("salle").hidden = false; }
-  function fermerSalle() { $("salleLecteur").src = "about:blank"; $("salle").hidden = true; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
-  $("salleFermer").addEventListener("click", fermerSalle);
-  $("salleGrand").addEventListener("click", () => { const e = document.querySelector(".salle-ecran"); document.fullscreenElement ? document.exitFullscreen() : e.requestFullscreen && e.requestFullscreen().catch(() => {}); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("salle").hidden) fermerSalle(); });
   document.querySelectorAll("[data-cine]").forEach(b => b.addEventListener("click", () => fenetreCinema(b.dataset.cine)));
   $("formLien").addEventListener("submit", e => { e.preventDefault(); const v = $("lienVideo").value.trim(); if (!v) { $("lienVideo").focus(); return toast("Collez un lien YouTube, Vimeo ou Dailymotion."); } lireLien(v); });
   PC.cinema = fenetreCinema;
@@ -345,6 +346,9 @@
     $("diag").innerHTML = l.map(([k, v]) => "<div><small>" + k + "</small><b>" + h(v) + "</b></div>").join("");
   }
   $("btnDiag").addEventListener("click", () => diagnostic().then(() => toast("Diagnostic actualisé à " + hm(new Date()) + ".")));
+  function etatNotifs() { const p = window.Notification ? Notification.permission : "absent"; $("notifEtat").textContent = { granted: "· autorisées", denied: "· bloquées : Paramètres Windows › Notifications, puis autoriser Microsoft Edge", default: "· à autoriser", absent: "· non disponibles" }[p]; }
+  $("btnNotif").addEventListener("click", () => autoriserNotifs().then(() => { etatNotifs(); if (Notification.permission === "granted") notifier("Astra PC", "Les notifications fonctionnent."); else toast("Notifications refusées : autorisez-les dans les paramètres de Windows (Notifications › Microsoft Edge)."); }));
+  etatNotifs();
   $("btnEffacer").addEventListener("click", () => { if (!confirm("Effacer toutes les données d’Astra PC sur ce PC (tâches, notes, agenda, conversation, liaison) ?")) return; Object.keys(localStorage).filter(k => /^astra/.test(k)).forEach(k => localStorage.removeItem(k)); location.reload(); });
   (async function versions() {
     // version installée : lue dans js/version.js (un fichier local ne peut pas être lu par fetch dans la fenêtre Windows)

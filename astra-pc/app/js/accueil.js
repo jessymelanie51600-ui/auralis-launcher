@@ -58,7 +58,7 @@
 
     // notifications, navigation
     const nl = ((window.A && A.etat && A.etat.astraLien) || {}).nonLus || 0;
-    $("wNotif").textContent = nl ? nl + " message" + (nl > 1 ? "s" : "") + " non lu" + (nl > 1 ? "s" : "") : "Tout est lu";
+    $("wNotif").textContent = nl ? nl + " message" + (nl > 1 ? "s" : "") + " non lu" + (nl > 1 ? "s" : "") : "Aucun message non lu";
     $("wTrajet").textContent = tr ? tr.mn + " min vers " + tr.dest : "Aucun trajet";
 
     // conseil d'Astra, à partir de vos données
