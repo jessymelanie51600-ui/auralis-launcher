@@ -1,7 +1,8 @@
 {
-    "version": "2.1",
+    "version": "2.2",
     "date": "2026-11-29",
     "notes": [
+        "Carte : nouveaux fonds compatibles avec l’appli Windows (CARTO, Esri) et bascule automatique si un fournisseur ne répond pas",
         "Tous les boutons vérifiés (60) : chaque action donne un retour, les liens extérieurs s’ouvrent dans une autre fenêtre sans fermer Astra",
         "Astra PC refaite sans aucune simulation : uniquement des fonctions réelles",
         "Accueil : météo réelle et Foresight +24 h (Open-Meteo), votre téléphone, tâches, agenda avec rappels Windows, minuteur Focus",

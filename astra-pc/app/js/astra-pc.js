@@ -211,8 +211,13 @@
 
   /* ------------------------------------------------------------------ carte et itinéraires réels */
   let carte = null, fond = null, marqueurMoi = null, ligne = null, modeRoute = "driving";
-  const FONDS = { plan: ["https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", "© OpenStreetMap"], sombre: ["https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", "© OpenStreetMap © CARTO"],
-    satellite: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", "© Esri"] };
+  // fonds acceptés depuis une appli ouverte en fichier (OpenStreetMap refuse les demandes sans site d'origine)
+  const FONDS = {
+    plan: ["https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", "© OpenStreetMap © CARTO"],
+    sombre: ["https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", "© OpenStreetMap © CARTO"],
+    satellite: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", "© Esri"],
+    secours: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}", "© Esri"],
+  };
   function initCarte() {
     if (carte || typeof L === "undefined") return carte;
     const p = position || { lat: 46.6, lon: 2.4 };
@@ -222,11 +227,20 @@
     if (position) placerMoi();
     return carte;
   }
-  function fondCarte(k) { if (!carte) return; if (fond) carte.removeLayer(fond); fond = L.tileLayer(FONDS[k][0], { attribution: FONDS[k][1], maxZoom: 19 }).addTo(carte); ecrire("fond", k);
+  function fondCarte(k) {
+    if (!carte) return; if (!FONDS[k]) k = "plan";
+    if (fond) carte.removeLayer(fond);
+    let erreurs = 0, chargees = 0;
+    fond = L.tileLayer(FONDS[k][0], { attribution: FONDS[k][1], maxZoom: 19 }).addTo(carte);
+    fond.on("tileload", () => chargees++);
+    // si ce fond ne répond pas (pare-feu, fournisseur indisponible), on passe tout seul au suivant
+    fond.on("tileerror", () => { if (++erreurs === 6 && chargees === 0 && navigator.onLine && (fondCarte.essais = (fondCarte.essais || 0) + 1) <= 3) { const suite = { plan: "secours", secours: "satellite", sombre: "plan", satellite: "secours" }[k]; toast("Fond de carte indisponible, j’essaie un autre fournisseur."); fondCarte(suite); } });
+    if (k !== "secours") ecrire("fond", k);
     document.querySelectorAll("#fondCarte button").forEach(b => b.classList.toggle("actif", b.dataset.fond === k)); }
   function placerMoi() { if (!carte || !position) return; const ic = L.divIcon({ className: "", iconSize: [18, 18], iconAnchor: [9, 9], html: '<div style="width:18px;height:18px;border-radius:50%;background:#4f7cff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(79,124,255,.2)"></div>' });
     if (marqueurMoi) marqueurMoi.setLatLng([position.lat, position.lon]); else marqueurMoi = L.marker([position.lat, position.lon], { icon: ic, title: "Ce PC" }).addTo(carte); }
   document.querySelectorAll("#fondCarte button").forEach(b => b.addEventListener("click", () => fondCarte(b.dataset.fond)));
+  addEventListener("resize", () => carte && carte.invalidateSize());
   document.querySelectorAll("#routeMode button").forEach(b => b.addEventListener("click", () => { modeRoute = b.dataset.mode; document.querySelectorAll("#routeMode button").forEach(x => x.classList.toggle("actif", x === b)); }));
   async function itineraire(dest) {
     aller("carte"); initCarte();
