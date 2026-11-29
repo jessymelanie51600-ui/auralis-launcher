@@ -90,6 +90,13 @@ $navig = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$e
            "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe", "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe") |
          Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
 $url = ([System.Uri](Join-Path $Dossier 'app\index.html')).AbsoluteUri
+# NOVA : démarré automatiquement s'il est installé et ne tourne pas
+$nd = Join-Path $Dossier 'app\outils\nova-demarrer.ps1'
+if (Test-Path $nd) { Start-Process "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$nd`"" }
+# notifications de Windows (Snapchat, WhatsApp, Messenger…) lues pour l'espace Messages, tant qu'Astra PC est ouvert
+$np = Join-Path $Dossier 'app\outils\notifs-pc.ps1'
+if (Test-Path $np) { Start-Process "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe" -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$np`"" }
+
 if ($navig) {
     Start-Process $navig -ArgumentList @("--app=`"$url`"", "--user-data-dir=`"$(Join-Path $Dossier 'profil')`"", '--window-size=1440,900', '--no-first-run', '--no-default-browser-check')
 } else {

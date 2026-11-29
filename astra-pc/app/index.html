@@ -123,7 +123,8 @@
               </div>
               <ul class="nova-liste" id="novaListe"></ul>
               <p class="note" id="novaNote">Votre espace de projets NOVA, sur ce PC.</p>
-              <div class="nova-btns"><button class="bouton plein" id="novaOuvrir">Ouvrir NOVA</button><button class="bouton" id="novaNouv">Nouveautés</button></div>
+              <pre class="nova-journal" id="novaJournal" hidden></pre>
+              <div class="nova-btns"><button class="bouton plein" id="novaDemarrer" hidden>Démarrer NOVA</button><button class="bouton plein" id="novaOuvrir">Ouvrir NOVA</button><button class="bouton" id="novaNouv">Nouveautés</button></div>
             </article>
             <article class="carte w-4">
               <div class="carte-tete"><h2>Tâches</h2><span class="pilule" id="tachesCompte">0</span></div>
@@ -140,6 +141,11 @@
 
         <!-- 2 · MESSAGES -->
         <section id="ws-messages" class="espace">
+          <article class="carte nt" id="ntCarte">
+            <div class="carte-tete"><h2>Messageries du PC</h2><span class="pilule" id="ntEtat">lecture…</span></div>
+            <div class="nt-filtres" id="ntFiltres"></div>
+            <div class="nt-liste" id="ntListe"><p class="note">Les notifications de Snapchat, WhatsApp, Messenger, Instagram, Discord… reçues sur ce PC s’afficheront ici.</p></div>
+          </article>
           <div class="grille g-deux">
             <article class="carte">
               <div class="carte-tete"><h2>Astra ↔ Astra</h2><button class="bouton plein" data-pont="ouvrir">Ouvrir la conversation</button></div>
@@ -348,5 +354,6 @@
   <script src="js/agent.js"></script>
   <script src="js/nova.js"></script>
   <script src="js/arena.js"></script>
+  <script src="js/notifs.js"></script>
 </body>
 </html>

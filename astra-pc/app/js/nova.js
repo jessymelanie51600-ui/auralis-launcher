@@ -12,7 +12,7 @@
   let precedent = null, nouveauxAvant = null;
   window.AstraNova = { etat: null, resume: null };
 
-  function charger(fin) { const s = document.createElement("script"); s.src = "../donnees/nova.js?t=" + Date.now(); s.onload = s.onerror = () => { s.remove(); fin(); }; document.head.appendChild(s); }
+  function charger(fin) { let n = 0; ["nova.js", "nova-etat.js"].forEach(f => { const s = document.createElement("script"); s.src = "../donnees/" + f + "?t=" + Date.now(); s.onload = s.onerror = () => { s.remove(); if (++n === 2) fin(); }; document.head.appendChild(s); }); }
 
   async function verifier() {
     const c = conf(); let ouvert = false, r = null;
@@ -39,8 +39,15 @@
     } else {
       $("novaListe").innerHTML = "";
       $("novaNote").textContent = ouvert ? (conf().jeton ? "NOVA est ouvert. Les chiffres s’afficheront dès que NOVA aura sa liaison Astra." : "NOVA est ouvert. Liaison Astra en attente : elle s’active à la prochaine ouverture d’Astra PC.")
-        : "NOVA est arrêté. Il démarre avec Windows ; sinon lancez-le depuis son raccourci.";
+        : "NOVA est arrêté. Astra le démarre à chaque ouverture ; sinon, bouton « Démarrer NOVA ».";
     }
+    // démarrage par Astra : état et, en cas d'échec, ce que NOVA a affiché
+    const E = window.ASTRA_NOVA_ETAT;
+    $("novaDemarrer").hidden = ouvert; $("novaOuvrir").hidden = !ouvert; $("novaNouv").hidden = !ouvert;
+    const echec = !ouvert && E && (E.etat === "echec" || E.etat === "absent");
+    $("novaJournal").hidden = !(echec && E.journal && E.journal.length);
+    if (echec) { $("novaNote").textContent = E.message; $("novaJournal").textContent = (E.journal || []).join("\n"); }
+    else if (!ouvert && E && E.etat === "demarrage") $("novaNote").textContent = "Démarrage de NOVA…";
     if (precedent !== ouvert && precedent !== null && PC.toast) PC.toast(ouvert ? "NOVA est ouvert." : "NOVA s’est arrêté.");
     precedent = ouvert;
   }
@@ -52,8 +59,13 @@
     setTimeout(verifier, 3000);
   }
   $("novaOuvrir").addEventListener("click", () => ouvrir("/"));
+  $("novaDemarrer").addEventListener("click", () => {
+    PC.toast && PC.toast("Astra démarre NOVA… Autorisez l’ouverture d’« Astra PC » si Windows le demande.");
+    window.location.href = "astrapc:nova";
+    let n = 0; const t = setInterval(() => { charger(verifier); if (++n > 20 || AstraNova.etat) clearInterval(t); }, 2500);
+  });
   $("novaNouv").addEventListener("click", () => ouvrir("/nouveautes"));
   $("novaListe").addEventListener("click", e => { const b = e.target.closest("[data-nova]"); if (b) ouvrir(b.dataset.nova); });
   (PC.commandes || []).push(t => { if (/^(ouvre |lance )?nova$/i.test(t.trim())) { ouvrir("/"); return "J’ouvre NOVA."; } return null; });
-  charger(verifier); setInterval(() => { if (!document.hidden) verifier(); }, 20000);
+  charger(verifier); setInterval(() => { if (!document.hidden) charger(verifier); }, 20000);
 })();
