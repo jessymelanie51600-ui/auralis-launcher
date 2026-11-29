@@ -368,10 +368,13 @@ if ($existe) {
     if ($connecte) {
         & gh release create $Tag (Join-Path $Pub 'Astra.apk') (Join-Path $Pub 'mise-a-jour.json') --repo $Depot --target main --title "Astra $Version" --notes-file (Join-Path $Pub 'notes.md') --latest
         if ($LASTEXITCODE -ne 0) { Arreter "gh release create a échoué. Les fichiers sont dans $Pub." }
-        Start-Sleep 3
-        $rel = Invoke-RestMethod $api -UseBasicParsing
-        Ok "Release en ligne : $($rel.html_url)"
-        $rel.assets | ForEach-Object { Write-Host "    - $($_.name) ($($_.size) octets)" }
+        # GitHub met parfois quelques secondes à afficher la nouvelle release : on réessaie au lieu d'échouer
+        $rel = $null
+        foreach ($essai in 1..10) { Start-Sleep 3; try { $rel = Invoke-RestMethod $api -UseBasicParsing; break } catch { } }
+        if ($rel) {
+            Ok "Release en ligne : $($rel.html_url)"
+            $rel.assets | ForEach-Object { Write-Host "    - $($_.name) ($($_.size) octets)" }
+        } else { Ok "Release créée par gh ; GitHub ne l'affiche pas encore. Vérifiez : $Lien" }
     } else {
         Write-Host "  gh n'est pas installé ou pas connecté. Publication manuelle :" -ForegroundColor Yellow
         Write-Host "   1. La page « nouvelle release » s'ouvre : Tag = $Tag, titre = Astra $Version"
