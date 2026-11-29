@@ -179,8 +179,31 @@
   let fil = lire("chat", []);
   function rendreChat() { $("chatFil").innerHTML = (fil.length ? fil : [{ moi: false, texte: "Bonjour, je suis Astra. Demandez-moi la météo, un itinéraire, de noter quelque chose, ou parlons de ce que vous voulez avec une clé Gemini." }])
     .map(m => '<div class="bulle' + (m.moi ? " moi" : "") + '">' + h(m.texte) + "</div>").join(""); $("chatFil").scrollTop = 1e9; }
-  function modeAstra() { $("astraMode").textContent = lire("gemini", "") ? "Gemini connecté · Astra peut discuter de tout" : "Réponses locales · ajoutez une clé Gemini pour discuter de tout"; }
-  $("formCle").addEventListener("submit", e => { e.preventDefault(); ecrire("gemini", $("cleGemini").value.trim()); $("cleGemini").value = ""; modeAstra(); toast("Clé enregistrée sur ce PC."); });
+  /* clé Gemini : comme sur le téléphone, « AQ… » (AI Studio) ou « AIza… » (anciennes), envoyée dans l'en-tête x-goog-api-key */
+  const API = "https://generativelanguage.googleapis.com/v1beta/models";
+  const MODELES = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.0-flash"];
+  const nettoyerCle = s => { const x = String(s || "").replace(/[\s"'«»]/g, ""), m = /(?:AIza|AQ)[0-9A-Za-z_.\-]{20,}/.exec(x); return m ? m[0] : x.replace(/^.*[:=]/, ""); };
+  function modeAstra() { const e = lire("geminiEtat", null); $("astraMode").textContent = lire("gemini", "") ? "Gemini connecté · modèle " + lire("modele", MODELES[0]) + (e && e.message ? " · " + e.message : "") : "Réponses locales · ajoutez une clé Gemini pour discuter de tout"; }
+  async function verifierCle(brute) {
+    const cle = nettoyerCle(brute);
+    if (cle.length < 20) return { ok: false, message: "Ce texte est trop court pour être une clé Gemini. Une clé d’AI Studio commence par « AQ » (ou « AIza » pour les anciennes)." };
+    let r, d;
+    try { r = await fetch(API + "?pageSize=200", { headers: { "x-goog-api-key": cle } }); d = await r.json().catch(() => ({})); }
+    catch (e) { ecrire("gemini", cle); ecrire("geminiEtat", { message: "non vérifiée (pas de réseau)" }); return { ok: true, message: "Clé enregistrée, mais je n’ai pas pu la vérifier : pas de connexion." }; }
+    if (r.status === 401 || r.status === 403 || (r.status === 400 && /API_KEY_INVALID|API key not valid/i.test(JSON.stringify(d)))) return { ok: false, message: "Google refuse cette clé (" + r.status + "). Copiez-la en entier depuis aistudio.google.com/apikey." };
+    if (r.status === 404) return { ok: false, message: "La clé est reconnue, mais l’API « Generative Language » n’est pas activée pour son projet Google." };
+    const score = n => { const m = /gemini-(\d+(?:\.\d+)?)/.exec(n); return (m ? 100 * parseFloat(m[1]) : 0) - (/preview/.test(n) ? 10 : 0) - (/lite/.test(n) ? 5 : 0) + (/latest/.test(n) ? 1 : 0); };
+    const dispo = (d.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => m.name.replace("models/", ""))
+      .filter(n => /^gemini-/.test(n) && /flash/.test(n) && !/image|tts|audio|live|embedding|exp|thinking|native|robotics|computer/.test(n)).sort((a, b) => score(b) - score(a));
+    const modele = dispo.includes("gemini-flash-latest") ? "gemini-flash-latest" : dispo[0] || MODELES[0];
+    ecrire("gemini", cle); ecrire("modele", modele); ecrire("modeles", dispo.slice(0, 6)); ecrire("geminiEtat", { message: "acceptée par Google" });
+    return { ok: true, message: "Clé acceptée par Google. Modèle : " + modele + "." };
+  }
+  $("formCle").addEventListener("submit", async e => {
+    e.preventDefault(); const v = $("cleGemini").value; if (!v.trim()) { $("cleGemini").focus(); return toast("Collez votre clé Gemini (elle commence par AQ)."); }
+    toast("Vérification de la clé auprès de Google…");
+    const r = await verifierCle(v); toast(r.message); if (r.ok) $("cleGemini").value = ""; modeAstra();
+  });
   function local(q) {
     const t = q.toLowerCase();
     if (/heure/.test(t)) return "Il est " + hm(new Date()) + ".";
@@ -197,9 +220,18 @@
       try {
         const corps = { contents: fil.slice(-12).map(m => ({ role: m.moi ? "user" : "model", parts: [{ text: m.texte }] })),
           systemInstruction: { parts: [{ text: "Tu es Astra, l'assistante personnelle de l'utilisateur sur son PC Windows. Réponds en français, avec chaleur et précision, en quelques phrases." }] } };
-        const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(cle), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) });
-        const d = await res.json(); r = d.candidates && d.candidates[0] && d.candidates[0].content.parts.map(p => p.text).join("").trim();
-        if (!r) r = d.error ? "Gemini refuse la demande : " + d.error.message : null;
+        // le modèle choisi à la vérification, puis les autres en secours (modèle retiré, serveur occupé…)
+        const essais = [lire("modele", MODELES[0]), ...lire("modeles", []), ...MODELES].filter((m, i, a) => m && a.indexOf(m) === i);
+        let derniere = "";
+        for (const m of essais) {
+          const res = await fetch(API + "/" + m + ":generateContent", { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": cle }, body: JSON.stringify(corps) });
+          const d = await res.json().catch(() => ({}));
+          r = d.candidates && d.candidates[0] && d.candidates[0].content && (d.candidates[0].content.parts || []).map(p => p.text || "").join("").trim();
+          if (r) { if (m !== lire("modele", "")) ecrire("modele", m); break; }
+          derniere = (d.error && d.error.message) || ("réponse " + res.status);
+          if (res.status === 401 || res.status === 403) { r = "Google refuse la clé (" + res.status + ") : enregistrez-la à nouveau."; break; }
+        }
+        if (!r) r = "Gemini n’a pas pu répondre : " + derniere;
       } catch (e) { r = "Gemini est injoignable (internet ?)."; }
     }
     if (!r) r = "Je n’ai pas de réponse locale à cela. Ajoutez une clé Gemini (gratuite sur aistudio.google.com/apikey) pour que je puisse discuter de tout.";

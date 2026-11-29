@@ -1,7 +1,8 @@
 {
-    "version": "2.3",
+    "version": "2.4",
     "date": "2026-11-29",
     "notes": [
+        "Clé Gemini : les clés « AQ… » d’AI Studio sont acceptées et vérifiées auprès de Google, comme sur le téléphone, avec choix automatique du modèle",
         "Système : la version installée et la vérification des mises à jour s’affichent correctement dans l’appli Windows",
         "Carte : nouveaux fonds compatibles avec l’appli Windows (CARTO, Esri) et bascule automatique si un fournisseur ne répond pas",
         "Tous les boutons vérifiés (60) : chaque action donne un retour, les liens extérieurs s’ouvrent dans une autre fenêtre sans fermer Astra",
