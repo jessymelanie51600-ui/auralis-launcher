@@ -3,14 +3,14 @@
     "date": "2026-11-29",
     "notes": [
         "Accueil : l’heure, la météo réelle (prévisions en fiche), widgets graphite et or aux coins arrondis en relief (agenda, messages, énergie, ambiance), carte Astra, GPS avec petite carte repliable, en lecture ; fond graphite soutenu ; vos applis à un geste",
-        "Bienvenue en 3 écrans au premier lancement : thème (Pur Clair Minéral ou Soir OLED), autorisations, clé Gemini facultative ou mode local",
+        "Bienvenue en 3 écrans au premier lancement : thème (Graphite et or ou Soir OLED), autorisations, clé Gemini facultative ou mode local",
         "Radio en graphite et or ; dock sans case vide ; la carte libère sa mémoire 5 minutes après l’avoir quittée",
-        "Graphite et or : toute l’interface en dégradé graphite, accents or ; plus aucun bleu ni violet",
+        "Un seul thème dans tout le launcher : graphite sombre et or, dock, applis, notifications, messageries et réglages compris ; plus aucun ton clair, ni bleu ni violet",
         "Le téléphone chauffe beaucoup moins : animations au ralenti quand on ne touche pas l’écran, plus de flou coûteux, 2 à 4 fois moins de calcul au repos",
         "Post du jour en cartes avec une image pour chaque sujet ; il n’est plus sur l’accueil (« post du jour » à Astra)",
         "Arrivé en bas de l’accueil, glisser n’ouvre plus le menu des applis ; le centre de notifications reste ouvert",
         "La bulle Astra n’apparaît que si vous l’avez activée ; pas d’Arena sur le téléphone ; pas de fil de la journée sur l’accueil",
-        "Comprend le correctif 5.06 : les mises à jour s’affichent enfin (l’ancienne interface sombre est effacée une fois)"
+        "Comprend le correctif 5.06 : les mises à jour s’affichent enfin (l’ancienne interface est effacée une fois)"
     ],
     "apk": "Astra.apk"
 }

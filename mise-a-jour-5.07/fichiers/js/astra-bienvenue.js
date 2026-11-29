@@ -6,7 +6,7 @@ const sauver = () => { try { A.sauver && A.sauver(); } catch (e) {} };
 let ecran = 0, el = null;
 const ETAPES = [
 () => '<small>Bienvenue · 1 / 3</small><h2>Votre ambiance</h2><p>Vous pourrez changer plus tard en disant « thème sombre » ou « thème graphite ».</p>' +
-'<div class="bv-choix"><button data-theme="graphite" class="bv-mineral"><i></i><b>Pur Clair Minéral</b><span>graphite et or, lumineux</span></button>' +
+'<div class="bv-choix"><button data-theme="graphite" class="bv-mineral"><i></i><b>Graphite et or</b><span>sombre, accents dorés</span></button>' +
 '<button data-theme="sombre" class="bv-oled"><i></i><b>Soir OLED</b><span>noir profond, économise la batterie</span></button></div>',
 () => '<small>Bienvenue · 2 / 3</small><h2>Notifications et position</h2><p>Astra lit vos messages pour vous les résumer et utilise votre position pour la météo et les trajets. Rien ne quitte le téléphone sans vous.</p>' +
 '<button class="bv-plein" data-action="droits">Autoriser</button><button class="bv-lien" data-action="suite">Plus tard</button>',
