@@ -1,8 +1,10 @@
 {
-    "version": "1.0",
+    "version": "2.0",
     "date": "2026-11-29",
     "notes": [
-        "Astra OS PC fusionné avec Astra : même thème clair, Astra ↔ Astra réel avec votre téléphone (messages, vocaux, position sur la carte, état), commandes « dis à… », « où est… » dans Spotlight",
-        "Adapté à Windows : appli dans sa propre fenêtre, menu Démarrer et bureau, police Segoe UI, fonctionne hors ligne (Tailwind et Leaflet inclus), mises à jour automatiques au lancement"
+        "Astra PC refaite sans aucune simulation : uniquement des fonctions réelles",
+        "Accueil : météo réelle et Foresight +24 h (Open-Meteo), votre téléphone, tâches, agenda avec rappels Windows, minuteur Focus",
+        "Messages : Astra ↔ Astra avec votre téléphone ; Astra : dialogue Gemini ou local ; Carte : itinéraires réels voiture, à pied, vélo",
+        "Cinéma : vraies plateformes et recherche JustWatch ; Ambiances sonores ; Système : diagnostic réel du PC et mises à jour"
     ]
 }

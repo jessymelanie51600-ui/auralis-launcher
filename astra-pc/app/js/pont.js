@@ -59,27 +59,44 @@
   const h = x => String(x == null ? "" : x).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const ilya = t => { const s = Math.round((Date.now() - t) / 1000); return s < 45 ? "à l’instant" : s < 3600 ? "il y a " + Math.round(s / 60) + " min" : s < 86400 ? "il y a " + Math.round(s / 3600) + " h" : "le " + new Date(t).toLocaleDateString("fr-FR"); };
   function rendreCarte() {
-    const L = window.A.astraLien, box = document.getElementById("pontCarte"), badge = document.getElementById("bridgeStatusBadge");
+    const L = window.A.astraLien, box = document.getElementById("pontCarte"), badge = document.getElementById("telBadge");
     if (!L || !box) return;
     const relie = L.pret(), e = L.etat(), s = e.autre, nom = L.nom() || "votre téléphone", enLigne = s && Date.now() - s.t < 150000;
-    if (badge) { badge.dataset.pont = "1"; badge.textContent = !relie ? "Non relié" : enLigne ? "En ligne" : s ? "Vu " + ilya(s.t) : "Relié"; }
+    if (badge) { badge.textContent = !relie ? "Non relié" : enLigne ? "En ligne" : s ? "Vu " + ilya(s.t) : "Relié"; badge.className = "pilule" + (enLigne ? " ok" : ""); }
+    rendreMessages(L, relie, nom);
     let html;
     if (!relie) {
-      html = '<div class="glass-sub p-3 space-y-1"><div class="font-bold">Reliez ce PC à votre Astra</div>' +
-        '<div style="color:var(--text-faint);">Messages, position et état de votre téléphone, chiffrés de bout en bout. Même base Firebase et même code que sur le téléphone.</div></div>' +
-        '<button type="button" class="btn-ac px-3 py-2 text-xs" data-pont="ouvrir">Relier mon téléphone</button>';
+      html = '<div class="liste"><div class="ligne" style="flex-direction:column;align-items:flex-start"><b>Reliez ce PC à votre Astra</b>' +
+        '<small class="note">Messages, position et état de votre téléphone, chiffrés de bout en bout. Même base Firebase et même code que sur le téléphone.</small></div></div>' +
+        '<button type="button" class="bouton plein" data-pont="ouvrir">Relier mon téléphone</button>';
     } else {
-      const fil = L.fil(3).map(m => '<div class="flex gap-2"><span class="font-semibold shrink-0">' + h(m.de === (L.moi() || {}).id ? "Vous" : (m.nom || nom)) + "</span><span class=\"truncate\" style=\"color:var(--text-muted);\">" +
+      const fil = L.fil(3).map(m => '<div class="ligne" style="justify-content:flex-start"><b>' + h(m.de === (L.moi() || {}).id ? "Vous" : (m.nom || nom)) + "</b><span class=\"note\">" +
         h(m.type === "texte" ? m.texte : m.type === "vocal" ? "message vocal" + (m.texte ? " · « " + m.texte + " »" : "") : "✦ pense à vous") + "</span></div>").join("");
-      html = '<div class="grid grid-cols-2 gap-2.5">' +
-        '<div class="glass-sub p-3 space-y-1"><div class="text-[10.5px]" style="color:var(--text-faint);">Relié à</div><div class="font-bold truncate">' + h(nom) + '</div><div class="text-[11px]" style="color:' + (enLigne ? "#059669" : "var(--text-faint)") + ';">' + (enLigne ? "En ligne · " + h(s.activite || "") : s ? "Vu " + ilya(s.t) : "En attente") + "</div></div>" +
-        '<div class="glass-sub p-3 space-y-1"><div class="text-[10.5px]" style="color:var(--text-faint);">Téléphone</div><div class="font-bold">' + (s && s.bat != null ? s.bat + " %" + (s.charge ? " ⚡" : "") : "—") + "</div><div class=\"text-[11px]\" style=\"color:var(--text-faint);\">" + (s && s.pos ? "Position " + ilya(s.pos.t) : "Position non partagée") + "</div></div></div>" +
-        (fil ? '<div class="glass-sub p-3 space-y-1.5">' + fil + "</div>" : "") +
-        '<div class="flex flex-wrap gap-2"><button type="button" class="btn-ac px-3 py-1.5 text-xs" data-pont="ouvrir">Ouvrir Astra ↔ Astra</button>' +
-        '<button type="button" class="btn-soft px-3 py-1.5 text-xs" data-pont="carte">Voir sur la carte</button></div>';
+      html = '<div class="diag">' +
+        '<div><small>RELIÉ À</small><b>' + h(nom) + '</b><span class="note" style="display:block">' + (enLigne ? "En ligne · " + h(s.activite || "") : s ? "Vu " + ilya(s.t) : "En attente") + "</span></div>" +
+        '<div><small>TÉLÉPHONE</small><b>' + (s && s.bat != null ? s.bat + " %" + (s.charge ? " ⚡" : "") : "—") + "</b><span class=\"note\" style=\"display:block\">" + (s && s.pos ? "Position " + ilya(s.pos.t) : "Position non partagée") + "</span></div></div>" +
+        (fil ? '<div class="liste">' + fil + "</div>" : "") +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="bouton plein" data-pont="ouvrir">Ouvrir Astra ↔ Astra</button>' +
+        '<button type="button" class="bouton" data-pont="carte">Voir sur la carte</button></div>';
     }
     if (box.__html !== html) { box.innerHTML = html; box.__html = html; }
   }
+  function rendreMessages(L, relie, nom) {
+    const zone = document.getElementById("msgPont"); if (!zone) return;
+    const moi = (L.moi() || {}).id, fil = relie ? L.fil(40) : [];
+    const html = !relie ? '<div class="note">Reliez votre téléphone pour échanger messages et vocaux (Alt+A).</div>'
+      : !fil.length ? '<div class="note">Aucun message pour l’instant.</div>'
+      : fil.map(m => '<div class="msg' + (m.de === moi ? " moi" : "") + '"><b>' + h(m.de === moi ? "Vous" : (m.nom || nom)) + "</b>" +
+          h(m.type === "texte" ? m.texte : m.type === "vocal" ? "🎙 message vocal" + (m.texte ? " · « " + m.texte + " »" : "") : "✦ pense à vous") +
+          ' <small>' + new Date(m.t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + "</small></div>").join("");
+    if (zone.__html !== html) { zone.innerHTML = html; zone.__html = html; zone.scrollTop = 1e9; }
+    const nl = (window.A.etat.astraLien || {}).nonLus || 0, u = document.getElementById("railNonLus");
+    if (u) { u.hidden = !nl; u.textContent = nl; }
+    const re = document.getElementById("relaisEtat"), rl = document.getElementById("relaisListe");
+    if (rl && !rl.__init) { rl.__init = 1; rl.innerHTML = '<div class="note">Les notifications WhatsApp, Messenger, Snapchat et SMS de votre téléphone apparaîtront ici dès que le relais sera activé sur le téléphone (prochaine mise à jour d’Astra mobile). Rien n’est inventé en attendant.</div>'; }
+    if (re) re.textContent = relie ? "en attente du téléphone" : "téléphone non relié";
+  }
+
   document.addEventListener("click", e => {
     const b = e.target.closest("[data-pont]"); if (!b) return;
     if (b.dataset.pont === "ouvrir") window.A.astraLien && window.A.astraLien.ouvrir();
@@ -89,7 +106,7 @@
   /* ------------------------------------------------------------------ téléphone sur la grande carte (espace GPS) */
   let marqueur = null, trace = null;
   function majCarteLeaflet(centrer) {
-    const L = window.A.astraLien, carte = PC.carte && document.getElementById("ws-gps") && document.getElementById("ws-gps").classList.contains("active") ? PC.carte() : null;
+    const L = window.A.astraLien, carte = PC.carte && document.getElementById("ws-carte") && document.getElementById("ws-carte").classList.contains("actif") ? PC.carte() : null;
     if (!L || !carte || typeof window.L === "undefined") return;
     const pts = (L.trace() || []).filter(p => p && p.lat != null);
     if (!pts.length) return;

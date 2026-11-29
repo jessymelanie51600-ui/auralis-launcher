@@ -107,3 +107,4 @@ html[data-theme="graphite"] body #astra-lien .al-feuille,html[data-theme="soir"]
 @media (prefers-reduced-motion:reduce){#astra-lien .orbe::before,.pc-tel-marqueur{animation:none}}
 /* radar bien rond dans la fenêtre PC (la carte 2D garde toute la largeur) */
 html:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body #astra-lien .al-carte:not(.plan){width:min(100%,260px)!important;aspect-ratio:1/1!important;max-height:none!important}
+.al-tuile{display:none!important}

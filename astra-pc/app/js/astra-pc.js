@@ -1,0 +1,303 @@
+/* Astra PC · cœur : espaces, raccourcis Windows, météo réelle (Open-Meteo), Foresight +24 h, tâches, agenda,
+ * minuteur Focus, notes, dialogue avec Astra (Gemini ou réponses locales), carte et itinéraires réels
+ * (Leaflet, Nominatim, OSRM), cinéma (plateformes réelles, JustWatch), diagnostic du PC, mises à jour.
+ * Aucune donnée inventée : tout vient du PC, de vos saisies ou d'un service réel. */
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const h = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const lire = (k, d) => { try { const v = JSON.parse(localStorage.getItem("astra_pc_" + k)); return v == null ? d : v; } catch (e) { return d; } };
+  const ecrire = (k, v) => { try { localStorage.setItem("astra_pc_" + k, JSON.stringify(v)); } catch (e) {} };
+  const hm = d => d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+
+  /* ------------------------------------------------------------------ passerelle publique (modules Astra) */
+  const ecouteurs = {};
+  const PC = window.AstraPC = Object.assign(window.AstraPC || {}, {
+    commandes: (window.AstraPC && window.AstraPC.commandes) || [],
+    bus: { on: (e, f) => (ecouteurs[e] = ecouteurs[e] || []).push(f), emit: (e, p) => (ecouteurs[e] || []).forEach(f => { try { f(p); } catch (x) {} }) },
+    toast, parler, aller,
+    carte: () => initCarte(),
+  });
+
+  function toast(t) { const el = $("toast"); el.textContent = t; el.hidden = false; clearTimeout(toast.m); toast.m = setTimeout(() => el.hidden = true, 3200); }
+  function parler(t) { try { if (!window.speechSynthesis || lire("muet", false)) return; const u = new SpeechSynthesisUtterance(t); u.lang = "fr-FR"; u.rate = 1.02; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (e) {} }
+  function notifier(titre, texte) {
+    try {
+      if (!("Notification" in window)) return toast(texte);
+      if (Notification.permission === "granted") new Notification(titre, { body: texte, icon: "icone-256.png" });
+      else if (Notification.permission !== "denied") Notification.requestPermission().then(p => p === "granted" && new Notification(titre, { body: texte, icon: "icone-256.png" }));
+      toast(texte);
+    } catch (e) { toast(texte); }
+  }
+
+  /* ------------------------------------------------------------------ espaces, rail, thème, raccourcis */
+  const ESPACES = ["accueil", "messages", "astra", "carte", "cinema", "systeme"];
+  function aller(ws) {
+    if (ws === "gps") ws = "carte";
+    if (!ESPACES.includes(ws)) return;
+    document.querySelectorAll(".espace").forEach(e => e.classList.toggle("actif", e.id === "ws-" + ws));
+    document.querySelectorAll(".rail-nav button").forEach(b => b.classList.toggle("actif", b.dataset.ws === ws));
+    ecrire("espace", ws);
+    if (ws === "carte") setTimeout(() => { initCarte(); carte && carte.invalidateSize(); }, 60);
+    if (ws === "systeme") diagnostic();
+    PC.bus.emit("WORKSPACE", ws);
+  }
+  document.querySelectorAll(".rail-nav button").forEach(b => b.addEventListener("click", () => aller(b.dataset.ws)));
+  $("btnRail").addEventListener("click", () => { const r = document.querySelector(".rail"); r.classList.toggle("ouvert"); ecrire("rail", r.classList.contains("ouvert")); });
+  if (lire("rail", false)) document.querySelector(".rail").classList.add("ouvert");
+
+  const THEMES = [["pur", "Pur Clair"], ["graphite", "Graphite"], ["soir", "Soir"]];
+  function theme(t) {
+    document.documentElement.dataset.theme = t; ecrire("theme", t);
+    $("themeNom").textContent = (THEMES.find(x => x[0] === t) || THEMES[0])[1];
+    document.querySelectorAll("#choixTheme button").forEach(b => b.classList.toggle("actif", b.dataset.theme === t));
+    document.querySelector('meta[name="theme-color"]').content = t === "pur" ? "#eef2fa" : "#11151d";
+  }
+  $("btnTheme").addEventListener("click", () => { const i = THEMES.findIndex(x => x[0] === document.documentElement.dataset.theme); theme(THEMES[(i + 1) % THEMES.length][0]); });
+  document.querySelectorAll("#choixTheme button").forEach(b => b.addEventListener("click", () => theme(b.dataset.theme)));
+  theme(lire("theme", "pur"));
+
+  document.addEventListener("keydown", e => {
+    const saisie = /^(INPUT|TEXTAREA)$/.test(document.activeElement && document.activeElement.tagName);
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("spotInput").focus(); $("spotInput").select(); return; }
+    if (e.altKey && e.key.toLowerCase() === "n") { e.preventDefault(); basculerNotes(); return; }
+    if (e.altKey && e.key.toLowerCase() === "a" && PC.pont) { e.preventDefault(); PC.pont.ouvrir(); return; }
+    if (e.key === "Escape") { if (!$("fenNotes").hidden) $("fenNotes").hidden = true; else if (PC.pont && document.getElementById("astra-lien") && !document.getElementById("astra-lien").classList.contains("cache")) document.getElementById("astra-lien").classList.add("cache"); else document.activeElement && document.activeElement.blur(); return; }
+    if (!saisie && !e.ctrlKey && !e.altKey && /^[1-6]$/.test(e.key)) aller(ESPACES[+e.key - 1]);
+  });
+
+  /* ------------------------------------------------------------------ horloge, réseau */
+  function horloge() {
+    const d = new Date(); $("hHeure").textContent = hm(d);
+    $("hDate").textContent = d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+    const hh = d.getHours(); $("salut").textContent = hh < 6 ? "BONNE NUIT" : hh < 12 ? "BONJOUR" : hh < 18 ? "BON APRÈS-MIDI" : "BONSOIR";
+    verifierAgenda(d);
+  }
+  setInterval(() => !document.hidden && horloge(), 1000);
+  function reseau() { const p = $("pilReseau"); p.textContent = navigator.onLine ? "En ligne" : "Hors ligne"; p.className = "pilule " + (navigator.onLine ? "ok" : "ko"); }
+  addEventListener("online", () => { reseau(); meteo(); }); addEventListener("offline", reseau); reseau();
+
+  /* ------------------------------------------------------------------ position du PC (service de localisation de Windows) */
+  let position = lire("position", null);
+  function localiser() {
+    return new Promise(res => {
+      if (!navigator.geolocation) return res(position);
+      navigator.geolocation.getCurrentPosition(p => { position = { lat: p.coords.latitude, lon: p.coords.longitude, t: Date.now() }; ecrire("position", position); res(position); },
+        () => res(position), { maximumAge: 600000, timeout: 10000 });
+    });
+  }
+
+  /* ------------------------------------------------------------------ météo réelle + Foresight +24 h (Open-Meteo) */
+  const WMO = c => c === 0 ? "Ciel clair" : c <= 2 ? "Éclaircies" : c === 3 ? "Couvert" : c <= 48 ? "Brouillard" : c <= 57 ? "Bruine" : c <= 67 ? "Pluie" : c <= 77 ? "Neige" : c <= 82 ? "Averses" : c <= 86 ? "Averses de neige" : "Orage";
+  let heures = [];
+  async function meteo() {
+    const p = await localiser();
+    if (!p) { $("meteoTexte").textContent = "Autorisez la localisation de Windows pour la météo de votre ville."; return; }
+    try {
+      const u = "https://api.open-meteo.com/v1/forecast?latitude=" + p.lat.toFixed(3) + "&longitude=" + p.lon.toFixed(3) +
+        "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,relative_humidity_2m&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m&forecast_hours=24&timezone=auto";
+      const d = await (await fetch(u)).json(), c = d.current;
+      $("meteoTemp").textContent = Math.round(c.temperature_2m) + "°";
+      $("meteoTexte").textContent = WMO(c.weather_code);
+      $("meteoDetail").textContent = "Ressenti " + Math.round(c.apparent_temperature) + "° · vent " + Math.round(c.wind_speed_10m) + " km/h · humidité " + c.relative_humidity_2m + " %";
+      heures = d.hourly.time.map((t, i) => ({ t, temp: d.hourly.temperature_2m[i], pluie: d.hourly.precipitation_probability[i], vent: d.hourly.wind_speed_10m[i], code: d.hourly.weather_code[i] }));
+      foresight(); ecrire("meteo", { t: Date.now(), temp: c.temperature_2m, code: c.weather_code });
+      const pil = $("pilMeteo"); pil.hidden = false; pil.textContent = Math.round(c.temperature_2m) + "° · " + WMO(c.weather_code);
+      if (!lire("ville", null) || Date.now() - (lire("villeT", 0)) > 864e5) {
+        const r = await (await fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&accept-language=fr&lat=" + p.lat + "&lon=" + p.lon)).json();
+        const a = r.address || {}; ecrire("ville", a.city || a.town || a.village || a.municipality || ""); ecrire("villeT", Date.now());
+      }
+      $("meteoLieu").textContent = lire("ville", "") || "votre position";
+      $("meteoTitre").textContent = "Météo · " + (lire("ville", "") || "ici");
+    } catch (e) { $("meteoTexte").textContent = navigator.onLine ? "Météo indisponible pour le moment." : "Hors ligne : météo indisponible."; }
+  }
+  function foresight() {
+    const i = +$("fsCurseur").value, x = heures[i]; if (!x) return;
+    $("fsHeure").textContent = i === 0 ? "maintenant" : "dans " + i + " h · " + x.t.slice(11, 16);
+    $("fsTemp").textContent = Math.round(x.temp) + "°"; $("fsPluie").textContent = (x.pluie == null ? "—" : x.pluie + " %");
+    $("fsVent").textContent = Math.round(x.vent) + " km/h"; $("fsCiel").textContent = WMO(x.code);
+  }
+  $("fsCurseur").addEventListener("input", foresight);
+  meteo(); setInterval(() => !document.hidden && meteo(), 30 * 60000);
+
+  /* ------------------------------------------------------------------ tâches */
+  let taches = lire("taches", []);
+  function rendreTaches() {
+    $("tachesCompte").textContent = taches.filter(t => !t.fait).length + " à faire";
+    $("listeTaches").innerHTML = taches.length ? taches.map((t, i) => '<li class="' + (t.fait ? "fait" : "") + '"><input type="checkbox" data-t="' + i + '"' + (t.fait ? " checked" : "") + ' aria-label="Fait"><span>' + h(t.texte) + '</span><button data-tsup="' + i + '" aria-label="Supprimer">✕</button></li>').join("") : '<li class="vide">Aucune tâche</li>';
+  }
+  $("formTache").addEventListener("submit", e => { e.preventDefault(); const v = $("tacheInput").value.trim(); if (!v) return; taches.unshift({ texte: v, fait: false }); ecrire("taches", taches); $("tacheInput").value = ""; rendreTaches(); });
+  $("listeTaches").addEventListener("click", e => {
+    const c = e.target.closest("[data-t]"), s = e.target.closest("[data-tsup]");
+    if (c) { taches[+c.dataset.t].fait = c.checked; ecrire("taches", taches); rendreTaches(); }
+    if (s) { taches.splice(+s.dataset.tsup, 1); ecrire("taches", taches); rendreTaches(); }
+  });
+  rendreTaches();
+
+  /* ------------------------------------------------------------------ agenda du jour (rappel Windows à l'heure dite) */
+  const jour = () => new Date().toDateString();
+  let agenda = lire("agenda", []).filter(a => a.j === jour());
+  function rendreAgenda() {
+    agenda.sort((a, b) => a.h.localeCompare(b.h));
+    $("listeAgenda").innerHTML = agenda.length ? agenda.map((a, i) => '<li><b>' + h(a.h) + "</b><span>" + h(a.texte) + '</span><button data-asup="' + i + '" aria-label="Supprimer">✕</button></li>').join("") : '<li class="vide">Rien de prévu aujourd’hui</li>';
+    $("agendaCompte").textContent = agenda.length ? agenda.length + " aujourd’hui" : "libre";
+  }
+  $("formAgenda").addEventListener("submit", e => { e.preventDefault(); const t = $("agTexte").value.trim(), hh = $("agHeure").value; if (!t || !hh) return toast("Indiquez une heure et un texte.");
+    agenda.push({ j: jour(), h: hh, texte: t, dit: false }); ecrire("agenda", agenda); $("agTexte").value = ""; rendreAgenda(); });
+  $("listeAgenda").addEventListener("click", e => { const s = e.target.closest("[data-asup]"); if (s) { agenda.splice(+s.dataset.asup, 1); ecrire("agenda", agenda); rendreAgenda(); } });
+  function verifierAgenda(d) { const maintenant = hm(d); agenda.forEach(a => { if (!a.dit && a.h <= maintenant) { a.dit = true; ecrire("agenda", agenda); notifier("Astra · " + a.h, a.texte); parler("Rappel : " + a.texte); } }); }
+  rendreAgenda();
+
+  /* ------------------------------------------------------------------ minuteur Focus (25 min) */
+  let focusFin = 0, focusReste = 25 * 60, focusMin = 0;
+  function majFocus() { const r = focusFin ? Math.max(0, Math.round((focusFin - Date.now()) / 1000)) : focusReste; $("btnFocus").textContent = "Focus " + String(Math.floor(r / 60)).padStart(2, "0") + ":" + String(r % 60).padStart(2, "0");
+    if (focusFin && r === 0) { focusFin = 0; focusReste = 25 * 60; clearInterval(focusMin); notifier("Astra · Focus", "25 minutes de concentration terminées. Faites une pause."); parler("Session de concentration terminée. Faites une pause."); majFocus(); } }
+  $("btnFocus").addEventListener("click", () => { if (focusFin) { focusReste = Math.round((focusFin - Date.now()) / 1000); focusFin = 0; clearInterval(focusMin); } else { focusFin = Date.now() + focusReste * 1000; focusMin = setInterval(majFocus, 1000); } majFocus(); });
+  $("btnFocus").addEventListener("dblclick", () => { focusFin = 0; focusReste = 25 * 60; clearInterval(focusMin); majFocus(); });
+
+  /* ------------------------------------------------------------------ notes (fenêtre déplaçable) */
+  function basculerNotes() { const f = $("fenNotes"); f.hidden = !f.hidden; if (!f.hidden) $("notesTexte").focus(); }
+  $("btnNotes").addEventListener("click", basculerNotes);
+  $("notesTexte").value = lire("notes", "");
+  $("notesTexte").addEventListener("input", () => ecrire("notes", $("notesTexte").value));
+  document.addEventListener("click", e => { const b = e.target.closest("[data-fermer]"); if (b) $(b.dataset.fermer).hidden = true; });
+  (function glisser(fen, poignee) {
+    let x0, y0, l0, t0;
+    poignee.addEventListener("pointerdown", e => { if (e.target.closest("button")) return; const r = fen.getBoundingClientRect(); x0 = e.clientX; y0 = e.clientY; l0 = r.left; t0 = r.top; poignee.setPointerCapture(e.pointerId); });
+    poignee.addEventListener("pointermove", e => { if (x0 == null) return; fen.style.left = Math.max(0, Math.min(innerWidth - 120, l0 + e.clientX - x0)) + "px"; fen.style.top = Math.max(0, Math.min(innerHeight - 60, t0 + e.clientY - y0)) + "px"; fen.style.right = "auto"; });
+    poignee.addEventListener("pointerup", () => { x0 = null; });
+  })($("fenNotes"), $("fenNotesTete"));
+
+  /* ------------------------------------------------------------------ dialogue avec Astra (Gemini ou local) */
+  let fil = lire("chat", []);
+  function rendreChat() { $("chatFil").innerHTML = (fil.length ? fil : [{ moi: false, texte: "Bonjour, je suis Astra. Demandez-moi la météo, un itinéraire, de noter quelque chose, ou parlons de ce que vous voulez avec une clé Gemini." }])
+    .map(m => '<div class="bulle' + (m.moi ? " moi" : "") + '">' + h(m.texte) + "</div>").join(""); $("chatFil").scrollTop = 1e9; }
+  function modeAstra() { $("astraMode").textContent = lire("gemini", "") ? "Gemini connecté · Astra peut discuter de tout" : "Réponses locales · ajoutez une clé Gemini pour discuter de tout"; }
+  $("formCle").addEventListener("submit", e => { e.preventDefault(); ecrire("gemini", $("cleGemini").value.trim()); $("cleGemini").value = ""; modeAstra(); toast("Clé enregistrée sur ce PC."); });
+  function local(q) {
+    const t = q.toLowerCase();
+    if (/heure/.test(t)) return "Il est " + hm(new Date()) + ".";
+    if (/date|jour sommes/.test(t)) return "Nous sommes le " + new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + ".";
+    if (/m[ée]t[ée]o|temps|temp[ée]rature/.test(t)) return $("meteoTexte").textContent && $("meteoTemp").textContent !== "--°" ? "À " + (lire("ville", "") || "votre position") + " : " + $("meteoTemp").textContent + ", " + $("meteoTexte").textContent.toLowerCase() + ". " + $("meteoDetail").textContent + "." : "La météo n’est pas encore chargée.";
+    if (/t[âa]che/.test(t)) { const n = taches.filter(x => !x.fait); return n.length ? "À faire : " + n.slice(0, 5).map(x => x.texte).join(", ") + "." : "Aucune tâche en attente."; }
+    return null;
+  }
+  async function demander(q) {
+    fil.push({ moi: true, texte: q }); rendreChat();
+    let r = local(q);
+    const cle = lire("gemini", "");
+    if (!r && cle) {
+      try {
+        const corps = { contents: fil.slice(-12).map(m => ({ role: m.moi ? "user" : "model", parts: [{ text: m.texte }] })),
+          systemInstruction: { parts: [{ text: "Tu es Astra, l'assistante personnelle de l'utilisateur sur son PC Windows. Réponds en français, avec chaleur et précision, en quelques phrases." }] } };
+        const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=" + encodeURIComponent(cle), { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(corps) });
+        const d = await res.json(); r = d.candidates && d.candidates[0] && d.candidates[0].content.parts.map(p => p.text).join("").trim();
+        if (!r) r = d.error ? "Gemini refuse la demande : " + d.error.message : null;
+      } catch (e) { r = "Gemini est injoignable (internet ?)."; }
+    }
+    if (!r) r = "Je n’ai pas de réponse locale à cela. Ajoutez une clé Gemini (gratuite sur aistudio.google.com/apikey) pour que je puisse discuter de tout.";
+    fil.push({ moi: false, texte: r }); fil = fil.slice(-60); ecrire("chat", fil); rendreChat();
+    return r;
+  }
+  $("formChat").addEventListener("submit", e => { e.preventDefault(); const v = $("chatInput").value.trim(); if (v) { $("chatInput").value = ""; demander(v); } });
+  rendreChat(); modeAstra();
+
+  /* ------------------------------------------------------------------ carte et itinéraires réels */
+  let carte = null, fond = null, marqueurMoi = null, ligne = null, modeRoute = "driving";
+  const FONDS = { plan: ["https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", "© OpenStreetMap"], sombre: ["https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", "© OpenStreetMap © CARTO"],
+    satellite: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", "© Esri"] };
+  function initCarte() {
+    if (carte || typeof L === "undefined") return carte;
+    const p = position || { lat: 46.6, lon: 2.4 };
+    carte = L.map("carte", { zoomControl: false }).setView([p.lat, p.lon], position ? 13 : 6);
+    L.control.zoom({ position: "bottomright" }).addTo(carte);
+    fondCarte(lire("fond", "plan"));
+    if (position) placerMoi();
+    return carte;
+  }
+  function fondCarte(k) { if (!carte) return; if (fond) carte.removeLayer(fond); fond = L.tileLayer(FONDS[k][0], { attribution: FONDS[k][1], maxZoom: 19 }).addTo(carte); ecrire("fond", k);
+    document.querySelectorAll("#fondCarte button").forEach(b => b.classList.toggle("actif", b.dataset.fond === k)); }
+  function placerMoi() { if (!carte || !position) return; const ic = L.divIcon({ className: "", iconSize: [18, 18], iconAnchor: [9, 9], html: '<div style="width:18px;height:18px;border-radius:50%;background:#4f7cff;border:3px solid #fff;box-shadow:0 0 0 6px rgba(79,124,255,.2)"></div>' });
+    if (marqueurMoi) marqueurMoi.setLatLng([position.lat, position.lon]); else marqueurMoi = L.marker([position.lat, position.lon], { icon: ic, title: "Ce PC" }).addTo(carte); }
+  document.querySelectorAll("#fondCarte button").forEach(b => b.addEventListener("click", () => fondCarte(b.dataset.fond)));
+  document.querySelectorAll("#routeMode button").forEach(b => b.addEventListener("click", () => { modeRoute = b.dataset.mode; document.querySelectorAll("#routeMode button").forEach(x => x.classList.toggle("actif", x === b)); }));
+  async function itineraire(dest) {
+    aller("carte"); initCarte();
+    const info = $("routeInfo"); info.textContent = "Recherche de « " + dest + " »…";
+    try {
+      const p = await localiser(); if (!p) { info.textContent = "Votre position est nécessaire : autorisez la localisation de Windows (Paramètres › Confidentialité › Localisation)."; return; }
+      placerMoi();
+      const g = await (await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=fr&countrycodes=fr,be,ch,lu&q=" + encodeURIComponent(dest))).json();
+      if (!g.length) { info.textContent = "Adresse introuvable : « " + dest + " »."; return; }
+      const D = { lat: +g[0].lat, lon: +g[0].lon, nom: g[0].display_name.split(",").slice(0, 2).join(",") };
+      const profil = { driving: "routed-car/route/v1/driving", foot: "routed-foot/route/v1/foot", bike: "routed-bike/route/v1/bike" }[modeRoute];
+      const r = await (await fetch("https://routing.openstreetmap.de/" + profil + "/" + p.lon + "," + p.lat + ";" + D.lon + "," + D.lat + "?overview=full&geometries=geojson")).json();
+      if (!r.routes || !r.routes.length) { info.textContent = "Aucun itinéraire trouvé."; return; }
+      const R = r.routes[0], km = R.distance / 1000, mn = Math.round(R.duration / 60);
+      if (ligne) carte.removeLayer(ligne);
+      ligne = L.geoJSON(R.geometry, { style: { color: "#4f7cff", weight: 6, opacity: .85 } }).addTo(carte);
+      L.marker([D.lat, D.lon], { title: D.nom }).addTo(carte);
+      carte.fitBounds(ligne.getBounds(), { padding: [40, 40] });
+      const arrivee = new Date(Date.now() + R.duration * 1000);
+      info.innerHTML = "<b>" + (mn < 60 ? mn + " min" : Math.floor(mn / 60) + " h " + String(mn % 60).padStart(2, "0")) + "</b> · " + km.toFixed(km < 10 ? 1 : 0).replace(".", ",") + " km<br>Vers " + h(D.nom) + "<br>Arrivée vers " + hm(arrivee);
+      return mn;
+    } catch (e) { info.textContent = navigator.onLine ? "Service d’itinéraire indisponible pour le moment." : "Hors ligne : itinéraire impossible."; }
+  }
+  $("formRoute").addEventListener("submit", e => { e.preventDefault(); const v = $("routeDest").value.trim(); if (v) itineraire(v); });
+  $("btnVoirTel").addEventListener("click", () => document.querySelector('[data-pont="carte"]') ? document.querySelector('[data-pont="carte"]').click() : toast("Reliez d’abord votre téléphone (Alt+A)."));
+
+  /* ------------------------------------------------------------------ cinéma */
+  function film(q) { window.open("https://www.justwatch.com/fr/recherche?q=" + encodeURIComponent(q), "_blank", "noopener"); }
+  $("formFilm").addEventListener("submit", e => { e.preventDefault(); const v = $("filmInput").value.trim(); if (v) film(v); });
+
+  /* ------------------------------------------------------------------ diagnostic réel du PC */
+  async function diagnostic() {
+    const l = [];
+    l.push(["RÉSEAU", navigator.onLine ? "En ligne" + (navigator.connection && navigator.connection.downlink ? " · " + navigator.connection.downlink + " Mb/s" : "") : "Hors ligne"]);
+    try { const b = navigator.getBattery && await navigator.getBattery(); l.push(["BATTERIE", b ? Math.round(b.level * 100) + " %" + (b.charging ? " · en charge" : "") : "secteur"]); } catch (e) { l.push(["BATTERIE", "—"]); }
+    try { const s = navigator.storage && await navigator.storage.estimate(); l.push(["STOCKAGE ASTRA", s ? (s.usage / 1048576).toFixed(1) + " Mo utilisés" : "—"]); } catch (e) {}
+    l.push(["PROCESSEUR", (navigator.hardwareConcurrency || "?") + " cœurs"]);
+    l.push(["MÉMOIRE", navigator.deviceMemory ? "≥ " + navigator.deviceMemory + " Go" : "—"]);
+    l.push(["ÉCRAN", screen.width + " × " + screen.height + (devicePixelRatio > 1 ? " · ×" + devicePixelRatio : "")]);
+    const fps = await new Promise(r => { let n = 0; const t0 = performance.now(); const f = t => { n++; if (t - t0 < 1000) requestAnimationFrame(f); else r(n); }; requestAnimationFrame(f); });
+    l.push(["FLUIDITÉ", fps + " images/s"]);
+    l.push(["LOCALISATION", position ? "autorisée" : "non autorisée"]);
+    l.push(["NOTIFICATIONS", "Notification" in window ? ({ granted: "autorisées", denied: "refusées", default: "à autoriser" })[Notification.permission] : "—"]);
+    l.push(["ASTRA ↔ ASTRA", window.A && A.astraLien && A.astraLien.pret() ? "relié" : "non relié"]);
+    $("diag").innerHTML = l.map(([k, v]) => "<div><small>" + k + "</small><b>" + h(v) + "</b></div>").join("");
+  }
+  $("btnDiag").addEventListener("click", diagnostic);
+  $("btnEffacer").addEventListener("click", () => { if (!confirm("Effacer toutes les données d’Astra PC sur ce PC (tâches, notes, agenda, conversation, liaison) ?")) return; Object.keys(localStorage).filter(k => /^astra/.test(k)).forEach(k => localStorage.removeItem(k)); location.reload(); });
+  (async function versions() {
+    try { const v = await (await fetch("version.json", { cache: "no-store" })).json(); $("version").textContent = "v" + v.version;
+      const d = await (await fetch("https://raw.githubusercontent.com/jessymelanie51600-ui/auralis-launcher/claude/determined-hypatia-67tv7f/astra-pc/app/version.json", { cache: "no-store" })).json();
+      $("majEtat").textContent = d.version === v.version ? "à jour" : "v" + d.version + " disponible (installée au prochain lancement)";
+    } catch (e) { $("majEtat").textContent = navigator.onLine ? "vérification impossible" : "hors ligne"; }
+  })();
+
+  /* ------------------------------------------------------------------ Spotlight (Ctrl+K) et dictée */
+  async function commande(txt) {
+    const t = txt.trim(), b = t.toLowerCase(); if (!t) return;
+    for (const f of PC.commandes) { try { const r = f(t); if (r) return toast(r); } catch (e) {} }
+    let m;
+    if ((m = /^(?:itin[ée]raire|trajet|route|aller|va|emm[eè]ne[- ]moi|guide[- ]moi)\s+(?:vers|à|a|jusqu'à)?\s*(.+)$/i.exec(t))) return itineraire(m[1]);
+    if ((m = /^(?:note|noter|écris dans mes notes)\s*:?\s*(.+)$/i.exec(t))) { $("notesTexte").value = (($("notesTexte").value ? $("notesTexte").value + "\n" : "") + m[1]); ecrire("notes", $("notesTexte").value); return toast("Ajouté à vos notes."); }
+    if ((m = /^(?:t[âa]che|ajoute la t[âa]che|à faire)\s*:?\s*(.+)$/i.exec(t))) { taches.unshift({ texte: m[1], fait: false }); ecrire("taches", taches); rendreTaches(); return toast("Tâche ajoutée."); }
+    if ((m = /^(?:regarder|film|s[ée]rie|où regarder)\s+(.+)$/i.exec(t))) return film(m[1]);
+    if (/^(?:ouvre\s+)?(netflix|prime video|disney\+?|canal\+?|youtube|france\.?tv)$/i.test(b)) { const a = [...document.querySelectorAll(".plateformes a")].find(x => x.textContent.toLowerCase().startsWith(b.replace(/^ouvre\s+/, "").slice(0, 4))); if (a) a.click(); return; }
+    if (/^(th[èe]me|mode) (sombre|soir|nuit)$/.test(b)) return theme("soir");
+    if (/^(th[èe]me|mode) (graphite)$/.test(b)) return theme("graphite");
+    if (/^(th[èe]me|mode) (clair|pur)$/.test(b)) return theme("pur");
+    if (/^(focus|minuteur|concentration)$/.test(b)) return $("btnFocus").click();
+    if (/^(m[ée]t[ée]o|quel temps)/.test(b)) { aller("accueil"); return toast(local("météo")); }
+    aller("astra"); demander(t);
+  }
+  $("spotlight").addEventListener("submit", e => { e.preventDefault(); const v = $("spotInput").value; $("spotInput").value = ""; commande(v); });
+  $("btnMic").addEventListener("click", () => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return toast("Dictée non disponible.");
+    try { const r = new SR(); r.lang = "fr-FR"; r.onresult = e => { const t = e.results[0][0].transcript; $("spotInput").value = t; commande(t); }; r.onerror = () => toast("Micro indisponible."); r.start(); toast("Je vous écoute…"); } catch (e) {}
+  });
+
+  horloge();
+  aller(lire("espace", "accueil"));
+})();
