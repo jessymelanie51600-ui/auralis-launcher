@@ -66,6 +66,8 @@ else if (k === "lien") A.astraLien && A.astraLien.ouvrir();
 else if (k === "media-pause" || k === "media-suivante") { const x = document.querySelector('#cx-media [data-cx-m="' + k.slice(6) + '"]'); x && x.click(); setTimeout(rendre, 400); }
 else if (k === "media") A.app.aller("musique");
 else if (k === "lieu") A.app.aller("carte");
+else if (k === "nova") ouvrirNova();
+else if (k === "nova-adresse") reglerNova();
 else if (k === "plier") { reg().gpsReplie = reg().gpsReplie === false; sauver(); rendre(); }
 return; }
 if (b.dataset.w) { const w = WIDGETS.find(x => x.k === b.dataset.w); if (w) { w.faire(); setTimeout(rendre, 300); } return; }
@@ -77,6 +79,34 @@ else if (k === "astra") A.app.aller("cerveau");
 else if (k === "horloge") A.app.aller("agenda");
 else if (k === "meteo") { const P = racine.querySelector("#ep-prevision"); P.hidden = false; rendre(); }
 else if (k === "fermer-meteo") { racine.querySelector("#ep-prevision").hidden = true; rendre(); }
+}
+const nova = { etat: "inconnu", ms: 0, t: 0 };
+const novaAdr = () => String(reg().novaAdresse || "").trim().replace(/^https?:\/\//, "").replace(/\/+$/, "");
+const novaUrl = () => { const a = novaAdr(); return a ? "http://" + (/:\d+$/.test(a) ? a : a + ":3199") : ""; };
+async function verifierNova() {
+const u = novaUrl(); if (!u) { nova.etat = "inconnu"; return; }
+const t0 = performance.now(); let ok = false;
+try { await fetch(u + "/", { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(2500) }); ok = true; } catch (e) {}
+if (!ok) { try { const P = window.AuralisAndroid; if (P && P.rss) ok = !!P.rss(u + "/"); } catch (e) {} }   // passage natif (le WebView bloque http depuis https)
+nova.etat = ok ? "ok" : "ko"; nova.ms = ok ? Math.round(performance.now() - t0) : 0; nova.t = Date.now();
+rendre();
+}
+function reglerNova() {
+const v = prompt("Adresse de votre PC sur le Wi-Fi (sur le PC : ipconfig → Adresse IPv4), par exemple 192.168.1.20", novaAdr());
+if (v == null) return;
+reg().novaAdresse = v.trim(); sauver(); nova.etat = "inconnu"; rendre(); verifierNova();
+}
+function ouvrirNova() {
+const u = novaUrl(); if (!u) return reglerNova();
+let ouvert = "";
+try { const P = window.AuralisAndroid; if (P && P.ouvrirLien) ouvert = P.ouvrirLien(u + "/", "", "") || "ok"; } catch (e) {}
+if (!ouvert) window.open(u + "/", "_blank");
+verifierNova();
+}
+function carteNova() {
+const adr = novaAdr(), e = adr ? nova.etat : "aucune";
+const etat = { ok: ["En ligne", nova.ms + " ms · " + adr], ko: ["Hors ligne", "PC éteint ou NOVA arrêté"], inconnu: ["Vérification…", adr], aucune: ["Adresse du PC à régler", "touchez pour la saisir"] }[e];
+return '<div class="ew ep-nova n-' + e + '" data-plus="nova" role="button" tabindex="0"><i class="nv-voyant" aria-hidden="true"></i><span class="nv-txt"><small class="ew-sur">NOVA</small><b>' + h(etat[0]) + "</b><small>" + h(etat[1]) + '</small></span><button data-plus="nova-adresse" aria-label="Régler l’adresse de NOVA">⚙</button><span class="nv-ouvrir">Ouvrir ›</span></div>';
 }
 const CIEL = c => c === 0 ? ["☀", "Soleil"] : c <= 2 ? ["⛅", "Éclaircies"] : c === 3 ? ["☁", "Couvert"] : c <= 48 ? ["🌫", "Brouillard"] : c <= 57 ? ["🌦", "Bruine"] : c <= 67 ? ["🌧", "Pluie"] : c <= 77 ? ["❄", "Neige"] : c <= 82 ? ["🌧", "Averses"] : c <= 86 ? ["❄", "Averses de neige"] : ["⛈", "Orage"];
 let meteo = null; try { meteo = JSON.parse(localStorage.getItem("astra_epure_meteo")); } catch (e) {}
@@ -170,6 +200,7 @@ const lien = A.astraLien && A.astraLien.pret && A.astraLien.pret() ? (A.astraLie
 const titre = ((document.getElementById("cx-m-titre") || {}).textContent || "").trim(), joue = titre && titre !== "—";
 const g = A.geo || {}, dist = g.distance || 0, lieu = !g.position ? ["Position", "en attente du GPS"] : dist < 200 ? ["À la maison", "vous êtes chez vous"] : ["Dehors", (dist >= 1000 ? (dist / 1000).toFixed(1).replace(".", ",") + " km" : Math.round(dist) + " m") + " de la maison"];
 const plus = '<button class="ew ep-astra-carte" data-plus="astra"><span class="ea-orbe"></span><span class="ea-txt"><small>Astra</small><b>' + h(dit || "Je suis là. Touchez pour me parler.") + "</b></span>" + (lien ? '<span class="ea-lien" data-plus="lien">⇄ ' + h(lien) + "</span>" : '<span class="ea-parler">Parler ›</span>') + "</button>" +
+carteNova() +
 carteGps(lieu) +
 '<div class="ew ep-media" data-plus="media" role="button" tabindex="0"><small class="ew-sur">En lecture</small><b>' + h(joue ? titre : "Rien en cours") + '</b><span class="em-cmd"><button data-plus="media-pause" aria-label="Lecture ou pause">' + (joue ? "❚❚" : "▶") + '</button><button data-plus="media-suivante" aria-label="Suivant">⏭</button></span></div>';
 const PL = racine.querySelector("#ep-plus"); if (PL.__h !== plus) { PL.innerHTML = plus; PL.__h = plus; }
@@ -220,6 +251,7 @@ if (!A.app || !A.app.aller || !A.etat || !A.etat.seance) { if (n < 120) setTimeo
 appliquer();
 try { A.sur && A.sur("vue", () => setTimeout(appliquer, 0)); } catch (e) {}
 setInterval(() => { if (!document.hidden && racine && !racine.hidden) rendre(); }, 5000);
+verifierNova(); setInterval(() => { if (!document.hidden && racine && !racine.hidden) verifierNova(); }, 60e3);
 majMeteo(); setInterval(() => { if (!document.hidden) majMeteo(); }, 10 * 60e3);   // heure et notifications, sans animation
 addEventListener("resize", () => racine && !racine.hidden && rendre());
 })(0);
