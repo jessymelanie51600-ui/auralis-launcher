@@ -2,8 +2,10 @@
     "version": "5.09",
     "date": "2026-11-29",
     "notes": [
-        "Accueil sans espace vide : l’heure, la météo réelle, quatre widgets qui prennent toute la place, carte Astra, NOVA, Position aux mêmes proportions que les autres cartes, petite carte sombre repliable, en lecture",
+        "Accueil : widgets aux cadres plus courts, bien empilés et légèrement espacés ; Position avec carte 3D détaillée (bâtiments en relief, rues, noms) en graphite et or",
+        "GPS 3D : plan graphite avec bâtiments éclairés, tracé doré, écran dégagé pendant le guidage (plus de doublon d’infos, messageries masquées)",
         "Menu des applis : halo doré sur l’appli que vous touchez",
+        "Un seul thème or : la teinte ne vire plus au violet le soir ; icônes décodées hors du fil principal",
         "Widget NOVA : voyant vert si le site NOVA répond (Wi-Fi ou lien https, même en 4G), rouge sinon ; « Ouvrir » le consulte dans le launcher, seulement s’il est en ligne",
         "Fitness : le programme, les séances et les pesées ne s’effacent plus (une autre fenêtre d’Astra pouvait les écraser)",
         "Discussion avec Astra : vos bulles en or profond, texte clair et lisible ; menu avec un halo doré",

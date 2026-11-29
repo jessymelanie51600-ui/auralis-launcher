@@ -2,11 +2,11 @@
 
 **Un seul thème, graphite sombre et or.**
 - Tout le launcher passe dans le même thème : accueil, dock, applis, notifications, messageries, réglages.
-- Plus aucun ton clair, ni bleu ni violet.
+- Plus aucun ton clair, ni bleu ni violet, même le soir.
 
 **Accueil épuré.**
 - L'heure, et la météo réelle sur une ligne ; les prévisions s'ouvrent en fiche.
-- Quatre widgets aux coins arrondis en relief : agenda, messages, énergie, ambiance. Plus d'espace vide.
+- Quatre widgets aux coins arrondis en relief : agenda, messages, énergie, ambiance. Cadres plus courts, bien empilés, légèrement espacés.
 - La carte Astra, NOVA, le GPS et « En lecture ».
 - Pas de fil de la journée ni de message de mise à jour sur l'accueil.
 
@@ -15,8 +15,11 @@
 - « Ouvrir » consulte NOVA dans le launcher, seulement s'il est en ligne ; ⚙ règle l'adresse.
 - Avec le lien https du site, NOVA est consultable partout, même sans Wi-Fi.
 
-**GPS et discussion.**
-- Le widget Position a les mêmes proportions que les autres cartes, avec une petite carte sombre repliable.
+**GPS 3D au thème Astra.**
+- Le widget Position affiche une carte 3D détaillée (bâtiments en relief, rues, noms) en graphite et or, repliable ; elle ne calcule rien au repos et se libère une fois repliée.
+- Pendant le guidage : plan graphite aux bâtiments éclairés, tracé doré, plus de doublon d'informations sous le panneau, messageries masquées pour voir plus de carte.
+
+**Discussion et menu.**
 - Dans la discussion avec Astra, vos bulles sont en or profond et le texte est lisible.
 - Le menu a un halo doré, et l'appli que vous touchez dans le menu des applis s'entoure d'un halo doré.
 
@@ -26,7 +29,7 @@
 **Le téléphone chauffe beaucoup moins.**
 - Les animations ralentissent quand on ne touche pas l'écran.
 - Au repos, Astra calcule 2 à 4 fois moins ; aucune animation ne tourne.
-- Le code est 21 % plus léger.
+- Le code est 21 % plus léger ; les icônes se décodent hors du fil principal.
 - La carte libère sa mémoire 5 minutes après l'avoir quittée.
 
 **Gestes et notifications.**

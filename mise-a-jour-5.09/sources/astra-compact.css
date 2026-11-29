@@ -206,3 +206,13 @@ html:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not
 html:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7) body :is(#tiroir .tr-app,#epure .ep-bulle button,.dock-msg button):is(:active,.halo){
   box-shadow:0 0 0 2px rgba(226,194,124,.75),0 0 22px 4px rgba(210,166,86,.45),inset 0 0 14px rgba(210,166,86,.18)!important;transform:scale(.97)!important;border-radius:18px!important}
 html:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7) body #tiroir .tr-app:is(:active,.halo)>i,html:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7) body #tiroir .tr-app:is(:active,.halo) img{box-shadow:0 0 16px 3px rgba(226,194,124,.6)!important}
+/* teinte unique or, quel que soit le moment de la journée */
+html:not(#z):not(#zz),html:not(#z):not(#zz) body,html:not(#z):not(#zz) body #app,html:not(#z):not(#zz) body #app #astra-interface,html:not(#z):not(#zz) body [data-teinte]{--nc:#d2a656!important;--nc2:#8f6a28!important;--nc-rgb:210,166,86!important}
+/* Guidage : pas de doublon « horizon » sous le panneau, messageries masquées, plus de carte visible */
+html.en-guidage:not(#z) #horizon{display:none!important}
+html.en-guidage:not(#z):not(#zz) body .dock .dock-msg{display:none!important}
+/* mentions de la carte en graphite (plus de pastille blanche) */
+html:not(#z) body .maplibregl-ctrl-attrib,html:not(#z) body .maplibregl-ctrl-attrib.maplibregl-compact{background:rgba(31,33,37,.85)!important;color:#bdb6a9!important;border:1px solid rgba(210,166,86,.25)!important}
+html:not(#z) body .maplibregl-ctrl-attrib a{color:#d8d2c6!important}
+html:not(#z) body .maplibregl-ctrl-attrib-button{background-color:transparent!important;filter:invert(.85) sepia(.4)!important}
+html:not(#z) body [class*=tomtom],html:not(#z) body .maplibregl-ctrl-logo{filter:brightness(.8)!important}

@@ -164,3 +164,55 @@
     b.classList.add("halo"); setTimeout(() => b.classList.remove("halo"), 650);
   }, { passive: true, capture: true });
 })();
+
+/* Un seul thème : pas de teinte qui change selon l'heure (le soir virait au violet) */
+(function () {
+  "use strict";
+  (function demarrer(n) {
+    const A = window.A;
+    if (!A || !A.etat || !A.etat.reglages) { if (n < 120) setTimeout(() => demarrer(n + 1), 250); return; }
+    if (A.etat.reglages.themeBulle !== false) { A.etat.reglages.themeBulle = false; A.sauver && A.sauver(); }
+    document.body.classList.remove("theme-bulle"); document.documentElement.classList.remove("teinte-bulle");
+    delete document.body.dataset.teinte; try { localStorage.removeItem("astra_teinte"); } catch (e) {}
+  })(0);
+})();
+
+/* Icônes : décodage hors du fil principal et chargement à la demande (menu des applis, alphabet, accueil).
+ * Le navigateur décode chaque icône une seule fois et la garde côté carte graphique. */
+(function () {
+  "use strict";
+  const regler = img => { if (img.__ok) return; img.__ok = 1; img.decoding = "async"; if (!img.closest(".dock")) img.loading = "lazy"; };
+  const tout = r => r.querySelectorAll && r.querySelectorAll("img").forEach(regler);
+  new MutationObserver(l => { for (const m of l) for (const n of m.addedNodes) { if (n.nodeType !== 1) continue; if (n.tagName === "IMG") regler(n); else tout(n); } })
+    .observe(document.documentElement, { childList: true, subtree: true });
+  tout(document);
+})();
+
+/* GPS 3D au thème Astra : plan graphite (jamais beige), tracé doré, écran dégagé pendant le guidage */
+(function () {
+  "use strict";
+  const OR = "#d2a656", OR_HALO = "rgba(226,194,124,.55)";
+  let carte = null;
+  function dorer(m) {
+    try {
+      if (m.getLayer("route-corps")) m.setPaintProperty("route-corps", "line-color", OR);
+      if (m.getLayer("route-halo")) m.setPaintProperty("route-halo", "line-color", OR_HALO);
+      if (m.getLayer("route-flux")) m.setPaintProperty("route-flux", "line-color", "#f3e3bf");
+    } catch (e) {}
+  }
+  function suivre() {
+    const A = window.A; if (!A || !A.carte || !A.carte.gl) return;
+    const R = A.etat && A.etat.reglages; if (R && !R.carteJour) { R.carteJour = "nuit"; A.sauver && A.sauver(); try { A.carte.retheme && A.carte.retheme(); } catch (e) {} }
+    const m = A.carte.gl();
+    if (m && m !== carte) { carte = m; m.on("styledata", () => dorer(m)); dorer(m); }
+    const v = A.etat && A.etat.seance && A.etat.seance.vue, vc = document.getElementById("vue-carte");
+    document.documentElement.classList.toggle("en-guidage", v === "carte" && !!vc && vc.classList.contains("guidage"));
+  }
+  (function demarrer(n) {
+    const A = window.A;
+    if (!A || !A.etat || !A.etat.reglages || !A.sur) { if (n < 120) setTimeout(() => demarrer(n + 1), 250); return; }
+    if (!A.etat.reglages.carteJour) { A.etat.reglages.carteJour = "nuit"; A.sauver && A.sauver(); }   // plan graphite, comme tout Astra
+    A.sur("vue", () => setTimeout(suivre, 300));
+    setInterval(suivre, 2000);   // mis en pause automatiquement écran éteint
+  })(0);
+})();

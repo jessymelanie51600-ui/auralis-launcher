@@ -180,19 +180,75 @@
   ];
 
   /* ---------- GPS : petite carte de votre position (image de tuiles, pas de carte 3D : aucune chauffe), repliable */
+  /* ---------- carte 3D du widget Position : plan vectoriel détaillé, bâtiments en relief, couleurs Astra.
+   * Même moteur que l'écran Carte (MapLibre, déjà en cache). Ne dessine qu'à l'ouverture et quand on bouge :
+   * aucune animation, aucun calcul au repos ; libérée quand la carte est repliée. */
+  const ML = "https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl";
+  let gl = null, glBoite = null, glPret = null, glPos = "";
+  const chargerML = () => glPret || (glPret = new Promise((ok, ko) => {
+    if (window.maplibregl) return ok();
+    const l = document.createElement("link"); l.rel = "stylesheet"; l.href = ML + ".css"; l.integrity = "sha256-V2sIX92Uh6ZaGSFTKMHghsB85b9toJtmazgG09AI2uk="; l.crossOrigin = "anonymous"; document.head.appendChild(l);
+    const sc = document.createElement("script"); sc.src = ML + ".js"; sc.integrity = "sha256-vpYzxNhw4m+zfxz+XFp3GBZnEUAD6hYgeseFDY2ordE="; sc.crossOrigin = "anonymous";
+    sc.onload = () => ok(); sc.onerror = () => { glPret = null; ko(); }; document.head.appendChild(sc);
+  }));
+  const nom = ["coalesce", ["get", "name:fr"], ["get", "name"]];
+  const STYLE_ASTRA = {
+    version: 8, light: { anchor: "viewport", color: "#ece8e0", intensity: .22, position: [1.3, 205, 35] }, glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
+    sources: { omt: { type: "vector", url: "https://tiles.openfreemap.org/planet" } },
+    layers: [
+      { id: "fond", type: "background", paint: { "background-color": "#1f2125" } },
+      { id: "sol", type: "fill", source: "omt", "source-layer": "landuse", paint: { "fill-color": "#24262b" } },
+      { id: "vert", type: "fill", source: "omt", "source-layer": "park", paint: { "fill-color": "#25302a", "fill-opacity": .9 } },
+      { id: "couvert", type: "fill", source: "omt", "source-layer": "landcover", filter: ["in", ["get", "class"], ["literal", ["grass", "wood", "farmland"]]], paint: { "fill-color": "#253027", "fill-opacity": .7 } },
+      { id: "eau", type: "fill", source: "omt", "source-layer": "water", paint: { "fill-color": "#26313b" } },
+      { id: "riviere", type: "line", source: "omt", "source-layer": "waterway", paint: { "line-color": "#2c3945", "line-width": 2 } },
+      { id: "chemins", type: "line", source: "omt", "source-layer": "transportation", filter: ["in", ["get", "class"], ["literal", ["path", "track", "service"]]], paint: { "line-color": "#34373d", "line-width": ["interpolate", ["linear"], ["zoom"], 14, .5, 18, 3] } },
+      { id: "rues", type: "line", source: "omt", "source-layer": "transportation", filter: ["in", ["get", "class"], ["literal", ["minor", "tertiary"]]], layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#4a4c52", "line-width": ["interpolate", ["linear"], ["zoom"], 13, 1, 18, 10] } },
+      { id: "axes", type: "line", source: "omt", "source-layer": "transportation", filter: ["in", ["get", "class"], ["literal", ["secondary", "primary", "trunk", "motorway"]]], layout: { "line-cap": "round", "line-join": "round" }, paint: { "line-color": "#b8893a", "line-width": ["interpolate", ["linear"], ["zoom"], 12, 1.5, 18, 16] } },
+      { id: "rail", type: "line", source: "omt", "source-layer": "transportation", filter: ["==", ["get", "class"], "rail"], paint: { "line-color": "#5a5248", "line-width": 1.5, "line-dasharray": [3, 2] } },
+      { id: "batiments", type: "fill-extrusion", source: "omt", "source-layer": "building", minzoom: 14,
+        paint: { "fill-extrusion-color": ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 6], 0, "#2c2f34", 12, "#34373c", 30, "#403d38", 60, "#5a4d36", 120, "#8a6c38"],
+          "fill-extrusion-height": ["coalesce", ["get", "render_height"], 6], "fill-extrusion-base": ["coalesce", ["get", "render_min_height"], 0], "fill-extrusion-opacity": .92, "fill-extrusion-vertical-gradient": true } },
+      { id: "noms-rues", type: "symbol", source: "omt", "source-layer": "transportation_name", minzoom: 14,
+        layout: { "symbol-placement": "line", "text-field": nom, "text-font": ["Noto Sans Regular"], "text-size": 11 }, paint: { "text-color": "#d8d2c6", "text-halo-color": "#1f2125", "text-halo-width": 1.4 } },
+      { id: "lieux", type: "symbol", source: "omt", "source-layer": "poi", minzoom: 15, filter: ["has", "name"],
+        layout: { "text-field": nom, "text-font": ["Noto Sans Regular"], "text-size": 10, "text-max-width": 8 }, paint: { "text-color": "#e2c27c", "text-halo-color": "#1f2125", "text-halo-width": 1.2 } },
+      { id: "quartiers", type: "symbol", source: "omt", "source-layer": "place", layout: { "text-field": nom, "text-font": ["Noto Sans Bold"], "text-size": 12, "text-transform": "uppercase", "text-letter-spacing": .1 }, paint: { "text-color": "#bdb6a9", "text-halo-color": "#1f2125", "text-halo-width": 1.5 } },
+    ],
+  };
+  function carte3d(lon, lat) {
+    const place = racine.querySelector(".gps-carte"); if (!place) return;
+    if (!glBoite) { glBoite = document.createElement("div"); glBoite.className = "gps-gl"; }
+    if (glBoite.parentElement !== place) { place.prepend(glBoite); gl && gl.resize(); }
+    const cle = lon.toFixed(4) + "," + lat.toFixed(4);
+    if (gl) { if (cle !== glPos) { glPos = cle; gl.jumpTo({ center: [lon, lat] }); } return; }
+    chargerML().then(() => {
+      if (gl || !glBoite.isConnected) return;
+      try {
+        gl = new maplibregl.Map({ container: glBoite, style: STYLE_ASTRA, center: [lon, lat], zoom: 15.7, pitch: 55, bearing: -20, interactive: false, attributionControl: false,
+          pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), antialias: false, fadeDuration: 0, maxTileCacheSize: 40, refreshExpiredTiles: false, renderWorldCopies: false });
+        glPos = cle;
+        gl.once("idle", () => place.classList.add("gl-pret"));
+        gl.on("error", () => {});
+      } catch (e) { gl = null; }   // pas de WebGL : le plan à plat reste affiché
+    }).catch(() => {});
+  }
+  function liberer3d() { if (gl) { try { gl.remove(); } catch (e) {} gl = null; glPos = ""; } }
+
   function carteGps(lieu) {
     const pos = A.geo && A.geo.position, replie = reg().gpsReplie !== false;   // repliée par défaut
     let carte = "";
     if (pos && pos.lat != null && !replie) {
-      const z = 15, n = 1 << z, la = pos.lat * Math.PI / 180;
+      const z = 16, n = 1 << z, la = pos.lat * Math.PI / 180;
       const fx = (pos.lon + 180) / 360 * n, fy = (1 - Math.log(Math.tan(la) + 1 / Math.cos(la)) / Math.PI) / 2 * n;
       const tx = Math.floor(fx), ty = Math.floor(fy), ox = (fx - tx) * 256, oy = (fy - ty) * 256;
       let tuiles = "";
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
         const x = ((tx + dx) % n + n) % n, y = ty + dy, s = "abcd"[(x + y) % 4];
-        tuiles += '<img alt="" loading="lazy" style="left:' + ((dx + 1) * 256) + "px;top:" + ((dy + 1) * 256) + 'px" src="https://' + s + ".basemaps.cartocdn.com/dark_all/" + z + "/" + x + "/" + y + '@2x.png">';
+        // plan détaillé (rues, bâtiments, noms) recoloré au thème Astra par la feuille de style
+        tuiles += '<img alt="" loading="lazy" style="left:' + ((dx + 1) * 256) + "px;top:" + ((dy + 1) * 256) + 'px" src="https://' + s + ".basemaps.cartocdn.com/rastertiles/voyager/" + z + "/" + x + "/" + y + '@2x.png">';
       }
-      carte = '<span class="gps-carte" data-plus="lieu"><span class="gps-tuiles" style="transform:translate(-' + (256 + ox).toFixed(0) + "px,-" + (256 + oy).toFixed(0) + 'px)">' + tuiles + '</span><i class="gps-moi"></i></span>';
+      carte = '<span class="gps-carte" data-plus="lieu"><span class="gps-tuiles" style="transform:translate(-' + (256 + ox).toFixed(0) + "px,-" + (256 + oy).toFixed(0) + 'px)">' + tuiles + '</span><i class="gps-moi"></i><small class="gps-credit">© OpenStreetMap · OpenFreeMap</small></span>';
     }
     return '<div class="ew ep-gps' + (replie ? " replie" : "") + '"><span class="gps-tete"><small class="ew-sur">GPS</small><b>📍 ' + h(lieu[0]) + "</b><small>" + h(lieu[1]) + '</small><button data-plus="plier" aria-label="' + (replie ? "Déplier la carte" : "Replier la carte") + '">' + (replie ? "⌄" : "⌃") + "</button></span>" + carte + "</div>";
   }
@@ -256,6 +312,7 @@
       carteGps(lieu) +
       '<div class="ew ep-media" data-plus="media" role="button" tabindex="0"><small class="ew-sur">En lecture</small><b>' + h(joue ? titre : "Rien en cours") + '</b><span class="em-cmd"><button data-plus="media-pause" aria-label="Lecture ou pause">' + (joue ? "❚❚" : "▶") + '</button><button data-plus="media-suivante" aria-label="Suivant">⏭</button></span></div>';
     const PL = racine.querySelector("#ep-plus"); if (PL.__h !== plus) { PL.innerHTML = plus; PL.__h = plus; }
+    { const p = A.geo && A.geo.position; if (p && p.lat != null && reg().gpsReplie === false) carte3d(+p.lon, +p.lat); else liberer3d(); }
     const L = racine.querySelector("#ep-liste");
     const ws = WIDGETS.filter(w => w.k !== "meteo" && (!w.dispo || w.dispo())).slice(0, 4);   // la météo a sa ligne au-dessus
     const wh = ws.map(w => carteWidget(w)).join("");

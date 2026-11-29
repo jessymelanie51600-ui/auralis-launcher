@@ -352,3 +352,21 @@ html.oled:not(.theme-graphite),html.oled:not(.theme-graphite) body,html.oled:not
 /* Position : même largeur que les autres cartes, carte proportionnée (2:1), tout reste aligné */
 #epure:not(#z):not(#zz) #ep-plus .ew.ep-gps{width:auto!important;margin-left:0!important;margin-right:0!important;border-radius:22px!important;padding:10px 12px!important}
 #epure:not(#z):not(#zz) #ep-plus .ew.ep-gps:not(.replie) .gps-carte{aspect-ratio:2/1!important;height:auto!important;width:100%!important;border-radius:16px!important}
+/* Cadres moins hauts, bien empilés, légèrement espacés ; le bloc entier reste centré (pas de vide en bas) */
+#epure:not(#z):not(#zz){justify-content:center!important;gap:10px!important}
+#epure:not(#z):not(#zz) #ep-widgets{flex:none!important;grid-template-rows:auto auto!important;gap:10px!important;min-height:0!important;max-height:none!important;margin-top:2px!important}
+#epure:not(#z):not(#zz) #ep-widgets>.ew{min-height:0!important;height:84px!important;padding:10px 12px!important;gap:6px!important;border-radius:20px!important}
+#epure:not(#z):not(#zz) #ep-plus{gap:10px!important}
+#epure:not(#z):not(#zz) #ep-plus>.ew{border-radius:20px!important}
+#epure:not(#z):not(#zz) #ep-plus>.ew:not(.ep-gps){min-height:0!important;padding-top:9px!important;padding-bottom:9px!important}
+#epure:not(#z):not(#zz) .ep-bas{margin-top:4px!important}
+/* carte détaillée au thème Astra : plan complet passé en graphite, routes et repères dorés */
+#epure:not(#z):not(#zz) .gps-tuiles{filter:invert(.93) hue-rotate(180deg) sepia(.55) saturate(1.6) hue-rotate(-8deg) brightness(.88) contrast(1.12)!important}
+#epure .gps-credit{position:absolute;right:8px;bottom:5px;font:500 9px/1 Inter,system-ui,sans-serif;color:rgba(236,231,221,.7);text-shadow:0 1px 2px rgba(0,0,0,.8);pointer-events:none}
+/* carte 3D Astra par-dessus le plan à plat (qui reste en secours) */
+#epure .gps-carte .gps-gl{position:absolute;inset:0;z-index:1;opacity:0;transition:opacity .3s}
+#epure .gps-carte.gl-pret .gps-gl{opacity:1}
+#epure .gps-carte.gl-pret .gps-tuiles{visibility:hidden}
+#epure .gps-carte .gps-moi{z-index:2}
+#epure .gps-carte .gps-credit{z-index:3}
+#epure .gps-gl .maplibregl-canvas{outline:none}
