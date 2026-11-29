@@ -66,6 +66,7 @@ else if (k === "lien") A.astraLien && A.astraLien.ouvrir();
 else if (k === "media-pause" || k === "media-suivante") { const x = document.querySelector('#cx-media [data-cx-m="' + k.slice(6) + '"]'); x && x.click(); setTimeout(rendre, 400); }
 else if (k === "media") A.app.aller("musique");
 else if (k === "lieu") A.app.aller("carte");
+else if (k === "plier") { reg().gpsReplie = !reg().gpsReplie; sauver(); rendre(); }
 return; }
 if (b.dataset.w) { const w = WIDGETS.find(x => x.k === b.dataset.w); if (w) { w.faire(); setTimeout(rendre, 300); } return; }
 if (b.dataset.fav != null) { const f = visibles[+b.dataset.fav]; if (!f) return; if (f.astra) f.faire(); else if (f.a) lancer(f.a); return; }
@@ -103,6 +104,22 @@ const WIDGETS = [
 { k: "energie", sur: "Énergie", val: () => { const ap = (A.tableau && A.tableau.appareil) || {}; let b = ap.batterie != null ? ap.batterie : ap.niveau != null ? ap.niveau : null; if (b == null) { const m = /(\d{1,3})\s?%/.exec(texte("#uc-tete")); if (m) b = +m[1]; } if (b != null && b <= 1) b = Math.round(b * 100); return [(b != null ? b + " %" : "—") + ((ap.enCharge || ap.charge) ? " ⚡" : ""), (texte("#uc-t2 b") || "0") + " pas"]; }, faire: () => A.app.aller("activite"), dispo: () => !!document.getElementById("vue-activite") },
 { k: "ambiance", sur: "Ambiance", val: () => [texte("#amb-cadre .amb-nom") || "Ambiance", document.querySelector("#amb-cadre.joue") ? "❚❚ en écoute" : "▶"], faire: () => { const b = document.querySelector("#amb-cadre .amb-jouer"); if (b) b.click(); }, dispo: () => !!document.querySelector("#amb-cadre .amb-jouer") },
 ];
+function carteGps(lieu) {
+const pos = A.geo && A.geo.position, replie = !!reg().gpsReplie;
+let carte = "";
+if (pos && pos.lat != null && !replie) {
+const z = 15, n = 1 << z, la = pos.lat * Math.PI / 180;
+const fx = (pos.lon + 180) / 360 * n, fy = (1 - Math.log(Math.tan(la) + 1 / Math.cos(la)) / Math.PI) / 2 * n;
+const tx = Math.floor(fx), ty = Math.floor(fy), ox = (fx - tx) * 256, oy = (fy - ty) * 256;
+let tuiles = "";
+for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+const x = ((tx + dx) % n + n) % n, y = ty + dy, s = "abcd"[(x + y) % 4];
+tuiles += '<img alt="" loading="lazy" style="left:' + ((dx + 1) * 256) + "px;top:" + ((dy + 1) * 256) + 'px" src="https://' + s + ".basemaps.cartocdn.com/rastertiles/voyager/" + z + "/" + x + "/" + y + '@2x.png">';
+}
+carte = '<span class="gps-carte" data-plus="lieu"><span class="gps-tuiles" style="transform:translate(-' + (256 + ox).toFixed(0) + "px,-" + (256 + oy).toFixed(0) + 'px)">' + tuiles + '</span><i class="gps-moi"></i></span>';
+}
+return '<div class="ew ep-gps' + (replie ? " replie" : "") + '"><span class="gps-tete"><small class="ew-sur">GPS</small><b>📍 ' + h(lieu[0]) + "</b><small>" + h(lieu[1]) + '</small><button data-plus="plier" aria-label="' + (replie ? "Déplier la carte" : "Replier la carte") + '">' + (replie ? "⌄" : "⌃") + "</button></span>" + carte + "</div>";
+}
 const ICO = {
 agenda: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
 messages: '<svg viewBox="0 0 24 24"><path d="M20 14a3 3 0 0 1-3 3H9l-5 4V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3z"/></svg>',
@@ -147,13 +164,14 @@ const fiche = '<div class="ep-fiche"><header><small>Météo</small><b>' + c[0] +
 if (Pr.__h !== fiche) { Pr.innerHTML = fiche; Pr.__h = fiche; }
 } else Mb.hidden = true;
 visibles = FAVORIS.map(f => Object.assign({}, f, { a: f.appli ? trouver(f.appli) : null })).filter(f => !f.cache && (f.astra ? f.dispo() : !!f.a));
-const dit = ((document.getElementById("cerveau-dernier") || {}).textContent || "").trim().replace(/^…\s*/, "");
+let dit = ((document.getElementById("cerveau-dernier") || {}).textContent || "").trim().replace(/^…\s*/, "");
+if (/mise à jour|installée|ménage|optimisé|version \d/i.test(dit)) dit = "";   // pas de message de mise à jour sur l'accueil
 const lien = A.astraLien && A.astraLien.pret && A.astraLien.pret() ? (A.astraLien.nom && A.astraLien.nom()) || "relié" : "";
 const titre = ((document.getElementById("cx-m-titre") || {}).textContent || "").trim(), joue = titre && titre !== "—";
 const g = A.geo || {}, dist = g.distance || 0, lieu = !g.position ? ["Position", "en attente du GPS"] : dist < 200 ? ["À la maison", "vous êtes chez vous"] : ["Dehors", (dist >= 1000 ? (dist / 1000).toFixed(1).replace(".", ",") + " km" : Math.round(dist) + " m") + " de la maison"];
 const plus = '<button class="ew ep-astra-carte" data-plus="astra"><span class="ea-orbe"></span><span class="ea-txt"><small>Astra</small><b>' + h(dit || "Je suis là. Touchez pour me parler.") + "</b></span>" + (lien ? '<span class="ea-lien" data-plus="lien">⇄ ' + h(lien) + "</span>" : '<span class="ea-parler">Parler ›</span>') + "</button>" +
-'<div class="ep-plus-ligne"><div class="ew ep-media" data-plus="media" role="button" tabindex="0"><small class="ew-sur">En lecture</small><b>' + h(joue ? titre : "Rien en cours") + '</b><span class="em-cmd"><button data-plus="media-pause" aria-label="Lecture ou pause">' + (joue ? "❚❚" : "▶") + '</button><button data-plus="media-suivante" aria-label="Suivant">⏭</button></span></div>' +
-'<button class="ew ep-lieu" data-plus="lieu"><small class="ew-sur">Position</small><b>' + h(lieu[0]) + "</b><small>" + h(lieu[1]) + "</small></button></div>";
+carteGps(lieu) +
+'<div class="ew ep-media" data-plus="media" role="button" tabindex="0"><small class="ew-sur">En lecture</small><b>' + h(joue ? titre : "Rien en cours") + '</b><span class="em-cmd"><button data-plus="media-pause" aria-label="Lecture ou pause">' + (joue ? "❚❚" : "▶") + '</button><button data-plus="media-suivante" aria-label="Suivant">⏭</button></span></div>';
 const PL = racine.querySelector("#ep-plus"); if (PL.__h !== plus) { PL.innerHTML = plus; PL.__h = plus; }
 const L = racine.querySelector("#ep-liste");
 const ws = WIDGETS.filter(w => w.k !== "meteo" && (!w.dispo || w.dispo())).slice(0, 4);   // la météo a sa ligne au-dessus
