@@ -1,0 +1,62 @@
+/* Astra 5.07 · accueil Épure (graphite et or) */
+#epure{position:fixed;left:0;right:0;top:0;bottom:120px;z-index:6;display:flex;flex-direction:column;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 26px) 54px 8px 24px;color:#26292f;
+  background:radial-gradient(80% 36% at 85% -5%,rgba(210,166,86,.24),transparent 60%),linear-gradient(172deg,#dcdee2 0%,#c3c6cc 34%,#a3a8b0 70%,#878c95 100%);overflow:hidden;font-family:Inter,system-ui,sans-serif}
+#epure[hidden]{display:none!important}
+/* Épure affichée : le tableau en dessous n'est plus dessiné (moins de calcul, moins de chauffe) ; la rangée d'applis du dock et la barre d'Astra
+   (déjà en haut d'Épure) sont masquées, comme sur un accueil en liste */
+html.epure-actif #vue-accueil{visibility:hidden;content-visibility:hidden}
+html.epure-actif .dock .dock-msg,html.epure-actif #vocal{display:none!important}
+.ep-tete{display:flex;flex-direction:column;gap:4px}
+.ep-heure{all:unset;cursor:pointer;align-self:flex-start}
+.ep-heure b{font:200 64px/1 Inter,system-ui,sans-serif;letter-spacing:-.03em;color:#23262c;font-variant-numeric:tabular-nums}
+#ep-date{margin:0;font-size:14px;color:#4c5057;text-transform:capitalize}
+.ep-astra{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;margin-top:8px;padding:9px 14px 9px 10px;border-radius:999px;background:rgba(250,250,251,.7);border:1px solid rgba(184,137,58,.28);max-width:100%;box-sizing:border-box}
+.ep-astra i{flex:none;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e2c27c 40%,#a37a33 75%,#4a3a22)}
+.ep-astra span{font-size:13.5px;color:#3a3d43;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep-liste{list-style:none;margin:2px 0 0;padding:0;flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:flex-start;gap:0;scrollbar-width:none}
+.ep-liste button{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:14px;padding:8px 6px;border-radius:14px}
+.ep-liste button:active{background:rgba(255,255,255,.5)}
+.ep-liste img{width:30px;height:30px;border-radius:9px;flex:none}
+.ep-liste i{flex:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e2c27c 40%,#a37a33 75%,#4a3a22);box-shadow:0 4px 10px -4px rgba(120,90,30,.6)}
+.ep-liste span{display:flex;flex-direction:column;min-width:0;flex:1}
+.ep-liste b{font:500 22px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.01em;color:#23262c;white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis;display:block}
+.ep-liste .astra b{color:#8a6626}
+.ep-liste small{font-size:12.5px;color:#5a5e66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep-liste em{font-style:normal;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:linear-gradient(135deg,#c99a46,#a37a33);color:#fff;font:700 12px/22px Inter,system-ui,sans-serif;text-align:center}
+.ep-bas{display:flex;gap:8px}
+.ep-bas button{all:unset;cursor:pointer;padding:8px 14px;border-radius:999px;background:rgba(250,250,251,.72);border:1px solid rgba(184,137,58,.25);font:600 12.5px/1 Inter,system-ui,sans-serif;color:#3a3d43}
+.ep-alpha{position:absolute;right:6px;top:120px;bottom:52px;width:30px;display:flex;flex-direction:column;justify-content:space-evenly;align-items:center;touch-action:none}
+.ep-alpha span{font:600 11px/1 Inter,system-ui,sans-serif;color:#6b6f77;padding:2px 6px;border-radius:6px}
+.ep-alpha span.actif{color:#fff;background:#a37a33}
+.ep-bulle{position:absolute;right:44px;width:min(260px,70vw);max-height:calc(100% - 160px);overflow:auto;padding:10px;border-radius:18px;background:linear-gradient(170deg,#f7f7f8,#e4e6e9);border:1px solid rgba(184,137,58,.3);box-shadow:0 18px 40px -16px rgba(30,30,36,.5)}
+.ep-bulle b{display:block;font:700 13px/1 Inter,system-ui,sans-serif;color:#8a6626;letter-spacing:.12em;margin:4px 6px 8px}
+.ep-bulle button{all:unset;cursor:pointer;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:8px 6px;border-radius:10px;font:500 16px/1.2 Inter,system-ui,sans-serif;color:#23262c}
+.ep-bulle img{width:26px;height:26px;border-radius:8px}
+#ep-retour{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:7;padding:7px 12px;border-radius:999px;border:1px solid rgba(184,137,58,.35);background:rgba(250,250,251,.85);font:600 12px/1 Inter,system-ui,sans-serif;color:#8a6626}
+#ep-retour[hidden]{display:none}
+.ep-liste button:not(:has(img)):not(.astra)::before{content:"";flex:none;width:8px;height:8px;margin:0 11px;border-radius:50%;background:#8d9199}
+/* 4 widgets en grille 2 × 2, proportionnés */
+.ep-widgets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px}
+.ep-w{all:unset;cursor:pointer;box-sizing:border-box;aspect-ratio:2.1/1;padding:11px 14px;border-radius:20px;display:flex;flex-direction:column;justify-content:space-between;min-width:0;
+  background:linear-gradient(160deg,rgba(250,250,251,.88),rgba(226,228,232,.82));border:1px solid rgba(184,137,58,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 22px -16px rgba(30,30,36,.5)}
+.ep-w:active{transform:scale(.98)}
+.ep-w small{font:600 10.5px/1 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8a6626}
+.ep-w b{font:300 24px/1.1 Inter,system-ui,sans-serif;color:#23262c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep-w span{font-size:12px;color:#5a5e66;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep-w-ambiance{background:linear-gradient(160deg,rgba(58,61,67,.92),rgba(36,38,43,.95));border-color:rgba(210,166,86,.35)}
+.ep-w-ambiance b{color:#f1ece2}.ep-w-ambiance span{color:#c9c3b6}.ep-w-ambiance small{color:#e2c27c}
+.ep-w-ambiance.joue{box-shadow:inset 0 0 0 1px rgba(226,194,124,.6),0 10px 22px -16px rgba(30,30,36,.5)}
+.ep-heure b{font-size:58px}
+#epure .emo{display:inline!important;font-size:inherit!important;margin:0!important}
+.ep-w:not(.ep-w-ambiance){background:linear-gradient(160deg,rgba(246,246,248,.9),rgba(214,217,222,.86))}
+.ep-alpha span{color:#3f434a}
+.ep-bas button{background:rgba(246,246,248,.8)}
+/* fil de la journée : visible seulement quand il y a un rendez-vous ou un rappel aujourd'hui */
+.ep-fil{list-style:none;margin:2px 0 0;padding:8px 12px;border-radius:18px;background:linear-gradient(160deg,rgba(246,246,248,.78),rgba(214,217,222,.7));border:1px solid rgba(184,137,58,.22);display:flex;flex-direction:column;gap:2px}
+.ep-fil[hidden]{display:none}
+.ep-fil button{all:unset;cursor:pointer;display:grid;grid-template-columns:46px 14px minmax(0,1fr);align-items:center;gap:6px;width:100%;padding:4px 0}
+.ep-fil time{font:600 13px/1 Inter,system-ui,sans-serif;color:#8a6626;font-variant-numeric:tabular-nums}
+.ep-fil i{width:8px;height:8px;border-radius:50%;background:#b8893a;box-shadow:0 0 0 3px rgba(184,137,58,.18);justify-self:center}
+.ep-fil .rappel i{background:#4a4038}
+.ep-fil span{font-size:14px;color:#23262c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ep-fil .passe{opacity:.5}

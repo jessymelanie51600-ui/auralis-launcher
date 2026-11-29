@@ -1,7 +1,8 @@
 {
-    "version": "2.12",
+    "version": "2.13",
     "date": "2026-11-29",
     "notes": [
+        "NOVA : voyant du serveur (vert qui pulse en ligne, rouge hors ligne), temps de réponse, en ligne depuis, vérification toutes les 10 s, et l’activité de NOVA",
         "Messageries du PC (espace Messages) : les notifications de Snapchat (web), WhatsApp, Messenger, Instagram, Discord, Telegram… reçues par Windows s’affichent dans Astra, en direct ; clic pour ouvrir la messagerie ; la dernière arrive dans le widget intelligent",
         "NOVA : Astra le démarre tout seul à chaque ouverture s’il est arrêté, bouton « Démarrer NOVA », et en cas d’échec le widget affiche ce que NOVA a écrit pour comprendre la panne",
         "Arena (touche 7) : tous les sports en direct (football, basket, rugby, tennis, hockey, NFL, baseball, Formule 1, UFC) ; score et statistiques en direct, analyse détaillée (classement, forme, attaque, défense, scores probables), propositions de paris avec cotes, probabilité, cote juste, valeur et indice de confiance, recalculées en direct ; équipes favorites, match en direct dans le widget intelligent",

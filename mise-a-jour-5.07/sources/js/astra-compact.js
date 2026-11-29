@@ -11,7 +11,7 @@
   addEventListener("pointerdown", () => { toucher = performance.now(); }, { passive: true, capture: true });
   function planifier() {
     if (prevu) return;
-    const calme = performance.now() - toucher, pas = calme < 3000 ? 0 : calme < 15000 ? 50 : 100;   // 60 → 20 → 10 images/s
+    const calme = performance.now() - toucher, pas = calme < 3000 ? 0 : calme < 15000 ? 50 : calme < 45000 ? 100 : 250;   // 60 → 20 → 10 → 4 images/s
     const attente = Math.max(0, pas - (performance.now() - derniere));
     prevu = setTimeout(() => raf0(t => {
       prevu = 0; derniere = t;
@@ -49,4 +49,11 @@
     }).observe(p, { attributes: true, attributeFilter: ["class"] });
     p.addEventListener("click", e => { if (e.target.closest("[data-fermer], .fermer, [aria-label*='Fermer'], [aria-label*='fermer']")) p.__fermeVoulue = true; }, true);
   })(0);
+
+  /* ---------- 4. « Faire relire par Astra » avec un champ vide : on le dit au lieu de ne rien faire */
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest('[aria-label="Faire relire par Astra"]'); if (!b) return;
+    const f = b.closest("form"), c = f && f.querySelector("input, textarea");
+    if (c && !c.value.trim()) { e.preventDefault(); e.stopImmediatePropagation(); const p0 = c.placeholder; c.placeholder = "Écrivez d’abord un texte : Astra le relira"; c.focus(); setTimeout(() => { c.placeholder = p0; }, 3500); }
+  }, true);
 })();

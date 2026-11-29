@@ -457,3 +457,15 @@ html[data-theme="pur"] .fenetre{background:#fff}
 .nt-txt{display:flex;flex-direction:column;min-width:0}.nt-txt b{font-size:13.5px}.nt-txt small{color:var(--doux);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nt-meta{display:flex;flex-direction:column;align-items:flex-end;gap:2px}.nt-meta em{font-style:normal;font-size:11.5px;font-weight:700;color:var(--pale)}.nt-meta time{font-size:11.5px;color:var(--pale)}
 .nova-journal{margin:0;max-height:140px;overflow:auto;padding:10px;border-radius:10px;background:#0f1320;color:#ffb4b4;font:11.5px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+/* NOVA : voyant du serveur */
+.nova-voyant{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 9px;border-radius:999px;background:var(--sous);border:1px solid var(--bord);font-size:12px}
+.nova-voyant i{width:10px;height:10px;border-radius:50%;background:#9aa1ab}
+.nova-voyant b{font-weight:600}
+.nova-voyant.en-ligne i{background:#1fbf6a;box-shadow:0 0 0 0 rgba(31,191,106,.55);animation:novaPouls 2s infinite}
+.nova-voyant.en-ligne b{color:#16855a}
+.nova-voyant.hors-ligne i{background:#e5484d;box-shadow:0 0 8px rgba(229,72,77,.6)}
+.nova-voyant.hors-ligne b{color:#c8323f}
+@keyframes novaPouls{70%{box-shadow:0 0 0 7px rgba(31,191,106,0)}100%{box-shadow:0 0 0 0 rgba(31,191,106,0)}}
+@media (prefers-reduced-motion:reduce){.nova-voyant.en-ligne i{animation:none}}
+.nova-serveur{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:var(--pale)}
+.nova-serveur b{color:var(--doux);font-weight:600}

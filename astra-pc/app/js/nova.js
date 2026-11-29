@@ -15,16 +15,27 @@
   function charger(fin) { let n = 0; ["nova.js", "nova-etat.js"].forEach(f => { const s = document.createElement("script"); s.src = "../donnees/" + f + "?t=" + Date.now(); s.onload = s.onerror = () => { s.remove(); if (++n === 2) fin(); }; document.head.appendChild(s); }); }
 
   async function verifier() {
-    const c = conf(); let ouvert = false, r = null;
-    try { await fetch(c.url + "/", { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(2500) }); ouvert = true; } catch (e) {}
+    const c = conf(); let ouvert = false, r = null, ms = null;
+    const t0 = performance.now();
+    try { await fetch(c.url + "/", { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(2500) }); ouvert = true; ms = Math.round(performance.now() - t0); } catch (e) {}
+    voyant(ouvert, ms);
     if (ouvert && c.jeton) {
       try { const x = await fetch(c.url + "/api/astra/resume", { headers: { "X-Astra-Jeton": c.jeton }, cache: "no-store", signal: AbortSignal.timeout(4000) }); if (x.ok) r = await x.json(); } catch (e) {}
     }
     AstraNova.etat = ouvert; AstraNova.resume = r;
     rendre(ouvert, r);
   }
+  // voyant : vert qui pulse = serveur en ligne ; rouge = hors ligne ; avec temps de réponse et durée
+  function voyant(ouvert, ms) {
+    let et = {}; try { et = JSON.parse(localStorage.getItem("astra_pc_novaVoyant")) || {}; } catch (e) {}
+    if (et.ouvert !== ouvert) { et = { ouvert, depuis: Date.now() }; try { localStorage.setItem("astra_pc_novaVoyant", JSON.stringify(et)); } catch (e) {} }
+    const v = $("novaVoyant"); v.classList.toggle("en-ligne", ouvert); v.classList.toggle("hors-ligne", !ouvert);
+    $("novaPing").textContent = ouvert ? "répond en " + ms + " ms" : "ne répond pas";
+    const m = Math.round((Date.now() - et.depuis) / 60000);
+    $("novaDepuis").textContent = (ouvert ? "en ligne depuis " : "hors ligne depuis ") + (m < 1 ? "moins d’une minute" : m < 60 ? m + " min" : Math.floor(m / 60) + " h " + String(m % 60).padStart(2, "0")) + " · vérifié à " + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  }
   function rendre(ouvert, r) {
-    $("novaEtat").textContent = ouvert ? "ouvert" : "arrêté";
+    $("novaEtat").textContent = ouvert ? "serveur en ligne" : "serveur hors ligne";
     $("wNova").classList.toggle("ouvert", ouvert);
     $("novaChiffres").hidden = !r;
     if (r) {
@@ -67,5 +78,5 @@
   $("novaNouv").addEventListener("click", () => ouvrir("/nouveautes"));
   $("novaListe").addEventListener("click", e => { const b = e.target.closest("[data-nova]"); if (b) ouvrir(b.dataset.nova); });
   (PC.commandes || []).push(t => { if (/^(ouvre |lance )?nova$/i.test(t.trim())) { ouvrir("/"); return "J’ouvre NOVA."; } return null; });
-  charger(verifier); setInterval(() => { if (!document.hidden) charger(verifier); }, 20000);
+  charger(verifier); setInterval(() => { if (!document.hidden) charger(verifier); }, 10000);
 })();

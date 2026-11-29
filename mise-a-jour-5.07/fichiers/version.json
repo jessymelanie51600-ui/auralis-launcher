@@ -2,7 +2,8 @@
     "version": "5.07",
     "date": "2026-11-29",
     "notes": [
-        "Or et graphite : toute l’interface passe en dégradé graphite chaud et or, Astra dorée dans le dock",
+        "Nouvel accueil Épure : l’heure, une ligne d’Astra, 4 widgets (météo, agenda, activité, ambiance), vos applis favorites en grand avec leur dernière notification, l’alphabet pour toutes les applis ; « Tableau » pour les cartes",
+        "Graphite et or : toute l’interface en dégradé graphite, accents or ; plus aucun bleu ni violet",
         "Accueil compact : un tiers de défilement en moins, cadre d’ambiance réduit à un bandeau, fil de la journée masqué quand il est vide",
         "Le téléphone chauffe beaucoup moins : animations arrêtées quand rien ne bouge, 3 fois moins de calcul au repos",
         "Arrivé en bas de l’accueil, glisser vers le haut n’ouvre plus le menu des applis (le bouton Applis est là pour ça)",
