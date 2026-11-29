@@ -58,7 +58,7 @@ bulle.style.top = Math.max(70, Math.min(r.top - 40, innerHeight - H - 110)) + "p
 bulle.hidden = false;
 }
 function clic(e) {
-const b = e.target.closest("[data-ep],[data-fav],[data-paquet]"); if (!b) { bulle.hidden = true; return; }
+const b = e.target.closest("[data-plus],[data-w],[data-ep],[data-fav],[data-paquet]"); if (!b) { bulle.hidden = true; return; }
 if (b.dataset.paquet != null) { const a = applis().find(x => (x.paquet || "") === b.dataset.paquet && x.nom === b.dataset.nom); bulle.hidden = true; if (a) lancer(a); return; }
 if (b.dataset.plus) { const k = b.dataset.plus;
 if (k === "astra") A.app.aller("cerveau");
