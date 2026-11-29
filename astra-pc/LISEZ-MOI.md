@@ -40,3 +40,8 @@ Fenêtre Astra ↔ Astra (Alt+A) : même adresse Firebase et **même code** que 
 ## Pour les développeurs
 `app/js/astra-lien.js` et `app/js/astra-ambiances.js` sont les mêmes modules que sur le téléphone ; `app/js/pont.js` les adapte au PC,
 `app/js/astra-pc.js` est le cœur de l'appli PC.
+
+## Jeux (espace 6)
+À chaque ouverture, Astra PC lance `app\outils\detecter-jeux.ps1` en arrière-plan. Ce script lit les bibliothèques Steam, Epic Games, GOG, Ubisoft Connect, EA app, Battle.net et Riot installées sur ce PC. Il récupère la fiche de chaque jeu sur le magasin Steam : description, genres, studio, date, note, captures et images. Le résultat va dans `donnees\jeux.js`, et les fiches sont gardées en cache dans `donnees\jeux-cache.json`. La première détection prend environ une minute, les suivantes quelques secondes.
+
+Le bouton « Actualiser » relance la détection par le lien `astrapc:` qu'Astra PC enregistre pour votre compte Windows. Windows demande la première fois d'autoriser son ouverture. « Jouer » passe par le lanceur du jeu (Steam, Epic, GOG Galaxy ou Ubisoft Connect).

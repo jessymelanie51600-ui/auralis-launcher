@@ -1,7 +1,8 @@
 {
-    "version": "2.5",
+    "version": "2.6",
     "date": "2026-11-29",
     "notes": [
+        "Nouvel espace Jeux (touche 6) : Astra détecte les jeux installés sur ce PC (Steam, Epic Games, GOG, Ubisoft Connect, EA app, Battle.net, Riot) et les affiche avec jaquette, image de fond, description, genres, studio, éditeur, date de sortie, note Metacritic, taille, dernière partie, captures d’écran, et un bouton Jouer",
         "Accueil refait avec les widgets de l’accueil du téléphone, en version PC : horloge et météo, interface du moment, Astra, Ma journée, fil de la journée, votre téléphone, ambiances, conseil d’Astra, notifications, navigation",
         "Cinéma : fenêtre cinéma dédiée 16:9 (sans onglets ni barre d’adresse) pour Netflix, Prime Video, Disney+, Canal+, YouTube et france.tv ; Vimeo et Dailymotion se lisent dans Astra en plein écran",
         "Clé Gemini : les clés « AQ… » d’AI Studio sont acceptées et vérifiées auprès de Google, comme sur le téléphone, avec choix automatique du modèle",

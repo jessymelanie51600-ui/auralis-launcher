@@ -26,7 +26,21 @@ if (-not $SansMaj) {
     } catch { }
 }
 
-# 2. ouverture dans une fenêtre d'appli (sans barres de navigateur), profil propre à Astra PC
+# 2. jeux du PC : lien « astrapc:jeux » (bouton Actualiser de la page Jeux) et détection en arrière-plan
+$ps  = "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
+$det = Join-Path $Dossier 'app\outils\detecter-jeux.ps1'
+if (Test-Path $det) {
+    $cmd = "`"$ps`" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$det`""
+    $k = 'HKCU:\Software\Classes\astrapc'
+    if ((Get-ItemProperty "$k\shell\open\command").'(default)' -ne $cmd) {
+        New-Item "$k\shell\open\command" -Force | Out-Null
+        Set-ItemProperty $k '(default)' 'URL:Astra PC'; Set-ItemProperty $k 'URL Protocol' ''
+        Set-ItemProperty "$k\shell\open\command" '(default)' $cmd
+    }
+    Start-Process $ps -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$det`""
+}
+
+# 3. ouverture dans une fenêtre d'appli (sans barres de navigateur), profil propre à Astra PC
 $navig = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe",
            "$env:LOCALAPPDATA\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
            "${env:ProgramFiles(x86)}\Google\Chrome\Application\chrome.exe", "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe") |
