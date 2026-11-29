@@ -183,11 +183,16 @@ if ($apkPret) {
     try { & $Compilateur -Version $Version } finally { Pop-Location }
 }
 
-# le vrai APK : récent, de taille réelle (> 200 Ko), de préférence nommé Astra*.apk
-$apk = Get-ChildItem -Path $Racine -Recurse -Filter '*.apk' -ErrorAction SilentlyContinue |
-    Where-Object { $_.LastWriteTime -ge $depuis -and $_.Length -gt 200KB -and $_.FullName -notmatch '\\(sauvegardes?|intermediates)\\' } |
-    Sort-Object @{ e = { $_.Name -notlike 'Astra*' } }, @{ e = 'LastWriteTime'; Descending = $true } | Select-Object -First 1
-if (-not $apk) { Arreter "Aucun APK de plus de 200 Ko produit par la compilation." }
+# le vrai APK : Astra-<version>.apk produit par compiler-apk.ps1 (sa date peut être ancienne : la copie garde la date d'origine) ;
+# à défaut, l'APK le plus récent de taille réelle. Son contenu est vérifié juste après (fichiers et version.json 5.05).
+$apk = Get-ChildItem -Path $Racine -Recurse -Depth 3 -Filter "Astra-$Version.apk" -ErrorAction SilentlyContinue |
+    Where-Object { $_.Length -gt 200KB -and $_.FullName -notmatch '\\(sauvegardes?|intermediates)\\' } | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+if (-not $apk) {
+    $apk = Get-ChildItem -Path $Racine -Recurse -Filter '*.apk' -ErrorAction SilentlyContinue |
+        Where-Object { $_.Length -gt 200KB -and $_.FullName -notmatch '\\(sauvegardes?|intermediates)\\' } |
+        Sort-Object @{ e = { $_.Name -notlike 'Astra*' } }, @{ e = 'LastWriteTime'; Descending = $true } | Select-Object -First 1
+}
+if (-not $apk) { Arreter "Aucun APK Astra-$Version.apk trouvé après la compilation." }
 $TailleApk = $apk.Length
 $Apk = $apk.FullName
 Ok "APK : $Apk ($TailleApk octets)"
