@@ -67,13 +67,7 @@ body:has(#tiroir:not(.cache)) #epure,body:has(#astra-lien:not(.cache)) #epure,bo
 .ep-meteo b{font:500 17px/1 Inter,system-ui,sans-serif;color:#23262c}
 .ep-meteo span{font-size:13px;color:#4c5057;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;min-width:0}
 .ep-meteo em{font-style:normal;font:600 11.5px/1 Inter,system-ui,sans-serif;color:#8a6626}
-.ep-prevision{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:6px;padding:10px 8px;border-radius:18px;background:linear-gradient(160deg,rgba(246,246,248,.9),rgba(214,217,222,.85));border:1px solid rgba(184,137,58,.22)}
 .ep-prevision[hidden]{display:none}
-.ep-prevision div{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
-.ep-prevision small{font-size:10.5px;color:#6b6f77;font-variant-numeric:tabular-nums}
-.ep-prevision i{font-style:normal;font-size:16px}
-.ep-prevision b{font:600 13px/1 Inter,system-ui,sans-serif;color:#23262c}
-.ep-prevision em{font-style:normal;font-size:10px;color:#3a5f8a}
 #epure.prevision .ep-widgets{display:none}
 /* vague A–Z */
 .ep-alpha span{transition:transform .12s ease-out;transform-origin:right center;will-change:transform}
@@ -100,3 +94,36 @@ html.oled:not(.theme-graphite),html.oled:not(.theme-graphite) body,html.oled:not
 .ep-liste li{flex:1 1 0;display:flex;min-height:44px}
 .ep-liste li>button{height:100%}
 .ep-liste{justify-content:stretch}
+/* prévisions en 4 tuiles (pas de frise) */
+/* la prévision s'ouvre en fiche par-dessus l'accueil (rien ne s'ajoute sous la météo) */
+.ep-prevision{position:absolute!important;inset:0!important;z-index:20;display:grid!important;place-items:center;grid-template-columns:none!important;padding:24px!important;margin:0!important;border:0!important;border-radius:0!important;background:rgba(40,42,47,.35)!important}
+.ep-prevision[hidden]{display:none!important}
+.ep-fiche{width:min(380px,100%);display:flex;flex-direction:column;gap:14px;padding:18px;border-radius:24px;background:linear-gradient(160deg,#f7f7f8,#dfe1e5);border:1px solid rgba(184,137,58,.3);box-shadow:0 30px 60px -24px rgba(20,20,26,.6)}
+.ep-fiche header{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto auto;gap:2px 10px}
+.ep-fiche header small{font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#8a6626}
+.ep-fiche header b{font:300 40px/1.1 Inter,system-ui,sans-serif;color:#23262c}
+.ep-fiche header span{font-size:13.5px;color:#4c5057}
+.ep-fiche header button{all:unset;cursor:pointer;grid-column:2;grid-row:1/3;align-self:start;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.7);border:1px solid rgba(184,137,58,.3);color:#3a3d43}
+.ep-moments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ep-moments div{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;gap:2px 10px;padding:12px;border-radius:16px;background:rgba(255,255,255,.7);border:1px solid rgba(184,137,58,.18)}
+.ep-moments small{grid-column:1/-1;font:600 11px/1.2 Inter,system-ui,sans-serif;color:#8a6626}
+.ep-moments i{font-style:normal;font-size:24px;grid-row:2}
+.ep-moments b{font:500 20px/1 Inter,system-ui,sans-serif;color:#23262c}
+.ep-moments em{grid-column:1/-1;font-style:normal;font-size:11.5px;color:#5a5e66}
+#epure.prevision .ep-widgets{display:grid}
+/* favoris en grille 3 × 2 : de vraies tuiles avec icône, pas une liste */
+.ep-liste{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:10px!important;padding:12px!important;align-content:stretch}
+.ep-liste li{border:0!important;min-height:0;display:flex}
+.ep-liste li+li{border-top:0!important}
+.ep-liste li>button{position:relative;flex:1;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 6px!important;border-radius:20px;background:linear-gradient(160deg,rgba(255,255,255,.7),rgba(232,234,238,.6));border:1px solid rgba(184,137,58,.18);box-shadow:inset 0 1px 0 #fff,0 8px 18px -14px rgba(30,30,36,.5);text-align:center}
+.ep-liste li>button::before{display:none!important}
+.ep-liste li>button:active{transform:scale(.97)}
+.ep-liste li>button img{width:48px;height:48px;border-radius:14px}
+.ep-liste .ini{--c:#5a5e66;width:48px;height:48px;border-radius:15px;display:grid;place-items:center;font:600 22px/1 Inter,system-ui,sans-serif;font-style:normal;color:#fff;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 75%,white),var(--c));box-shadow:0 8px 16px -10px var(--c)}
+.ep-liste .orbe-or{width:48px!important;height:48px!important;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#e2c27c 40%,#a37a33 75%,#4a3a22)!important;box-shadow:0 8px 16px -8px rgba(120,90,30,.8)!important}
+.ep-liste li>button b{font:600 13.5px/1.15 Inter,system-ui,sans-serif!important;color:#23262c!important;white-space:normal!important;display:block}
+.ep-liste .astra b{color:#8a6626!important}
+.ep-liste li>button small{font-size:11px!important;color:#5a5e66;max-width:100%}
+.ep-liste li>button em{position:absolute;top:8px;right:10px}
+/* puce « Accueil Épure » en tête du tableau */
+#ep-retour{position:static!important;grid-column:1/-1;justify-self:start;margin:2px 0 0;padding:7px 14px;border-radius:999px;border:1px solid rgba(184,137,58,.35);background:rgba(250,250,251,.85);font:600 12.5px/1 Inter,system-ui,sans-serif;color:#8a6626}

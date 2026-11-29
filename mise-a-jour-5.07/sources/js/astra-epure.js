@@ -74,7 +74,8 @@
     else if (k === "applis") A.app.tiroir(true);
     else if (k === "astra") A.app.aller("cerveau");
     else if (k === "horloge") A.app.aller("agenda");
-    else if (k === "meteo") { const P = racine.querySelector("#ep-prevision"); P.hidden = !P.hidden; racine.classList.toggle("prevision", !P.hidden); rendre(); }
+    else if (k === "meteo") { const P = racine.querySelector("#ep-prevision"); P.hidden = false; rendre(); }
+    else if (k === "fermer-meteo") { racine.querySelector("#ep-prevision").hidden = true; rendre(); }
   }
 
   /* ---------- météo réelle : Open-Meteo à la position du téléphone, gardée 30 min (pas de requêtes en rafale) */
@@ -119,21 +120,35 @@
     const Mb = racine.querySelector("#ep-meteo"), Pr = racine.querySelector("#ep-prevision");
     if (meteo && Date.now() - meteo.t < 3 * 36e5) {
       const c = CIEL(meteo.code); Mb.hidden = false;
-      Mb.innerHTML = "<i>" + c[0] + "</i><b>" + meteo.temp + "°</b><span>" + h(c[1]) + " · " + meteo.min + "° / " + meteo.max + "°</span><em>" + (Pr.hidden ? "24 h ›" : "‹ fermer") + "</em>";
-      const ph = (meteo.heures || []).filter((x, i) => i % 3 === 0).slice(0, 8).map(x => "<div><small>" + x.h + " h</small><i>" + CIEL(x.c)[0] + "</i><b>" + x.t + "°</b>" + (x.p != null && x.p >= 30 ? "<em>" + x.p + " %</em>" : "") + "</div>").join("");
-      if (Pr.__h !== ph) { Pr.innerHTML = ph; Pr.__h = ph; }
+      Mb.innerHTML = "<i>" + c[0] + "</i><b>" + meteo.temp + "°</b><span>" + h(c[1]) + " · " + meteo.min + "° / " + meteo.max + "°</span><em>" + "prévisions ›" + "</em>";
+      // 4 moments clés en tuiles (pas de frise horaire) : dans 3 h, ce soir, cette nuit, demain matin
+      const hs = meteo.heures || [], prend = (k, lab) => { const x = hs[Math.min(k, hs.length - 1)]; return x ? { lab, x } : null; };
+      const idx = cible => { let best = -1, bd = 99; hs.forEach((x, i) => { const d = (x.h - cible + 24) % 24; if (i > 0 && d < bd) { bd = d; best = i; } }); return best; };
+      const moments = [prend(3, "Dans 3 h"), idx(21) >= 0 ? { lab: "Ce soir", x: hs[idx(21)] } : null, idx(3) >= 0 ? { lab: "Cette nuit", x: hs[idx(3)] } : null, idx(9) >= 0 ? { lab: "Demain matin", x: hs[idx(9)] } : null].filter(Boolean);
+      const ph = moments.map(m => "<div><small>" + m.lab + "</small><i>" + CIEL(m.x.c)[0] + "</i><b>" + m.x.t + "°</b><em>" + (m.x.p != null && m.x.p >= 30 ? "pluie " + m.x.p + " %" : h(CIEL(m.x.c)[1])) + "</em></div>").join("");
+      const fiche = '<div class="ep-fiche"><header><small>Météo</small><b>' + c[0] + " " + meteo.temp + "°</b><span>" + h(c[1]) + " · " + meteo.min + "° / " + meteo.max + '°</span><button data-ep="fermer-meteo" aria-label="Fermer">✕</button></header><div class="ep-moments">' + ph + "</div></div>";
+      if (Pr.__h !== fiche) { Pr.innerHTML = fiche; Pr.__h = fiche; }
     } else Mb.hidden = true;
     visibles = FAVORIS.map(f => Object.assign({}, f, { a: f.appli ? trouver(f.appli) : null })).filter(f => !f.cache && (f.astra ? f.dispo() : !!f.a));
     const L = racine.querySelector("#ep-liste");
     const ws = WIDGETS.filter(w => w.k !== "meteo" && (!w.dispo || w.dispo())).slice(0, 4);   // la météo a sa ligne au-dessus
     const wh = ws.map(w => { const [v, s] = w.val(); return '<button class="ep-w ep-w-' + w.k + (w.k === "ambiance" && document.querySelector("#amb-cadre.joue") ? " joue" : "") + '" data-w="' + w.k + '"><small>' + h(w.sur) + "</small><b>" + h(v) + "</b>" + (s ? "<span>" + h(s) + "</span>" : "") + "</button>"; }).join("");
     const W = racine.querySelector("#ep-widgets"); if (W.__h !== wh) { W.innerHTML = wh; W.__h = wh; }
+    // toujours 6 tuiles pleines : on complète avec Agenda, Ambiances puis vos autres applis
+    if (visibles.length < 6) {
+      FAVORIS.filter(f => f.cache && f.dispo()).forEach(f => { if (visibles.length < 6) visibles.push(Object.assign({}, f)); });
+      const deja = new Set(visibles.filter(f => f.a).map(f => f.a.paquet + "|" + f.a.nom));
+      applis().filter(x => !deja.has(x.paquet + "|" + x.nom)).forEach(x => { if (visibles.length < 6) visibles.push({ nom: x.nom, a: x }); });
+    }
     visibles = visibles.slice(0, 6);   // 6 favoris au plus : l'accueil reste aéré, tout le reste est dans « Applis » ou l'alphabet
-    L.innerHTML = visibles.map((f, i) => {
-      const N = f.astra ? { n: 0, der: null } : derniereNotif(f, f.a), sous = N.der ? ((N.der.titre ? N.der.titre + " : " : "") + (N.der.texte || "")) : f.etat ? f.etat() : "";
-      return '<li><button data-fav="' + i + '"' + (f.astra ? ' class="astra"' : "") + ">" + (f.a && icone(f.a) ? '<img alt="" src="' + h(icone(f.a)) + '">' : f.astra ? "<i></i>" : "") +
-        '<span><b>' + h(f.nom) + "</b>" + (sous ? "<small>" + h(sous.slice(0, 70)) + "</small>" : "") + "</span>" + (N.n ? "<em>" + N.n + "</em>" : "") + "</button></li>";
+    const COUL = { whatsapp: "#25d366", messenger: "#0084ff", snapchat: "#f7d400", messages: "#3fca6b", telephone: "#2f80ed" };
+    const htmlFav = visibles.map((f, i) => {
+      const N = f.astra ? { n: 0, der: null } : derniereNotif(f, f.a), sous = N.der ? (N.der.titre || "") : "";
+      const k = fold(f.nom).replace(/[^a-z]/g, ""), ic = f.a && icone(f.a);
+      const pastille = ic ? '<img alt="" src="' + h(ic) + '">' : f.astra ? "<i class=\"orbe-or\"></i>" : '<i class="ini" style="--c:' + (COUL[k] || "#5a5e66") + '">' + h(f.nom.charAt(0)) + "</i>";
+      return '<li><button data-fav="' + i + '"' + (f.astra ? ' class="astra"' : "") + ">" + pastille + "<b>" + h(f.nom.replace("\u00a0↔\u00a0", " ↔ ")) + "</b>" + (sous ? "<small>" + h(sous.slice(0, 26)) + "</small>" : "") + (N.n ? "<em>" + N.n + "</em>" : "") + "</button></li>";
     }).join("");
+    if (L.__h !== htmlFav) { L.innerHTML = htmlFav; L.__h = htmlFav; }
     const pres = [...new Set(applis().map(a => fold(a.nom || a.label).charAt(0).toUpperCase()).filter(c => /[A-Z]/.test(c)))].sort();
     const html = pres.map(c => '<span data-l="' + c + '">' + c + "</span>").join("");
     if (lettres.__h !== html) { lettres.innerHTML = html; lettres.__h = html; }
@@ -153,7 +168,9 @@
   // sur le tableau en cartes : un bouton pour revenir à l'accueil Épure
   function bouton() {
     let b = document.getElementById("ep-retour");
-    if (!b) { b = document.createElement("button"); b.id = "ep-retour"; b.textContent = "Épure"; b.addEventListener("click", () => { reg().accueilEpure = true; sauver(); appliquer(); }); document.body.appendChild(b); }
+    if (!b) { b = document.createElement("button"); b.id = "ep-retour"; b.textContent = "‹ Accueil Épure"; b.addEventListener("click", () => { reg().accueilEpure = true; sauver(); appliquer(); }); }
+    const ul = document.querySelector("#vue-accueil .cx-ul");
+    if (ul && b.parentElement !== ul) ul.prepend(b);
     const vue = A.etat && A.etat.seance && A.etat.seance.vue;
     b.hidden = actif() || vue !== "accueil";
   }

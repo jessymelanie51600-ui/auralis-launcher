@@ -140,3 +140,8 @@ html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2):not(#q3):not(#q
 html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5) body #app #vue-radio .rd-station :is(span,small,b,em,p,div){color:#f1ece2!important}
 /* ---------- dock : sans le bouton Post, les 4 messageries occupent toute la largeur (pas de case vide) */
 html:not(#z):not(#zz) body .dock .dock-msg:has(.ac-post){grid-template-columns:repeat(4,minmax(0,1fr))!important}
+/* tableau : les bandeaux d'Astra et de conseil prennent toute la largeur (pas de demi-case vide) ; la tuile Astra ↔ Astra s'adapte à son texte */
+html:not(#z):not(#zz):not(#zzz) body #app #vue-accueil .cx-ul>:is(#nx-bande,.uc-astra){grid-column:1/-1!important}
+html:not(#z):not(#zz):not(#zzz) body #app #vue-accueil #al-tuile{height:auto!important;min-height:100px!important}
+html:not(#z):not(#zz):not(#zzz) body #app #vue-accueil #amb-cadre{align-self:stretch!important;height:auto!important;max-height:none!important;min-height:100px!important}
+html:not(#z):not(#zz):not(#zzz) body #app #vue-accueil #nx-bande{min-height:0!important;height:auto!important;padding-block:12px!important}
