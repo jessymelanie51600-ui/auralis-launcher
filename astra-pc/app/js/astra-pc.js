@@ -290,10 +290,14 @@
   $("btnDiag").addEventListener("click", () => diagnostic().then(() => toast("Diagnostic actualisé à " + hm(new Date()) + ".")));
   $("btnEffacer").addEventListener("click", () => { if (!confirm("Effacer toutes les données d’Astra PC sur ce PC (tâches, notes, agenda, conversation, liaison) ?")) return; Object.keys(localStorage).filter(k => /^astra/.test(k)).forEach(k => localStorage.removeItem(k)); location.reload(); });
   (async function versions() {
-    try { const v = await (await fetch("version.json", { cache: "no-store" })).json(); $("version").textContent = "v" + v.version;
-      const d = await (await fetch("https://raw.githubusercontent.com/jessymelanie51600-ui/auralis-launcher/claude/determined-hypatia-67tv7f/astra-pc/app/version.json", { cache: "no-store" })).json();
-      $("majEtat").textContent = d.version === v.version ? "à jour" : "v" + d.version + " disponible (installée au prochain lancement)";
-    } catch (e) { $("majEtat").textContent = navigator.onLine ? "vérification impossible" : "hors ligne"; }
+    // version installée : lue dans js/version.js (un fichier local ne peut pas être lu par fetch dans la fenêtre Windows)
+    const locale = window.ASTRA_PC_VERSION || "?";
+    $("version").textContent = "v" + locale;
+    try {
+      const d = await (await fetch("https://raw.githubusercontent.com/jessymelanie51600-ui/auralis-launcher/claude/determined-hypatia-67tv7f/astra-pc/app/version.json?t=" + Date.now())).json();
+      const plusRecente = (a, b) => { const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number); for (let i = 0; i < 3; i++) { if ((x[i] || 0) !== (y[i] || 0)) return (x[i] || 0) > (y[i] || 0); } return false; };
+      $("majEtat").textContent = plusRecente(d.version, locale) ? "v" + d.version + " disponible : fermez et rouvrez Astra PC" : "à jour (v" + locale + ")";
+    } catch (e) { $("majEtat").textContent = navigator.onLine ? "GitHub injoignable pour le moment" : "hors ligne"; }
   })();
 
   /* ------------------------------------------------------------------ Spotlight (Ctrl+K) et dictée */
