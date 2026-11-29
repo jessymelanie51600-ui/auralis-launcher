@@ -271,3 +271,16 @@ html.oled:not(.theme-graphite),html.oled:not(.theme-graphite) body,html.oled:not
 #epure .ep-media{padding:8px 12px!important}
 #epure .em-cmd button{width:28px!important;height:28px!important}
 #epure .ew.ep-media{min-height:0!important;height:auto!important;flex:0 0 auto!important}
+/* GPS replié : une ligne compacte et nette */
+#epure .ew.ep-gps.replie{min-height:0!important;padding:8px 12px!important}
+#epure .ep-gps.replie .gps-tete small:not(.ew-sur){display:none}
+#epure .ep-gps.replie .gps-tete b{font-size:14.5px}
+#epure .ep-gps.replie .gps-tete button{width:28px;height:28px}
+/* sections réparties sur toute la hauteur : pas de trou quand la carte est repliée */
+#epure{justify-content:space-evenly!important}
+#epure .ep-plus{flex:0 0 auto!important}
+#epure .ep-gps:not(.replie){flex:0 0 auto!important}
+#epure .ep-gps:not(.replie) .gps-carte{flex:none;height:150px}
+#epure .ew{min-height:96px!important}
+#epure .ew.ep-gps.replie,#epure .ew.ep-media{min-height:0!important}
+#epure .ep-astra-carte{min-height:84px!important}

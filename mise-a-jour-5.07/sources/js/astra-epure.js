@@ -75,7 +75,7 @@
       else if (k === "media-pause" || k === "media-suivante") { const x = document.querySelector('#cx-media [data-cx-m="' + k.slice(6) + '"]'); x && x.click(); setTimeout(rendre, 400); }
       else if (k === "media") A.app.aller("musique");
       else if (k === "lieu") A.app.aller("carte");
-      else if (k === "plier") { reg().gpsReplie = !reg().gpsReplie; sauver(); rendre(); }
+      else if (k === "plier") { reg().gpsReplie = reg().gpsReplie === false; sauver(); rendre(); }
       return; }
     if (b.dataset.w) { const w = WIDGETS.find(x => x.k === b.dataset.w); if (w) { w.faire(); setTimeout(rendre, 300); } return; }
     if (b.dataset.fav != null) { const f = visibles[+b.dataset.fav]; if (!f) return; if (f.astra) f.faire(); else if (f.a) lancer(f.a); return; }
@@ -120,7 +120,7 @@
 
   /* ---------- GPS : petite carte de votre position (image de tuiles, pas de carte 3D : aucune chauffe), repliable */
   function carteGps(lieu) {
-    const pos = A.geo && A.geo.position, replie = !!reg().gpsReplie;
+    const pos = A.geo && A.geo.position, replie = reg().gpsReplie !== false;   // repliée par défaut
     let carte = "";
     if (pos && pos.lat != null && !replie) {
       const z = 15, n = 1 << z, la = pos.lat * Math.PI / 180;
