@@ -41,7 +41,8 @@ lettres = racine.querySelector("#ep-alpha"); bulle = racine.querySelector("#ep-b
 racine.addEventListener("click", clic);
 const vague = y => { lettres.querySelectorAll("[data-l]").forEach(s => { const r = s.getBoundingClientRect(), d = Math.abs(r.top + r.height / 2 - y), k = Math.max(0, 1 - d / 90); s.style.transform = k ? "translateX(" + (-26 * k) + "px) scale(" + (1 + .9 * k) + ")" : ""; }); };
 const choisir = e => { const t = e.touches ? e.touches[0] : e; vague(t.clientY); const el = document.elementFromPoint(lettres.getBoundingClientRect().left + 15, t.clientY); if (el && el.dataset && el.dataset.l) montrerLettre(el.dataset.l, el); };
-lettres.addEventListener("touchend", () => setTimeout(() => vague(-999), 250), { passive: true });
+lettres.addEventListener("touchstart", () => lettres.classList.add("ouvert"), { passive: true });
+lettres.addEventListener("touchend", () => setTimeout(() => { vague(-999); lettres.classList.remove("ouvert"); }, 900), { passive: true });
 lettres.addEventListener("touchstart", e => { choisir(e); }, { passive: true });
 lettres.addEventListener("touchmove", e => { choisir(e); }, { passive: true });
 lettres.addEventListener("click", choisir);
