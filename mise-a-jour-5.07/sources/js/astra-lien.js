@@ -436,7 +436,7 @@
   /* icône dédiée : deux Astra entrelacées et l'étincelle du lien, sur un dégradé bleu → violet → cyan */
   const ICONE = '<svg class="al-icone" viewBox="0 0 64 64" aria-hidden="true"><defs>' +
     '<linearGradient id="al-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b8893a"/><stop offset=".55" stop-color="#6b5a48"/><stop offset="1" stop-color="#e2c27c"/></linearGradient>' +
-    '<radialGradient id="al-o" cx=".38" cy=".32" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#dfe6ff"/><stop offset="1" stop-color="#a9b8ff" stop-opacity=".25"/></radialGradient></defs>' +
+    '<radialGradient id="al-o" cx=".38" cy=".32" r=".7"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="#dfe6ff"/><stop offset="1" stop-color="#e2c992" stop-opacity=".25"/></radialGradient></defs>' +
     '<rect x="2" y="2" width="60" height="60" rx="18" fill="url(#al-g)"/><rect x="2.5" y="2.5" width="59" height="29" rx="17" fill="#fff" opacity=".14"/>' +
     '<circle cx="24" cy="34" r="12" fill="url(#al-o)" stroke="#fff" stroke-opacity=".9" stroke-width="2"/><circle cx="40" cy="30" r="12" fill="none" stroke="#fff" stroke-width="2.6"/>' +
     '<circle cx="40" cy="30" r="5" fill="#fff"/><path d="M32 13l1.6 4.4L38 19l-4.4 1.6L32 25l-1.6-4.4L26 19l4.4-1.6z" fill="#fff"/></svg>';
