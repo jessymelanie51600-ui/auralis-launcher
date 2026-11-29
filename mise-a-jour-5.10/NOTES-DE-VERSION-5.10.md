@@ -1,0 +1,47 @@
+# Astra 5.10 : graphite et or, accueil épuré, plus frais
+
+**Un seul thème, graphite sombre et or.**
+- Tout le launcher passe dans le même thème : accueil, dock, applis, notifications, messageries, réglages.
+- Plus aucun ton clair, ni bleu ni violet, même le soir.
+
+**Accueil épuré.**
+- L'heure, et la météo réelle sur une ligne ; les prévisions s'ouvrent en fiche.
+- Quatre widgets aux coins arrondis en relief : agenda, messages, énergie, ambiance. Cadres plus courts, bien empilés, légèrement espacés.
+- La carte Astra, NOVA, le GPS et « En lecture ».
+- Pas de fil de la journée ni de message de mise à jour sur l'accueil.
+
+**NOVA sur l'accueil.**
+- Voyant vert quand le site NOVA répond, rouge sinon.
+- « Ouvrir » consulte NOVA dans le launcher, seulement s'il est en ligne ; ⚙ règle l'adresse.
+- Avec le lien https du site, NOVA est consultable partout, même sans Wi-Fi.
+
+**GPS 3D au thème Astra.**
+- Le widget Position affiche une carte 3D détaillée (bâtiments en relief, rues, noms) en graphite et or, repliable ; elle ne calcule rien au repos et se libère une fois repliée.
+- Pendant le guidage : plan graphite aux bâtiments éclairés, tracé doré, plus de doublon d'informations sous le panneau, messageries masquées pour voir plus de carte.
+
+**Discussion et menu.**
+- Dans la discussion avec Astra, vos bulles sont en or profond et le texte est lisible.
+- Le menu a un halo doré, et l'appli que vous touchez dans le menu des applis s'entoure d'un halo doré.
+
+**Fitness.**
+- Le programme, les séances et les pesées ne s'effacent plus.
+
+**Plus fluide, moins de chauffe (5.10).**
+- Deux fois moins de calcul au repos sur l'accueil : le tableau caché sous l'accueil, l'onde vocale cachée et la surveillance de l'écran ne tournent plus pour rien.
+- Pendant le guidage, la carte reste fluide (20 images/s minimum) même sans toucher l'écran.
+- GPS 3D plus beau : chevrons dorés dans le sens de la marche, rues graphite, horizon doré, plus de pastille « trafic… » inutile.
+
+**Le téléphone chauffe beaucoup moins.**
+- Les animations ralentissent quand on ne touche pas l'écran.
+- Au repos, Astra calcule 2 à 4 fois moins ; aucune animation ne tourne.
+- Le code est 21 % plus léger ; les icônes se décodent hors du fil principal.
+- La carte libère sa mémoire 5 minutes après l'avoir quittée.
+
+**Gestes et notifications.**
+- Arrivé en bas de l'accueil, glisser n'ouvre plus le menu des applis.
+- Le centre de notifications reste ouvert quand on le touche.
+- La bulle Astra n'apparaît que si vous l'avez activée ; pas d'Arena sur le téléphone.
+
+**Bienvenue en 3 écrans** au premier lancement : thème, autorisations, clé Gemini facultative ou mode local.
+
+**Comprend le correctif 5.06.** Les mises à jour s'affichent enfin.

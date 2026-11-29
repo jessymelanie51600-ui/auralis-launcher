@@ -1,0 +1,25 @@
+{
+    "version": "5.10",
+    "date": "2026-11-29",
+    "notes": [
+        "Plus fluide, moins de chauffe : deux fois moins de calcul au repos sur l’accueil (le tableau caché, l’onde vocale cachée et la surveillance de l’écran ne tournent plus pour rien)",
+        "GPS 3D plus beau et plus fluide : chevrons dorés dans le sens de la marche, rues graphite, horizon doré, panneau dégagé ; 20 images/s minimum pendant le guidage",
+        "Accueil : widgets aux cadres plus courts, bien empilés et légèrement espacés ; Position avec carte 3D détaillée (bâtiments en relief, rues, noms) en graphite et or",
+        "GPS 3D : plan graphite avec bâtiments éclairés, tracé doré, écran dégagé pendant le guidage (plus de doublon d’infos, messageries masquées)",
+        "Menu des applis : halo doré sur l’appli que vous touchez",
+        "Un seul thème or : la teinte ne vire plus au violet le soir ; icônes décodées hors du fil principal",
+        "Widget NOVA : voyant vert si le site NOVA répond (Wi-Fi ou lien https, même en 4G), rouge sinon ; « Ouvrir » le consulte dans le launcher, seulement s’il est en ligne",
+        "Fitness : le programme, les séances et les pesées ne s’effacent plus (une autre fenêtre d’Astra pouvait les écraser)",
+        "Discussion avec Astra : vos bulles en or profond, texte clair et lisible ; menu avec un halo doré",
+        "Code allégé : 21 % plus léger, aucune animation au repos",
+        "Bienvenue en 3 écrans au premier lancement : thème (Graphite et or ou Soir OLED), autorisations, clé Gemini facultative ou mode local",
+        "Radio en graphite et or ; dock sans case vide ; la carte libère sa mémoire 5 minutes après l’avoir quittée",
+        "Un seul thème dans tout le launcher : graphite sombre et or, dock, applis, notifications, messageries et réglages compris ; plus aucun ton clair, ni bleu ni violet",
+        "Le téléphone chauffe beaucoup moins : animations au ralenti quand on ne touche pas l’écran, plus de flou coûteux, 2 à 4 fois moins de calcul au repos",
+        "Post du jour en cartes avec une image pour chaque sujet ; il n’est plus sur l’accueil (« post du jour » à Astra)",
+        "Arrivé en bas de l’accueil, glisser n’ouvre plus le menu des applis ; le centre de notifications reste ouvert",
+        "La bulle Astra n’apparaît que si vous l’avez activée ; pas d’Arena sur le téléphone ; pas de fil de la journée sur l’accueil",
+        "Comprend le correctif 5.06 : les mises à jour s’affichent enfin (l’ancienne interface est effacée une fois)"
+    ],
+    "apk": "Astra.apk"
+}
