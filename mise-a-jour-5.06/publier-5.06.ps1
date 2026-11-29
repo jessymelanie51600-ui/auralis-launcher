@@ -127,7 +127,7 @@ Ok "sw.js : VERSION = '$Version', FICHIERS = $($liste.Count) fichiers"
 
 # index.html : les fichiers 5.05 doivent y être reliés (rien à ajouter en 5.06)
 $h = Lire (Join-Path $App 'index.html')
-$manquants = @(($Css | Where-Object { $h -notmatch "href=`"$([regex]::Escape($_)).css`"" }) + ($Js | Where-Object { $h -notmatch "src=`"js/$([regex]::Escape($_)).js`"" }))
+$manquants = @(@($Css | Where-Object { $h -notmatch "href=`"$([regex]::Escape($_)).css`"" } | ForEach-Object { "$_.css" }) + @($Js | Where-Object { $h -notmatch "src=`"js/$([regex]::Escape($_)).js`"" } | ForEach-Object { "js/$_.js" }) | Where-Object { $_ })
 if ($manquants.Count) { Arreter "index.html ne relie pas : $($manquants -join ', '). La 5.05 n'est pas appliquée dans ce dossier." }
 Ok "index.html relie bien les fichiers 5.05"
 
