@@ -81,8 +81,11 @@ else if (k === "meteo") { const P = racine.querySelector("#ep-prevision"); P.hid
 else if (k === "fermer-meteo") { racine.querySelector("#ep-prevision").hidden = true; rendre(); }
 }
 const nova = { etat: "inconnu", ms: 0, t: 0 };
-const novaAdr = () => String(reg().novaAdresse || "").trim().replace(/^https?:\/\//, "").replace(/\/+$/, "");
-const novaUrl = () => { const a = novaAdr(); return a ? "http://" + (/:\d+$/.test(a) ? a : a + ":3199") : ""; };
+const novaBrut = () => String(reg().novaAdresse || "").trim().replace(/\/+$/, "");
+const novaAdr = () => novaBrut().replace(/^https?:\/\//, "");
+const novaUrl = () => { const b = novaBrut(), a = novaAdr(); if (!a) return ""; if (/^https:\/\//i.test(b)) return b; return "http://" + (/:\d+$/.test(a) ? a : a + ":3199"); };
+const adresseLocale = () => /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.|[a-z0-9-]+\.local\b)/i.test(novaAdr());
+const enDonneesMobiles = () => { const c = navigator.connection; return !!(c && c.type && c.type !== "wifi" && c.type !== "ethernet" && c.type !== "unknown"); };
 async function verifierNova() {
 const u = novaUrl(); if (!u) { nova.etat = "inconnu"; return; }
 const t0 = performance.now(); let ok = false;
@@ -92,7 +95,7 @@ nova.etat = ok ? "ok" : "ko"; nova.ms = ok ? Math.round(performance.now() - t0) 
 rendre();
 }
 function reglerNova() {
-const v = prompt("Adresse de votre PC sur le Wi-Fi (sur le PC : ipconfig → Adresse IPv4), par exemple 192.168.1.20", novaAdr());
+const v = prompt("Adresse de NOVA :\n• sur le Wi-Fi : l’adresse IPv4 du PC (ipconfig), ex. 192.168.1.20\n• partout, même sans Wi-Fi : l’adresse Tailscale du PC, ex. 100.64.12.3\n• ou un lien https complet", novaBrut());
 if (v == null) return;
 reg().novaAdresse = v.trim(); sauver(); nova.etat = "inconnu"; rendre(); verifierNova();
 }
@@ -105,7 +108,7 @@ verifierNova();
 }
 function carteNova() {
 const adr = novaAdr(), e = adr ? nova.etat : "aucune";
-const etat = { ok: ["En ligne", nova.ms + " ms · " + adr], ko: ["Hors ligne", "PC éteint ou NOVA arrêté"], inconnu: ["Vérification…", adr], aucune: ["Adresse du PC à régler", "touchez pour la saisir"] }[e];
+const etat = { ok: ["En ligne", nova.ms + " ms · " + adr], ko: ["Hors ligne", adresseLocale() && enDonneesMobiles() ? "sans Wi-Fi : réglez l’adresse Tailscale (⚙)" : "PC éteint ou NOVA arrêté"], inconnu: ["Vérification…", adr], aucune: ["Adresse du PC à régler", "touchez pour la saisir"] }[e];
 return '<div class="ew ep-nova n-' + e + '" data-plus="nova" role="button" tabindex="0"><i class="nv-voyant" aria-hidden="true"></i><span class="nv-txt"><small class="ew-sur">NOVA</small><b>' + h(etat[0]) + "</b><small>" + h(etat[1]) + '</small></span><button data-plus="nova-adresse" aria-label="Régler l’adresse de NOVA">⚙</button><span class="nv-ouvrir">Ouvrir ›</span></div>';
 }
 const CIEL = c => c === 0 ? ["☀", "Soleil"] : c <= 2 ? ["⛅", "Éclaircies"] : c === 3 ? ["☁", "Couvert"] : c <= 48 ? ["🌫", "Brouillard"] : c <= 57 ? ["🌦", "Bruine"] : c <= 67 ? ["🌧", "Pluie"] : c <= 77 ? ["❄", "Neige"] : c <= 82 ? ["🌧", "Averses"] : c <= 86 ? ["❄", "Averses de neige"] : ["⛈", "Orage"];

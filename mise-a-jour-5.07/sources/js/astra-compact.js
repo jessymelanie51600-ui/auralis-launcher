@@ -117,3 +117,40 @@
     if (c && !c.value.trim()) { e.preventDefault(); e.stopImmediatePropagation(); const p0 = c.placeholder; c.placeholder = "Écrivez d’abord un texte : Astra le relira"; c.focus(); setTimeout(() => { c.placeholder = p0; }, 3500); }
   }, true);
 })();
+
+/* Fitness : le programme et le suivi ne s'effacent plus.
+ * Plusieurs fenêtres d'Astra (accueil, bulle, widget) écrivent la même mémoire : une fenêtre restée sur un
+ * ancien état pouvait écraser les séances et les pesées. On garde un coffre à part, fusionné à chaque écriture
+ * et à chaque changement venu d'une autre fenêtre : les séances et pesées s'additionnent, jamais ne se perdent. */
+(function () {
+  "use strict";
+  const A = window.A; if (!A) return;
+  const CLE = "astra_fitness_coffre";
+  const lire = () => { try { return JSON.parse(localStorage.getItem(CLE) || "null"); } catch (e) { return null; } };
+  const union = (a, b) => { const m = new Map(); (a || []).concat(b || []).forEach(x => { if (x && x.t) m.set(x.t + "|" + (x.nom || x.kg || ""), x); }); return [...m.values()].sort((x, y) => x.t - y.t).slice(-300); };
+  function fusionner(c) {
+    const E = A.etat; if (!E || !c || !c.f) return false;
+    const f = E.fitness || (E.fitness = { profil: null, programme: null, seances: [], poids: [] }), k = c.f;
+    const avant = JSON.stringify([f.profil, f.programme && f.programme.cree, (f.seances || []).length, (f.poids || []).length]);
+    const recentLocal = (f.programme && f.programme.cree) || 0, recentCoffre = (k.programme && k.programme.cree) || 0;
+    if (k.profil && (!f.profil || recentCoffre > recentLocal)) { f.profil = k.profil; f.programme = k.programme; }
+    f.seances = union(f.seances, k.seances); f.poids = union(f.poids, k.poids);
+    return avant !== JSON.stringify([f.profil, f.programme && f.programme.cree, f.seances.length, f.poids.length]);
+  }
+  function ranger() {
+    const E = A.etat; if (!E || !E.fitness) return;
+    fusionner(lire());
+    const f = E.fitness; if (!f.profil && !(f.seances || []).length && !(f.poids || []).length) return;
+    try { localStorage.setItem(CLE, JSON.stringify({ maj: Date.now(), f })); } catch (e) {}
+  }
+  (function demarrer(n) {
+    if (!A.etat || !A.ecrireMaintenant) { if (n < 120) setTimeout(() => demarrer(n + 1), 250); return; }
+    if (fusionner(lire())) { A.sauver && A.sauver(); A.fitness && A.fitness.rendre && A.fitness.rendre(); }
+    const ecrire = A.ecrireMaintenant;
+    A.ecrireMaintenant = function () { try { ranger(); } catch (e) {} return ecrire.apply(this, arguments); };
+    addEventListener("storage", ev => {   // une autre fenêtre d'Astra a noté une séance ou une pesée
+      if (ev.key !== CLE || !ev.newValue) return;
+      try { if (fusionner(JSON.parse(ev.newValue))) { A.sauver(); const v = A.etat.seance && A.etat.seance.vue; if (v === "fitness" && A.fitness && A.fitness.rendre) A.fitness.rendre(); } } catch (e) {}
+    });
+  })(0);
+})();
