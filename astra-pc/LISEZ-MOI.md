@@ -45,3 +45,14 @@ Fenêtre Astra ↔ Astra (Alt+A) : même adresse Firebase et **même code** que 
 À chaque ouverture, Astra PC lance `app\outils\detecter-jeux.ps1` en arrière-plan. Ce script lit les bibliothèques Steam, Epic Games, GOG, Ubisoft Connect, EA app, Battle.net et Riot installées sur ce PC. Il récupère la fiche de chaque jeu sur le magasin Steam : description, genres, studio, date, note, captures et images. Le résultat va dans `donnees\jeux.js`, et les fiches sont gardées en cache dans `donnees\jeux-cache.json`. La première détection prend environ une minute, les suivantes quelques secondes.
 
 Le bouton « Actualiser » relance la détection par le lien `astrapc:` qu'Astra PC enregistre pour votre compte Windows. Windows demande la première fois d'autoriser son ouverture. « Jouer » passe par le lanceur du jeu (Steam, Epic, GOG Galaxy ou Ubisoft Connect).
+
+## Agent Astra (Système)
+`app\outils\ranger-pc.ps1` fait le rangement ; Astra PC le lance par le lien `astrapc:` et affiche son journal en direct.
+- **APK** (.apk, .xapk, .apks, .aab) du bureau, des documents et des téléchargements : déplacés dans `Bureau\APK projet`. Les copies identiques vont dans `APK projet\Doublons`.
+- **Bureau** : les fichiers qui traînent sont classés par type. Images, vidéos et musique vont dans les dossiers Windows correspondants, sous-dossier « Rangé par Astra ». Le reste va dans `Documents\Rangé par Astra\<type>`. Les raccourcis et les dossiers restent sur le bureau.
+- **Téléchargements** de plus de 7 jours : classés dans `Téléchargements\<type>`.
+- **Fichiers temporaires** de Windows de plus de 2 jours : supprimés. C'est la seule suppression : aucun fichier personnel n'est jamais effacé.
+- **Jamais touchés** : tout dossier qui contient un projet (Gradle, Git, Node, Visual Studio, `compiler-apk.ps1`…), donc « Astra apk » reste intact, ainsi que les fichiers modifiés depuis moins de 10 minutes.
+- **Aperçu** : montre ce qui serait fait, sans rien déplacer.
+- **Autonome** : l'agent range à chaque ouverture d'Astra PC.
+- **Annuler le dernier rangement** : remet chaque fichier à sa place d'origine. Les 10 derniers journaux sont gardés dans `donnees`.

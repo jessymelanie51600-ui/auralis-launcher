@@ -26,11 +26,11 @@ if (-not $SansMaj) {
     } catch { }
 }
 
-# 2. jeux du PC : lien « astrapc:jeux » (bouton Actualiser de la page Jeux) et détection en arrière-plan
+# 2. liens « astrapc:… » (Actualiser des jeux, agent de rangement), détection des jeux et rangement autonome en arrière-plan
 $ps  = "$env:WINDIR\System32\WindowsPowerShell\v1.0\powershell.exe"
 $det = Join-Path $Dossier 'app\outils\detecter-jeux.ps1'
 if (Test-Path $det) {
-    $cmd = "`"$ps`" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$det`""
+    $cmd = "`"$ps`" -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$(Join-Path $Dossier 'app\outils\astrapc.ps1')`" `"%1`""
     $k = 'HKCU:\Software\Classes\astrapc'
     if ((Get-ItemProperty "$k\shell\open\command").'(default)' -ne $cmd) {
         New-Item "$k\shell\open\command" -Force | Out-Null
@@ -38,6 +38,11 @@ if (Test-Path $det) {
         Set-ItemProperty "$k\shell\open\command" '(default)' $cmd
     }
     Start-Process $ps -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$det`""
+    # agent de rangement en mode autonome : il range tout seul à chaque ouverture d'Astra PC
+    $rg = Join-Path $Dossier 'donnees\rangement-reglages.json'
+    if ((Test-Path $rg) -and ((Get-Content $rg -Raw | ConvertFrom-Json).auto)) {
+        Start-Process $ps -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $Dossier 'app\outils\ranger-pc.ps1')`" -Mode Appliquer -Auto"
+    }
 }
 
 # 3. notifications autorisées d'office pour Astra PC (uniquement dans son propre profil Edge, jamais dans votre Edge habituel)

@@ -222,6 +222,24 @@
         </section>
 
         <section id="ws-systeme" class="espace">
+          <article class="carte ag" id="agent">
+            <div class="ag-tete">
+              <span class="ag-orbe" id="agOrbe"><i></i></span>
+              <div class="ag-titre"><small class="w-sur">AGENT ASTRA · RANGEMENT ET OPTIMISATION</small><h2 id="agEtat">Prêt à ranger votre PC</h2><p id="agSous">APK dans « APK projet » sur le bureau, bureau vidé, vieux téléchargements classés, fichiers temporaires nettoyés. Vos projets ne sont jamais touchés.</p></div>
+              <div class="ag-btns">
+                <button class="bouton" id="agApercu">Aperçu</button>
+                <button class="bouton plein" id="agLancer">Tout ranger</button>
+                <button class="bouton" id="agAnnuler" hidden>Annuler le dernier rangement</button>
+                <label class="ag-auto"><input type="checkbox" id="agAuto" /><span>Autonome</span></label>
+              </div>
+            </div>
+            <div class="ag-stats">
+              <div><b id="agApk">—</b><small>APK rangés</small></div><div><b id="agBureau">—</b><small>fichiers du bureau</small></div>
+              <div><b id="agTelech">—</b><small>téléchargements classés</small></div><div><b id="agDoublons">—</b><small>doublons isolés</small></div>
+              <div><b id="agTemp">—</b><small>Mo libérés</small></div><div><b id="agProteges">—</b><small>laissés en place</small></div>
+            </div>
+            <div class="ag-flux" id="agFlux"><p class="note">Le journal des actions de l’agent s’affichera ici, en direct.</p></div>
+          </article>
           <div class="grille g-deux">
             <article class="carte"><div class="carte-tete"><h2>Diagnostic du PC</h2><button class="bouton" id="btnDiag">Actualiser</button></div><div id="diag" class="diag"></div></article>
             <article class="carte"><div class="carte-tete"><h2>Astra PC</h2><span class="pilule" id="version">—</span></div>
@@ -302,5 +320,6 @@
   <script src="js/jeux.js"></script>
   <script src="js/salle.js"></script>
   <script src="js/radio.js"></script>
+  <script src="js/agent.js"></script>
 </body>
 </html>
