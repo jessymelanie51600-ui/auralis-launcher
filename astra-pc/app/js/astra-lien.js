@@ -321,12 +321,12 @@
   /* mini-carte 2D : moi au centre, l'autre et sa trace, échelle automatique, nord en haut */
   function majVues() { if (!fen) return; const m = E().vueCarte || "radar"; fen.querySelectorAll("[data-al-vue]").forEach(b => b.setAttribute("aria-selected", String(b.dataset.alVue === m))); const k = fen.querySelector(".al-carte"); if (k) k.classList.toggle("plan", m === "carte"); }
 
-  /* carte 2D : tuiles OpenStreetMap, cadrage automatique sur les deux positions et la trace */
+  /* carte 2D : tuiles CARTO haute définition (OpenStreetMap refuse les appli ouvertes en fichier), cadrage automatique sur les deux positions et la trace */
   const tuiles = new Map();
   function tuileCarte(z, x, y) {
     const n = 1 << z; x = ((x % n) + n) % n; const k = z + "/" + x + "/" + y;
     let i = tuiles.get(k);
-    if (!i) { i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => dessinerCarte(); i.onerror = () => { i.echec = true; }; i.src = "https://tile.openstreetmap.org/" + k + ".png"; tuiles.set(k, i); if (tuiles.size > 200) tuiles.delete(tuiles.keys().next().value); }
+    if (!i) { i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => dessinerCarte(); i.onerror = () => { i.echec = true; }; i.src = "https://" + "abcd"[(x + y) % 4] + ".basemaps.cartocdn.com/" + (/graphite|soir/.test(document.documentElement.dataset.theme || "") ? "dark_all" : "rastertiles/voyager") + "/" + k + "@2x.png"; tuiles.set(k, i); if (tuiles.size > 200) tuiles.delete(tuiles.keys().next().value); }
     return i;
   }
   const mercator = (lat, lon, z) => { const s = 256 * (1 << z), r = lat * Math.PI / 180; return { x: (lon + 180) / 360 * s, y: (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * s }; };

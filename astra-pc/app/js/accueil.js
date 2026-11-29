@@ -57,7 +57,7 @@
     if ($("wFil").__html !== fil) { $("wFil").innerHTML = fil; $("wFil").__html = fil; }
 
     // notifications, navigation
-    const nl = ((window.A && A.etat && A.etat.astraLien) || {}).nonLus || 0;
+    var nl = ((window.A && A.etat && A.etat.astraLien) || {}).nonLus || 0;
     $("wNotif").textContent = nl ? nl + " message" + (nl > 1 ? "s" : "") + " non lu" + (nl > 1 ? "s" : "") : "Aucun message non lu";
     $("wTrajet").textContent = tr ? tr.mn + " min vers " + tr.dest : "Aucun trajet";
 
@@ -71,12 +71,34 @@
       : "Tout est calme. Dites « Ctrl+K » pour me demander quelque chose.";
     $("wConseil").textContent = conseil;
 
-    // Astra parle : sa dernière réponse, sinon le conseil
-    const chat = lire("chat", []), der = [...chat].reverse().find(x => !x.moi);
-    $("wAstraTexte").textContent = der ? der.texte.slice(0, 140) + (der.texte.length > 140 ? "…" : "") : conseil;
+    intelligent({ d, hh, bat, prochain, nl, pluie, taches, faites, mn, conseil });
   }
 
-  $("wAstra").addEventListener("click", () => PC.aller && PC.aller("astra"));
+  /* widget intelligent : Astra choisit ce qui compte le plus maintenant, à partir de vos vraies données, avec l'action utile */
+  function intelligent(c) {
+    const R = window.AstraRadio, enCours = R && R.actuelle(), jeux = (window.ASTRA_JEUX && ASTRA_JEUX.jeux) || [];
+    const recent = jeux.filter(j => j.joue && Date.now() - new Date(j.joue) < 4 * 864e5).sort((a, b) => new Date(b.joue) - new Date(a.joue))[0];
+    const choix = [
+      c.bat.n != null && c.bat.n <= 20 && !c.bat.charge && ["Batterie", "Il reste " + c.bat.n + " % de batterie : branchez le chargeur.", null],
+      c.prochain && c.prochain.h <= hm(new Date(Date.now() + 3600e3)) && ["Rendez-vous", "À " + c.prochain.h + " : " + c.prochain.texte + ".", ["Voir l’agenda", () => { $("agTexte").scrollIntoView({ behavior: "smooth", block: "center" }); }]],
+      c.nl && ["Messages", c.nl + " message" + (c.nl > 1 ? "s" : "") + " de votre téléphone vous attend" + (c.nl > 1 ? "ent" : "") + ".", ["Lire", () => PC.aller("messages")]],
+      c.pluie && ["Météo", "Pluie probable vers " + c.pluie.t.slice(11, 16) + " (" + c.pluie.pluie + " %).", null],
+      enCours && ["En direct", enCours + " est à l’antenne.", ["Couper", () => R.arreter()]],
+      c.hh >= 6 && c.hh < 10 && R && ["Matinale", "C’est l’heure des infos du matin.", ["Écouter franceinfo", () => R.jouer("franceinfo")]],
+      c.hh >= 18 && recent && recent.lancer && ["Détente", "Reprendre " + recent.nom + " ? Dernière partie " + (Date.now() - new Date(recent.joue) < 864e5 ? "aujourd’hui" : "il y a " + Math.ceil((Date.now() - new Date(recent.joue)) / 864e5) + " jours") + ".", ["Jouer", () => { location.href = recent.lancer; }]],
+      c.taches.length - c.faites && ["À faire", "« " + c.taches.find(t => !t.fait).texte + " »" + (c.taches.length - c.faites > 1 ? " et " + (c.taches.length - c.faites - 1) + " autre" + (c.taches.length - c.faites > 2 ? "s" : "") : "") + ".", ["Voir", () => $("tacheInput").scrollIntoView({ behavior: "smooth", block: "center" })]],
+      c.mn >= 120 && ["Pause", "Plus de deux heures d’écran aujourd’hui : quelques minutes de pause ?", ["Minuteur Focus", () => $("btnFocus").click()]],
+      c.hh >= 21 && R && !enCours && ["Soirée", "Un peu de musique douce pour finir la journée ?", ["Écouter FIP", () => R.jouer("FIP")]],
+    ].find(Boolean);
+    const chat = lire("chat", []), der = [...chat].reverse().find(x => !x.moi);
+    const [sur, texte, action] = choix || ["Astra", der ? der.texte.slice(0, 140) + (der.texte.length > 140 ? "…" : "") : "Tout est calme. Ctrl+K pour me demander quelque chose.", null];
+    $("wAstraSur").textContent = "ASTRA · " + sur.toUpperCase();
+    $("wAstraTexte").textContent = texte;
+    const b = $("wAstraAction"); b.hidden = !action;
+    if (action) { b.textContent = action[0]; b.onclick = e => { e.stopPropagation(); action[1](); rendre(); }; }
+  }
+
+  $("wAstra").addEventListener("click", e => { if (!e.target.closest("button")) PC.aller && PC.aller("astra"); });
   $("wAstra").addEventListener("keydown", e => { if (e.key === "Enter") PC.aller && PC.aller("astra"); });
   document.addEventListener("click", e => { const a = e.target.closest("[data-aller]"); if (a && PC.aller) PC.aller(a.dataset.aller); });
   rendre(); setInterval(() => { if (!document.hidden) rendre(); }, 1000);

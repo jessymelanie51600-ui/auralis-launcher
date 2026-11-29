@@ -1,7 +1,10 @@
 {
-    "version": "2.7",
+    "version": "2.8",
     "date": "2026-11-29",
     "notes": [
+        "Radio : 24 radios françaises connues (France Inter, franceinfo, RTL, Europe 1, RMC, NRJ, Fun, Skyrock, Nostalgie, Chérie FM, FIP, Radio Nova…), et toutes les radios du monde par la recherche ; favoris, lecteur dans la barre du haut, « radio NRJ » ou « coupe la radio » dans Spotlight",
+        "Widget intelligent : Astra choisit ce qui compte maintenant (batterie, rendez-vous, messages, pluie, radio, matinale, jeu à reprendre, tâches, pause) et propose l’action utile",
+        "Carte de la fenêtre Astra ↔ Astra lisible : tuiles haute définition (OpenStreetMap était bloqué dans l’appli Windows)",
         "Salle de cinéma refaite : la vidéo seule, sans aucun menu YouTube, ambilight vivant autour de l’image, timeline d’Astra (clic, glisser, aperçu du temps), lecture/pause, ±10 s, volume, vitesse, plein écran ; clavier : Espace, flèches, M, F, 0–9",
         "Carte plus lisible : rues et noms de villes deux fois plus grands, noms de lieux sur la vue satellite",
         "Notifications Windows autorisées d’office pour Astra PC, bouton « Tester » dans Système",

@@ -22,7 +22,7 @@
         <button data-ws="messages" title="Messages"><svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span class="rail-txt">Messages</span><u id="railNonLus" hidden></u></button>
         <button data-ws="astra" title="Astra"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span class="rail-txt">Astra</span></button>
         <button data-ws="carte" title="Carte"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg><span class="rail-txt">Carte</span></button>
-        <button data-ws="cinema" title="Cinéma & Ambiances"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg><span class="rail-txt">Cinéma & Ambiances</span></button>
+        <button data-ws="cinema" title="Cinéma & Radio"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg><span class="rail-txt">Cinéma & Radio</span></button>
         <button data-ws="jeux" title="Jeux"><svg viewBox="0 0 24 24"><path d="M6 11h4M8 9v4M15 12h.01M18 10h.01"/><path d="M17.3 5H6.7a4 4 0 0 0-4 3.6l-.6 6A3 3 0 0 0 5 18c1 0 1.6-.5 2.2-1.2L8.6 15h6.8l1.4 1.8c.6.7 1.2 1.2 2.2 1.2a3 3 0 0 0 3-3.4l-.7-6A4 4 0 0 0 17.3 5z"/></svg><span class="rail-txt">Jeux</span></button>
         <button data-ws="systeme" title="Système"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span class="rail-txt">Système</span></button>
       </nav>
@@ -41,6 +41,7 @@
         <div class="etat">
           <button id="btnNotes" class="bouton" title="Notes (Alt+N)">Notes</button>
           <button id="btnFocus" class="bouton" title="Minuteur Focus 25 min (double-clic : remise à zéro)">Focus 25:00</button>
+          <div class="rd-mini" id="rdMini" hidden><i class="rd-point"></i><button id="rdMiniNom" class="rd-mini-nom" title="Ouvrir la radio"></button><button id="rdMiniPlay" title="Lecture / pause">❚❚</button><button id="rdMiniStop" title="Arrêter">✕</button></div>
           <span id="pilMeteo" class="pilule" hidden></span>
           <span id="pilReseau" class="pilule"></span>
           <div class="horloge"><b id="hHeure">--:--</b><small id="hDate"></small></div>
@@ -70,9 +71,9 @@
               </div>
             </article>
             <!-- Astra parle -->
-            <article class="carte w-3 w-astra" id="wAstra" role="button" tabindex="0" title="Parler à Astra">
+            <article class="carte w-3 w-astra" id="wAstra" role="button" tabindex="0" title="Widget intelligent : Astra choisit ce qui compte maintenant">
               <span class="orbe"><i></i><i></i><i></i></span>
-              <div><small class="w-sur">ASTRA</small><p id="wAstraTexte">Bonjour, je suis là.</p></div>
+              <div class="w-astra-corps"><small class="w-sur" id="wAstraSur">ASTRA</small><p id="wAstraTexte">Bonjour, je suis là.</p><button class="w-astra-action" id="wAstraAction" hidden></button></div>
             </article>
 
             <!-- Foresight +24 h -->
@@ -182,7 +183,21 @@
               <form id="formLien" class="ligne-saisie"><input id="lienVideo" placeholder="Coller un lien YouTube, Vimeo ou Dailymotion : lecture dans la salle Astra" autocomplete="off" /><button class="bouton plein">Lire</button></form>
               <p class="note">Les plateformes s’ouvrent dans une fenêtre cinéma dédiée, sans onglets ni barre d’adresse, à la taille idéale de votre écran. Un lien YouTube, Vimeo ou Dailymotion se lit dans la salle de cinéma d’Astra : la vidéo seule, en ambilight, avec sa timeline.</p>
             </article>
-            <article class="carte"><div class="carte-tete"><h2>Ambiances</h2></div><p class="note">Les ambiances sonores sont sur l’accueil. Vous pouvez aussi dire ou écrire « ambiance pluie », « ambiance forêt »…</p><button class="bouton" data-aller="accueil">Voir sur l’accueil</button></article>
+            <article class="carte">
+              <div class="carte-tete"><h2>Radio</h2><span class="pilule">en direct</span></div>
+              <div class="rd-lecteur" id="rdLecteur" hidden>
+                <span class="rd-logo grand" id="rdLogo"></span>
+                <div class="rd-info"><b id="rdNom"></b><small><i class="rd-point"></i><span id="rdEtat"></span></small></div>
+                <button class="rd-rond" id="rdPlay" title="Lecture / pause">❚❚</button>
+                <button class="bouton" id="rdStop">Arrêter</button>
+                <button class="bouton" id="rdFav">☆ Favori</button>
+                <input id="rdVolume" type="range" min="0" max="100" aria-label="Volume de la radio" />
+              </div>
+              <div class="rd-grille" id="rdGrille"></div>
+              <form id="rdForm" class="ligne-saisie"><input id="rdRecherche" placeholder="Toutes les radios du monde : nom, ville ou style (jazz, Reims, rock…)" autocomplete="off" /><button class="bouton plein">Chercher</button></form>
+              <div id="rdResultats"></div>
+              <p class="note">Les ambiances sonores sont sur l’accueil. Dans Spotlight : « radio NRJ », « mets France Inter », « coupe la radio ».</p>
+            </article>
           </div>
         </section>
 
@@ -286,5 +301,6 @@
   <script src="js/accueil.js"></script>
   <script src="js/jeux.js"></script>
   <script src="js/salle.js"></script>
+  <script src="js/radio.js"></script>
 </body>
 </html>
