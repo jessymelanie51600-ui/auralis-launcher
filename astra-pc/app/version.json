@@ -1,7 +1,9 @@
 {
-    "version": "2.4",
+    "version": "2.5",
     "date": "2026-11-29",
     "notes": [
+        "Accueil refait avec les widgets de l’accueil du téléphone, en version PC : horloge et météo, interface du moment, Astra, Ma journée, fil de la journée, votre téléphone, ambiances, conseil d’Astra, notifications, navigation",
+        "Cinéma : fenêtre cinéma dédiée 16:9 (sans onglets ni barre d’adresse) pour Netflix, Prime Video, Disney+, Canal+, YouTube et france.tv ; Vimeo et Dailymotion se lisent dans Astra en plein écran",
         "Clé Gemini : les clés « AQ… » d’AI Studio sont acceptées et vérifiées auprès de Google, comme sur le téléphone, avec choix automatique du modèle",
         "Système : la version installée et la vérification des mises à jour s’affichent correctement dans l’appli Windows",
         "Carte : nouveaux fonds compatibles avec l’appli Windows (CARTO, Esri) et bascule automatique si un fournisseur ne répond pas",

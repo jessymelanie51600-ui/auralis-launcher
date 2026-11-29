@@ -139,3 +139,51 @@ kbd{font:600 10.5px/1 var(--police);padding:3px 6px;border-radius:6px;background
 [hidden]{display:none!important}
 .fenetre{background:var(--saisie)}
 html[data-theme="pur"] .fenetre{background:#fff}
+
+/* ================================================================= accueil : widgets du téléphone en version écran large */
+.g-widgets{grid-template-columns:repeat(12,minmax(0,1fr))}
+.w-3{grid-column:span 3}.w-4{grid-column:span 4}.w-5{grid-column:span 5}.w-6{grid-column:span 6}
+@media (max-width:1250px){.w-3,.w-4,.w-5{grid-column:span 6}.w-6{grid-column:span 6}}
+@media (max-width:820px){.g-widgets>*{grid-column:1/-1}}
+.w-sur{display:block;font-size:10.5px;font-weight:700;letter-spacing:.16em;color:var(--ac)}
+.w-horloge{gap:6px}
+.w-heure{display:flex;align-items:flex-start;gap:6px}.w-heure b{font:200 72px/1 var(--titre);letter-spacing:-.02em;font-variant-numeric:tabular-nums}.w-heure sup{font:400 22px var(--titre);color:var(--pale);margin-top:8px}
+.w-date{font-size:15px;color:var(--doux);text-transform:capitalize}
+.w-puces{display:flex;gap:6px;flex-wrap:wrap}
+.w-horloge .meteo-actuelle{flex-direction:row;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-top:6px;padding-top:12px;border-top:1px solid var(--bord)}
+.w-horloge .meteo-actuelle b{font-size:40px}.w-horloge .meteo-actuelle small{flex-basis:100%}
+.w-moment{background:linear-gradient(160deg,color-mix(in srgb,var(--carte) 85%,#4f7cff 15%),var(--carte))}
+.w-jauges{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.w-jauge{position:relative;display:flex;flex-direction:column;align-items:center;padding:10px;border-radius:16px;background:var(--sous);border:1px solid var(--bord)}
+.w-jauge svg{width:74px;height:74px;transform:rotate(-90deg)}
+.w-jauge .fond-j{fill:none;stroke:color-mix(in srgb,var(--ac) 15%,transparent);stroke-width:6}
+.w-jauge .val-j{fill:none;stroke:url(#x);stroke:var(--ac);stroke-width:6;stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.16,1,.3,1)}
+.w-jauge b{position:absolute;top:36px;font-variant-numeric:tabular-nums}.w-jauge small{color:var(--pale);font-size:11.5px}
+.w-astra{flex-direction:row;align-items:center;gap:14px;cursor:pointer;background:linear-gradient(160deg,#2e3240,#1c1f28);color:#f1f5f9;border-color:rgba(255,255,255,.06)}
+.w-astra .orbe{width:58px;height:58px;flex:0 0 auto}.w-astra p{margin:4px 0 0;font-size:13.5px;line-height:1.45;color:#e2e8f0}
+.w-astra .w-sur{color:#9fb1ff}
+.w-tuiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.w-tuile{padding:12px;border-radius:14px;background:var(--sous);border:1px solid var(--bord);min-width:0}
+.w-tuile small{display:block;font-size:10px;font-weight:700;letter-spacing:.14em;color:var(--ac)}
+.w-tuile b{display:block;font:300 24px/1.2 var(--titre);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.w-tuile span{display:block;color:var(--pale);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.w-fil{list-style:none;margin:0;padding:0 0 0 14px;border-left:2px solid var(--bord);display:flex;flex-direction:column;gap:8px}
+.w-fil li{position:relative;display:flex;gap:10px;font-size:13.5px}.w-fil li::before{content:"";position:absolute;left:-20px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--carte);border:2px solid var(--ac)}
+.w-fil li b{flex:0 0 46px;font-variant-numeric:tabular-nums}.w-fil li.passe{opacity:.55}
+.w-fil li.maintenant b,.w-fil li.maintenant span{color:var(--ac);font-weight:700}.w-fil li.maintenant::before{background:var(--ac);box-shadow:0 0 0 4px var(--ac-doux)}
+.w-pile{display:flex;flex-direction:column;gap:16px}
+.w-mini{gap:4px;padding:14px 16px}.w-mini p{margin:0;font-size:13.5px;line-height:1.45}.w-mini b{font-size:15px}
+.w-lien{cursor:pointer;transition:transform .15s ease}.w-lien:hover{transform:translateY(-2px)}
+/* cinéma */
+.plateformes button{display:flex;align-items:center;justify-content:center;height:58px;border-radius:14px;border:0;cursor:pointer;color:#fff;font-weight:700;font-size:14px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c) 75%,white),var(--c));box-shadow:0 8px 18px -10px var(--c);transition:transform .15s cubic-bezier(.16,1,.3,1)}
+.plateformes button:hover{transform:translateY(-2px)}.plateformes button:active{transform:scale(.97)}
+.salle{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;background:radial-gradient(70% 60% at 50% 45%,rgba(79,124,255,.18),rgba(5,7,14,.96) 70%)}
+.salle-ecran{width:min(100%,calc((100vh - 120px) * 16 / 9));aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 1px rgba(255,255,255,.08),0 0 80px 10px rgba(79,124,255,.25),0 40px 80px -30px #000}
+.salle-ecran iframe{width:100%;height:100%;border:0;display:block}
+.salle-barre{display:flex;gap:10px}
+/* accueil : les widgets d'une même rangée prennent la même hauteur, sans trous */
+.g-widgets{align-items:stretch}
+.g-widgets>.carte{display:flex;flex-direction:column}
+.g-widgets>.carte>:last-child:not(.carte-tete):not(form){flex:1}
+.w-moment>:last-child,.w-horloge>:last-child{flex:0 0 auto}
+.w-pile>*{flex:1;display:flex;flex-direction:column;justify-content:center}

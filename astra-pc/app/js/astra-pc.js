@@ -108,7 +108,7 @@
       $("meteoTexte").textContent = WMO(c.weather_code);
       $("meteoDetail").textContent = "Ressenti " + Math.round(c.apparent_temperature) + "° · vent " + Math.round(c.wind_speed_10m) + " km/h · humidité " + c.relative_humidity_2m + " %";
       heures = d.hourly.time.map((t, i) => ({ t, temp: d.hourly.temperature_2m[i], pluie: d.hourly.precipitation_probability[i], vent: d.hourly.wind_speed_10m[i], code: d.hourly.weather_code[i] }));
-      foresight(); ecrire("meteo", { t: Date.now(), temp: c.temperature_2m, code: c.weather_code });
+      foresight(); ecrire("meteo", { t: Date.now(), temp: c.temperature_2m, code: c.weather_code }); ecrire("meteoHeures", heures);
       const pil = $("pilMeteo"); pil.hidden = false; pil.textContent = Math.round(c.temperature_2m) + "° · " + WMO(c.weather_code);
       if (!lire("ville", null) || Date.now() - (lire("villeT", 0)) > 864e5) {
         const r = await (await fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=10&accept-language=fr&lat=" + p.lat + "&lon=" + p.lon)).json();
@@ -133,7 +133,7 @@
     $("tachesCompte").textContent = taches.filter(t => !t.fait).length + " à faire";
     $("listeTaches").innerHTML = taches.length ? taches.map((t, i) => '<li class="' + (t.fait ? "fait" : "") + '"><input type="checkbox" data-t="' + i + '"' + (t.fait ? " checked" : "") + ' aria-label="Fait"><span>' + h(t.texte) + '</span><button data-tsup="' + i + '" aria-label="Supprimer">✕</button></li>').join("") : '<li class="vide">Aucune tâche</li>';
   }
-  $("formTache").addEventListener("submit", e => { e.preventDefault(); const v = $("tacheInput").value.trim(); if (!v) return; taches.unshift({ texte: v, fait: false }); ecrire("taches", taches); $("tacheInput").value = ""; rendreTaches(); });
+  $("formTache").addEventListener("submit", e => { e.preventDefault(); const v = $("tacheInput").value.trim(); if (!v) { $("tacheInput").focus(); return toast("Écrivez d’abord la tâche."); } taches.unshift({ texte: v, fait: false }); ecrire("taches", taches); $("tacheInput").value = ""; rendreTaches(); });
   $("listeTaches").addEventListener("click", e => {
     const c = e.target.closest("[data-t]"), s = e.target.closest("[data-tsup]");
     if (c) { taches[+c.dataset.t].fait = c.checked; ecrire("taches", taches); rendreTaches(); }
@@ -292,6 +292,7 @@
       L.marker([D.lat, D.lon], { title: D.nom }).addTo(carte);
       carte.fitBounds(ligne.getBounds(), { padding: [40, 40] });
       const arrivee = new Date(Date.now() + R.duration * 1000);
+      ecrire("dernierTrajet", { dest: D.nom.split(",")[0], mn, km: Math.round(km), t: Date.now() });
       info.innerHTML = "<b>" + (mn < 60 ? mn + " min" : Math.floor(mn / 60) + " h " + String(mn % 60).padStart(2, "0")) + "</b> · " + km.toFixed(km < 10 ? 1 : 0).replace(".", ",") + " km<br>Vers " + h(D.nom) + "<br>Arrivée vers " + hm(arrivee);
       return mn;
     } catch (e) { info.textContent = navigator.onLine ? "Service d’itinéraire indisponible pour le moment." : "Hors ligne : itinéraire impossible."; }
@@ -300,7 +301,31 @@
   $("btnVoirTel").addEventListener("click", () => document.querySelector('[data-pont="carte"]') ? document.querySelector('[data-pont="carte"]').click() : toast("Reliez d’abord votre téléphone (Alt+A)."));
 
   /* ------------------------------------------------------------------ cinéma */
-  function film(q) { window.open("https://www.justwatch.com/fr/recherche?q=" + encodeURIComponent(q), "_blank", "noopener"); }
+  // fenêtre cinéma dédiée : une seule, réutilisée, 16:9, centrée, sans onglets ni barre d'adresse
+  function fenetreCinema(url) {
+    const W = Math.min(screen.availWidth - 40, Math.max(960, Math.round(screen.availWidth * 0.86))), H = Math.min(screen.availHeight - 40, Math.round(W * 9 / 16) + 36);
+    const x = Math.round((screen.availWidth - W) / 2) + (screen.availLeft || 0), y = Math.round((screen.availHeight - H) / 2) + (screen.availTop || 0);
+    const w = window.open(url, "astra-cinema", "popup=yes,width=" + W + ",height=" + H + ",left=" + x + ",top=" + y);
+    if (w) { try { w.focus(); } catch (e) {} } else toast("Windows a bloqué la fenêtre : autorisez les fenêtres pop-up pour Astra.");
+  }
+  function film(q) { fenetreCinema("https://www.justwatch.com/fr/recherche?q=" + encodeURIComponent(q)); }
+  // lien vidéo : Vimeo et Dailymotion dans la salle intégrée ; YouTube et le reste dans la fenêtre cinéma
+  function lireLien(u) {
+    let m;
+    if ((m = /vimeo\.com\/(?:video\/)?(\d+)/.exec(u))) return salle("https://player.vimeo.com/video/" + m[1] + "?autoplay=1&title=0&byline=0");
+    if ((m = /(?:dailymotion\.com\/video\/|dai\.ly\/)([a-z0-9]+)/i.exec(u))) return salle("https://www.dailymotion.com/embed/video/" + m[1] + "?autoplay=1");
+    if ((m = /(?:youtube\.com\/(?:watch\?v=|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(u))) return fenetreCinema("https://www.youtube.com/watch?v=" + m[1]);
+    if (/^https?:\/\//i.test(u)) return fenetreCinema(u);
+    toast("Collez l’adresse complète de la vidéo (elle commence par https://).");
+  }
+  function salle(src) { $("salleLecteur").src = src; $("salle").hidden = false; }
+  function fermerSalle() { $("salleLecteur").src = "about:blank"; $("salle").hidden = true; if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); }
+  $("salleFermer").addEventListener("click", fermerSalle);
+  $("salleGrand").addEventListener("click", () => { const e = document.querySelector(".salle-ecran"); document.fullscreenElement ? document.exitFullscreen() : e.requestFullscreen && e.requestFullscreen().catch(() => {}); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("salle").hidden) fermerSalle(); });
+  document.querySelectorAll("[data-cine]").forEach(b => b.addEventListener("click", () => fenetreCinema(b.dataset.cine)));
+  $("formLien").addEventListener("submit", e => { e.preventDefault(); const v = $("lienVideo").value.trim(); if (!v) { $("lienVideo").focus(); return toast("Collez un lien YouTube, Vimeo ou Dailymotion."); } lireLien(v); });
+  PC.cinema = fenetreCinema;
   $("formFilm").addEventListener("submit", e => { e.preventDefault(); const v = $("filmInput").value.trim(); if (!v) { $("filmInput").focus(); return toast("Écrivez le titre d’un film ou d’une série."); } film(v); });
 
   /* ------------------------------------------------------------------ diagnostic réel du PC */
@@ -341,7 +366,8 @@
     if ((m = /^(?:note|noter|écris dans mes notes)\s*:?\s*(.+)$/i.exec(t))) { $("notesTexte").value = (($("notesTexte").value ? $("notesTexte").value + "\n" : "") + m[1]); ecrire("notes", $("notesTexte").value); return toast("Ajouté à vos notes."); }
     if ((m = /^(?:t[âa]che|ajoute la t[âa]che|à faire)\s*:?\s*(.+)$/i.exec(t))) { taches.unshift({ texte: m[1], fait: false }); ecrire("taches", taches); rendreTaches(); return toast("Tâche ajoutée."); }
     if ((m = /^(?:regarder|film|s[ée]rie|où regarder)\s+(.+)$/i.exec(t))) return film(m[1]);
-    if (/^(?:ouvre\s+)?(netflix|prime video|disney\+?|canal\+?|youtube|france\.?tv)$/i.test(b)) { const a = [...document.querySelectorAll(".plateformes a")].find(x => x.textContent.toLowerCase().startsWith(b.replace(/^ouvre\s+/, "").slice(0, 4))); if (a) a.click(); return; }
+    if (/^(?:ouvre\s+|lance\s+|mets\s+)?(netflix|prime( video)?|disney\+?|canal\+?|youtube|france\.?tv)$/i.test(b)) { const k = b.replace(/^(ouvre|lance|mets)\s+/, "").slice(0, 4); const a = [...document.querySelectorAll("[data-cine]")].find(x => x.textContent.toLowerCase().startsWith(k)); if (a) a.click(); return; }
+    if (/^https?:\/\/\S+$/i.test(t)) return lireLien(t);
     if (/^(th[èe]me|mode) (sombre|soir|nuit)$/.test(b)) return theme("soir");
     if (/^(th[èe]me|mode) (graphite)$/.test(b)) return theme("graphite");
     if (/^(th[èe]me|mode) (clair|pur)$/.test(b)) return theme("pur");

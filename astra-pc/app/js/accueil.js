@@ -1,0 +1,83 @@
+/* Astra PC · widgets de l'accueil (ceux de l'accueil du téléphone, en version écran large)
+ * Toutes les valeurs viennent du PC ou de vos données : horloge, batterie, réseau, tâches, agenda, temps passé
+ * dans Astra PC aujourd'hui, messages Astra ↔ Astra, dernier trajet calculé, météo d'Open-Meteo. */
+(function () {
+  "use strict";
+  const $ = id => document.getElementById(id);
+  const h = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const lire = (k, d) => { try { const v = JSON.parse(localStorage.getItem("astra_pc_" + k)); return v == null ? d : v; } catch (e) { return d; } };
+  const ecrire = (k, v) => { try { localStorage.setItem("astra_pc_" + k, JSON.stringify(v)); } catch (e) {} };
+  const hm = d => d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+  const PC = window.AstraPC || {};
+
+  /* temps passé dans Astra PC aujourd'hui (fenêtre visible) */
+  let ecran = lire("ecran", { j: "", s: 0 });
+  if (ecran.j !== new Date().toDateString()) ecran = { j: new Date().toDateString(), s: 0 };
+  setInterval(() => { if (!document.hidden) { ecran.s += 10; ecrire("ecran", ecran); } }, 10000);
+
+  /* batterie du PC */
+  const bat = { n: null, charge: false };
+  if (navigator.getBattery) navigator.getBattery().then(b => { const m = () => { bat.n = Math.round(b.level * 100); bat.charge = b.charging; rendre(); }; m(); b.addEventListener("levelchange", m); b.addEventListener("chargingchange", m); }).catch(() => {});
+
+  function jauge(id, v) { const c = $(id); if (!c) return; const L = 2 * Math.PI * 26; c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - Math.max(0, Math.min(1, v))); }
+
+  function rendre() {
+    const d = new Date(), hh = d.getHours();
+    $("wHeure").textContent = hm(d); $("wSec").textContent = String(d.getSeconds()).padStart(2, "0");
+    const sem = (() => { const x = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const j = x.getUTCDay() || 7; x.setUTCDate(x.getUTCDate() + 4 - j); return Math.ceil(((x - new Date(Date.UTC(x.getUTCFullYear(), 0, 1))) / 864e5 + 1) / 7); })();
+    $("wDate").textContent = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }) + " · semaine " + sem;
+    $("wBatterie").textContent = bat.n == null ? "secteur" : bat.n + " %" + (bat.charge ? " ⚡" : "");
+    $("wReseau").textContent = navigator.onLine ? "En ligne" : "Hors ligne";
+
+    // interface du moment
+    const moment = hh < 6 ? ["Cette nuit", "nuit", "Astra veille en silence."] : hh < 12 ? ["Ce matin", "matin", "Votre journée commence : voici l’essentiel."] : hh < 18 ? ["Cet après-midi", "après-midi", "J’ai adapté l’accueil à votre après-midi."] : hh < 22 ? ["Ce soir", "soirée", "Fin de journée : ce qui reste ce soir."] : ["Cette nuit", "nuit", "Pensez à vous reposer."];
+    $("wMomentTitre").textContent = moment[0]; $("wMomentPuce").textContent = moment[1]; $("wMomentTexte").textContent = moment[2];
+    const taches = lire("taches", []), faites = taches.filter(t => t.fait).length;
+    jauge("wJBat", bat.n == null ? 1 : bat.n / 100); $("wJBatTxt").textContent = bat.n == null ? "—" : bat.n + "%";
+    jauge("wJTache", taches.length ? faites / taches.length : 0); $("wJTacheTxt").textContent = taches.length ? faites + "/" + taches.length : "0";
+
+    // ma journée
+    const agenda = lire("agenda", []).filter(a => a.j === new Date().toDateString()).sort((a, b) => a.h.localeCompare(b.h));
+    const prochain = agenda.find(a => a.h >= hm(d));
+    $("wTAgenda").textContent = prochain ? prochain.h : agenda.length ? "Fini" : "Libre";
+    $("wTAgenda2").textContent = prochain ? prochain.texte : agenda.length ? "tout est passé" : "rien de prévu";
+    $("wTTaches").textContent = taches.length - faites;
+    const mn = Math.round(ecran.s / 60); $("wTEcran").textContent = mn < 60 ? mn + " min" : Math.floor(mn / 60) + " h " + String(mn % 60).padStart(2, "0");
+
+    // fil de la journée : agenda, messages Astra ↔ Astra du jour, repère « maintenant »
+    const L = window.A && A.astraLien, aujourd = new Date().toDateString();
+    const evts = agenda.map(a => ({ h: a.h, t: "◷ " + a.texte }));
+    if (L && L.pret()) L.fil(30).filter(m => new Date(m.t).toDateString() === aujourd).forEach(m => evts.push({ h: hm(new Date(m.t)), t: (m.de === (L.moi() || {}).id ? "↗ Vous : " : "✉ " + (m.nom || L.nom()) + " : ") + (m.type === "texte" ? m.texte : m.type === "vocal" ? "message vocal" : "✦ pense à vous") }));
+    const tr = lire("dernierTrajet", null); if (tr && new Date(tr.t).toDateString() === aujourd) evts.push({ h: hm(new Date(tr.t)), t: "⌖ Trajet vers " + tr.dest });
+    evts.push({ h: hm(d), t: "maintenant", maintenant: true });
+    evts.sort((a, b) => a.h.localeCompare(b.h));
+    $("wFilDate").textContent = d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
+    const fil = evts.length > 1 ? evts.slice(-9).map(e => '<li class="' + (e.maintenant ? "maintenant" : e.h < hm(d) ? "passe" : "") + '"><b>' + h(e.h) + "</b><span>" + h(e.t) + "</span></li>").join("")
+      : '<li class="maintenant"><b>' + hm(d) + "</b><span>Journée libre : ajoutez un rendez-vous dans l’agenda ou dites « rappelle-moi… ».</span></li>";
+    if ($("wFil").__html !== fil) { $("wFil").innerHTML = fil; $("wFil").__html = fil; }
+
+    // notifications, navigation
+    const nl = ((window.A && A.etat && A.etat.astraLien) || {}).nonLus || 0;
+    $("wNotif").textContent = nl ? nl + " message" + (nl > 1 ? "s" : "") + " non lu" + (nl > 1 ? "s" : "") : "Tout est lu";
+    $("wTrajet").textContent = tr ? tr.mn + " min vers " + tr.dest : "Aucun trajet";
+
+    // conseil d'Astra, à partir de vos données
+    const m = lire("meteoHeures", []), pluie = m.slice(0, 4).find(x => x.pluie >= 55);
+    const conseil = bat.n != null && bat.n <= 20 && !bat.charge ? "Batterie à " + bat.n + " % : branchez le chargeur."
+      : prochain && prochain.h <= hm(new Date(Date.now() + 3600e3)) ? "Rendez-vous à " + prochain.h + " : " + prochain.texte + "."
+      : pluie ? "Pluie probable vers " + pluie.t.slice(11, 16) + " (" + pluie.pluie + " %) : prévoyez de quoi vous couvrir."
+      : taches.length - faites ? (taches.length - faites) + " tâche" + (taches.length - faites > 1 ? "s" : "") + " à faire, à commencer par « " + taches.find(t => !t.fait).texte + " »."
+      : mn >= 120 ? "Plus de deux heures d’écran : une pause de quelques minutes vous fera du bien."
+      : "Tout est calme. Dites « Ctrl+K » pour me demander quelque chose.";
+    $("wConseil").textContent = conseil;
+
+    // Astra parle : sa dernière réponse, sinon le conseil
+    const chat = lire("chat", []), der = [...chat].reverse().find(x => !x.moi);
+    $("wAstraTexte").textContent = der ? der.texte.slice(0, 140) + (der.texte.length > 140 ? "…" : "") : conseil;
+  }
+
+  $("wAstra").addEventListener("click", () => PC.aller && PC.aller("astra"));
+  $("wAstra").addEventListener("keydown", e => { if (e.key === "Enter") PC.aller && PC.aller("astra"); });
+  document.addEventListener("click", e => { const a = e.target.closest("[data-aller]"); if (a && PC.aller) PC.aller(a.dataset.aller); });
+  rendre(); setInterval(() => { if (!document.hidden) rendre(); }, 1000);
+})();

@@ -47,30 +47,77 @@
       </header>
 
       <main class="espaces">
-        <!-- 1 · ACCUEIL -->
+        <!-- 1 · ACCUEIL : les widgets de l'accueil du téléphone, en version écran large -->
         <section id="ws-accueil" class="espace actif">
-          <div class="grille g-accueil">
-            <article class="carte large">
-              <div class="carte-tete"><div><small id="salut">BONJOUR</small><h2 id="meteoTitre">Météo</h2></div><span class="pilule" id="meteoLieu">—</span></div>
-              <div class="meteo">
-                <div class="meteo-actuelle"><b id="meteoTemp">--°</b><span id="meteoTexte">Chargement de la météo…</span><small id="meteoDetail"></small></div>
-                <div class="foresight">
-                  <div class="foresight-tete"><b>Foresight +24 h</b><span id="fsHeure">maintenant</span></div>
-                  <input type="range" id="fsCurseur" min="0" max="23" value="0" aria-label="Heure projetée" />
-                  <div class="foresight-val"><div><small>TEMPÉRATURE</small><b id="fsTemp">—</b></div><div><small>PLUIE</small><b id="fsPluie">—</b></div><div><small>VENT</small><b id="fsVent">—</b></div><div><small>CIEL</small><b id="fsCiel">—</b></div></div>
-                </div>
+          <div class="grille g-widgets">
+            <!-- horloge, date, météo, batterie (en-tête du téléphone) -->
+            <article class="carte w-5 w-horloge">
+              <small id="salut" class="w-sur">BONJOUR</small>
+              <div class="w-heure"><b id="wHeure">--:--</b><sup id="wSec">--</sup></div>
+              <div class="w-date" id="wDate"></div>
+              <div class="w-puces"><span class="pilule" id="meteoLieu">—</span><span class="pilule" id="wBatterie">—</span><span class="pilule" id="wReseau">—</span></div>
+              <div class="meteo-actuelle"><b id="meteoTemp">--°</b><span id="meteoTexte">Chargement de la météo…</span><small id="meteoDetail"></small></div>
+              <span id="meteoTitre" hidden></span>
+            </article>
+            <!-- interface du moment -->
+            <article class="carte w-4 w-moment">
+              <div class="carte-tete"><div><small class="w-sur">INTERFACE DU MOMENT · ASTRA</small><h2 id="wMomentTitre">—</h2></div><span class="pilule" id="wMomentPuce">—</span></div>
+              <p class="note" id="wMomentTexte"></p>
+              <div class="w-jauges">
+                <div class="w-jauge"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" class="fond-j"/><circle cx="32" cy="32" r="26" class="val-j" id="wJBat"/></svg><b id="wJBatTxt">—</b><small>batterie</small></div>
+                <div class="w-jauge"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" class="fond-j"/><circle cx="32" cy="32" r="26" class="val-j" id="wJTache"/></svg><b id="wJTacheTxt">—</b><small>tâches faites</small></div>
               </div>
             </article>
-            <article class="carte">
+            <!-- Astra parle -->
+            <article class="carte w-3 w-astra" id="wAstra" role="button" tabindex="0" title="Parler à Astra">
+              <span class="orbe"><i></i><i></i><i></i></span>
+              <div><small class="w-sur">ASTRA</small><p id="wAstraTexte">Bonjour, je suis là.</p></div>
+            </article>
+
+            <!-- Foresight +24 h -->
+            <article class="carte w-5">
+              <div class="foresight">
+                <div class="foresight-tete"><b>Foresight +24 h</b><span id="fsHeure">maintenant</span></div>
+                <input type="range" id="fsCurseur" min="0" max="23" value="0" aria-label="Heure projetée" />
+                <div class="foresight-val"><div><small>TEMPÉRATURE</small><b id="fsTemp">—</b></div><div><small>PLUIE</small><b id="fsPluie">—</b></div><div><small>VENT</small><b id="fsVent">—</b></div><div><small>CIEL</small><b id="fsCiel">—</b></div></div>
+              </div>
+            </article>
+            <!-- ma journée : 3 tuiles -->
+            <article class="carte w-4">
+              <div class="carte-tete"><h2>Ma journée</h2></div>
+              <div class="w-tuiles">
+                <div class="w-tuile"><small>AGENDA</small><b id="wTAgenda">Libre</b><span id="wTAgenda2">rien de prévu</span></div>
+                <div class="w-tuile"><small>TÂCHES</small><b id="wTTaches">0</b><span>à faire</span></div>
+                <div class="w-tuile"><small>ÉCRAN</small><b id="wTEcran">0 min</b><span>Astra PC aujourd’hui</span></div>
+              </div>
+            </article>
+            <!-- votre téléphone -->
+            <article class="carte w-3">
               <div class="carte-tete"><h2>Votre téléphone</h2><span class="pilule" id="telBadge">Non relié</span></div>
               <div id="pontCarte"></div>
             </article>
-            <article class="carte">
+
+            <!-- fil de la journée -->
+            <article class="carte w-5">
+              <div class="carte-tete"><div><small class="w-sur">FIL DE LA JOURNÉE</small><h2 id="wFilDate">Aujourd’hui</h2></div></div>
+              <ol class="w-fil" id="wFil"></ol>
+            </article>
+            <!-- ambiances (même module que le téléphone) -->
+            <article class="carte w-4"><div class="carte-tete"><h2>Ambiances</h2></div><div id="vue-accueil"><div class="ul"></div></div></article>
+            <!-- conseil, notifications, navigation -->
+            <div class="w-3 w-pile">
+              <article class="carte w-mini"><small class="w-sur">CONSEIL D’ASTRA</small><p id="wConseil">—</p></article>
+              <article class="carte w-mini w-lien" data-aller="messages"><small class="w-sur">NOTIFICATIONS</small><b id="wNotif">Tout est lu</b></article>
+              <article class="carte w-mini w-lien" data-aller="carte"><small class="w-sur">NAVIGATION</small><b id="wTrajet">Aucun trajet</b></article>
+            </div>
+
+            <!-- tâches et agenda -->
+            <article class="carte w-6">
               <div class="carte-tete"><h2>Tâches</h2><span class="pilule" id="tachesCompte">0</span></div>
               <form id="formTache" class="ligne-saisie"><input id="tacheInput" placeholder="Ajouter une tâche…" autocomplete="off" /><button class="bouton plein">Ajouter</button></form>
               <ul id="listeTaches" class="liste"></ul>
             </article>
-            <article class="carte">
+            <article class="carte w-6">
               <div class="carte-tete"><h2>Agenda</h2><span class="pilule" id="agendaCompte">aujourd’hui</span></div>
               <form id="formAgenda" class="ligne-saisie"><input id="agHeure" type="time" aria-label="Heure" /><input id="agTexte" placeholder="Rendez-vous…" autocomplete="off" /><button class="bouton plein">+</button></form>
               <ul id="listeAgenda" class="liste"></ul>
@@ -121,19 +168,20 @@
         <section id="ws-cinema" class="espace">
           <div class="grille g-deux">
             <article class="carte">
-              <div class="carte-tete"><h2>Cinéma</h2></div>
-              <form id="formFilm" class="ligne-saisie"><input id="filmInput" placeholder="Un film, une série…" autocomplete="off" /><button class="bouton plein">Où le regarder</button></form>
+              <div class="carte-tete"><h2>Cinéma</h2><span class="pilule">fenêtre dédiée 16:9</span></div>
               <div class="plateformes">
-                <a href="https://www.netflix.com/" target="_blank" rel="noopener" style="--c:#e50914">Netflix</a>
-                <a href="https://www.primevideo.com/" target="_blank" rel="noopener" style="--c:#1399ff">Prime Video</a>
-                <a href="https://www.disneyplus.com/" target="_blank" rel="noopener" style="--c:#113ccf">Disney+</a>
-                <a href="https://www.canalplus.com/" target="_blank" rel="noopener" style="--c:#111">Canal+</a>
-                <a href="https://www.youtube.com/" target="_blank" rel="noopener" style="--c:#ff0033">YouTube</a>
-                <a href="https://www.france.tv/" target="_blank" rel="noopener" style="--c:#0f6cbd">france.tv</a>
+                <button data-cine="https://www.netflix.com/browse" style="--c:#e50914">Netflix</button>
+                <button data-cine="https://www.primevideo.com/" style="--c:#1399ff">Prime Video</button>
+                <button data-cine="https://www.disneyplus.com/" style="--c:#113ccf">Disney+</button>
+                <button data-cine="https://www.canalplus.com/" style="--c:#111">Canal+</button>
+                <button data-cine="https://www.youtube.com/" style="--c:#ff0033">YouTube</button>
+                <button data-cine="https://www.france.tv/" style="--c:#0f6cbd">france.tv</button>
               </div>
-              <p class="note">« Où le regarder » ouvre JustWatch, qui indique sur quelle plateforme le titre est disponible en France.</p>
+              <form id="formFilm" class="ligne-saisie"><input id="filmInput" placeholder="Un film, une série…" autocomplete="off" /><button class="bouton plein">Où le regarder</button></form>
+              <form id="formLien" class="ligne-saisie"><input id="lienVideo" placeholder="Coller un lien vidéo (YouTube, Vimeo, Dailymotion…)" autocomplete="off" /><button class="bouton plein">Lire</button></form>
+              <p class="note">Les plateformes s’ouvrent dans une fenêtre cinéma dédiée, sans onglets ni barre d’adresse, à la taille idéale de votre écran. Vimeo et Dailymotion se lisent directement dans Astra.</p>
             </article>
-            <article class="carte"><div class="carte-tete"><h2>Ambiances</h2></div><div id="vue-accueil"><div class="ul"></div></div></article>
+            <article class="carte"><div class="carte-tete"><h2>Ambiances</h2></div><p class="note">Les ambiances sonores sont sur l’accueil. Vous pouvez aussi dire ou écrire « ambiance pluie », « ambiance forêt »…</p><button class="bouton" data-aller="accueil">Voir sur l’accueil</button></article>
           </div>
         </section>
 
@@ -154,6 +202,9 @@
 
   <!-- fenêtre Notes (déplaçable) -->
   <div id="fenNotes" class="fenetre" hidden><div class="fen-tete" id="fenNotesTete"><b>Notes</b><button class="rond" data-fermer="fenNotes" aria-label="Fermer">✕</button></div><textarea id="notesTexte" placeholder="Vos notes restent sur ce PC."></textarea></div>
+  <!-- salle de cinéma intégrée (Vimeo, Dailymotion) -->
+  <div id="salle" class="salle" hidden><div class="salle-ecran"><iframe id="salleLecteur" title="Lecteur vidéo" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen></iframe></div>
+    <div class="salle-barre"><button class="bouton" id="salleGrand">Plein écran</button><button class="bouton" id="salleFermer">Fermer (Échap)</button></div></div>
   <div id="toast" class="toast" role="status" hidden></div>
 
   <script src="js/version.js"></script>
@@ -161,5 +212,6 @@
   <script src="js/astra-pc.js"></script>
   <script src="js/pont.js"></script>
   <script src="js/astra-ambiances.js"></script>
+  <script src="js/accueil.js"></script>
 </body>
 </html>
