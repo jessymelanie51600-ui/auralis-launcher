@@ -17,7 +17,7 @@
 
 **GPS 3D au thème Astra.**
 - Le widget Position affiche une carte 3D détaillée (bâtiments en relief, rues, noms) en graphite et or, repliable ; elle ne calcule rien au repos et se libère une fois repliée.
-- Pendant le guidage : plan graphite aux bâtiments éclairés, tracé doré, plus de doublon d'informations sous le panneau, messageries masquées pour voir plus de carte.
+- Pendant le guidage : plus de doublon d'informations sous le panneau, messageries masquées pour voir plus de carte.
 
 **Discussion et menu.**
 - Dans la discussion avec Astra, vos bulles sont en or profond et le texte est lisible.
@@ -29,7 +29,7 @@
 **Plus fluide, moins de chauffe (5.10).**
 - Deux fois moins de calcul au repos sur l'accueil : le tableau caché sous l'accueil, l'onde vocale cachée et la surveillance de l'écran ne tournent plus pour rien.
 - Pendant le guidage, la carte reste fluide (20 images/s minimum) même sans toucher l'écran.
-- GPS 3D plus beau : chevrons dorés dans le sens de la marche, rues graphite, horizon doré, plus de pastille « trafic… » inutile.
+- La carte d'origine du GPS est de retour : ses couleurs, le passage jour / nuit automatique et son tracé. L'écran reste dégagé (plus de pastille « trafic… » ni de doublon d'informations).
 
 **Le téléphone chauffe beaucoup moins.**
 - Les animations ralentissent quand on ne touche pas l'écran.

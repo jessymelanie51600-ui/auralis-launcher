@@ -192,63 +192,21 @@
   tout(document);
 })();
 
-/* GPS 3D au thème Astra : plan graphite (jamais beige), tracé doré, écran dégagé pendant le guidage */
+/* GPS : la carte d'origine d'Astra (couleurs, jour / nuit automatique, tracé) ; on garde seulement l'écran dégagé
+ * pendant le guidage. La 5.09 avait forcé le mode nuit : on remet le réglage automatique une seule fois. */
 (function () {
   "use strict";
-  const OR = "#d2a656", OR_HALO = "rgba(226,194,124,.55)";
-  let carte = null, embelli = null;
-  // ne change une valeur que si elle diffère : sinon chaque modification relancerait « styledata » en boucle
-  const regler = (m, id, k, v) => { try { if (m.getLayer(id) && JSON.stringify(m.getPaintProperty(id, k)) !== JSON.stringify(v)) m.setPaintProperty(id, k, v); } catch (e) {} };
-  // passe complète (rues, fond, ciel) une seule fois par style ; tracé et chevrons dès que le trajet apparaît.
-  // L'animation du tracé change un style ~7 fois/s : on ne relit plus toute la feuille à chaque fois.
-  let fait = { base: false, route: false };
-  function embellir(m) {
-    if (!m.isStyleLoaded || !m.isStyleLoaded()) return;
-    const nuit = (window.A && A.etat && A.etat.reglages && A.etat.reglages.carteJour) !== "jour";
-    if (!fait.base && nuit) {
-      const st = m.getStyle(); if (!st || !st.layers) return;
-      st.layers.forEach(l => {
-        const sl = (l["source-layer"] || "") + " " + l.id.toLowerCase();
-        if (l.type === "background") regler(m, l.id, "background-color", "#15171a");
-        else if (l.type === "line" && /transportation|road|street|highway/.test(sl) && !/route|tunnel|rail|path|ferry/.test(sl)) {
-          const grand = /motorway|trunk|primary|secondary|major|main/.test(sl);
-          regler(m, l.id, "line-color", grand ? "#4b4232" : "#2f3237");
-        }
-      });
-      try { m.setSky && m.setSky({ "sky-color": "#0d0e10", "horizon-color": "#5a4a2c", "fog-color": "#15171a", "sky-horizon-blend": .55, "horizon-fog-blend": .7, "fog-ground-blend": .6 }); } catch (e) {}
-      fait.base = true;
-    }
-    if (!fait.route && m.getLayer("route-corps")) {
-      regler(m, "route-corps", "line-color", OR); regler(m, "route-halo", "line-color", OR_HALO); regler(m, "route-flux", "line-color", "#f3e3bf");
-      try {
-        if (!m.hasImage("astra-chevron")) {   // chevron dessiné une fois (aucune police nécessaire)
-          const c = document.createElement("canvas"); c.width = c.height = 48; const g = c.getContext("2d");
-          g.strokeStyle = "rgba(20,21,24,.9)"; g.lineWidth = 9; g.lineCap = "round"; g.lineJoin = "round";
-          g.beginPath(); g.moveTo(16, 10); g.lineTo(32, 24); g.lineTo(16, 38); g.stroke();
-          m.addImage("astra-chevron", g.getImageData(0, 0, 48, 48), { pixelRatio: 2 });
-        }
-        if (m.getSource("route") && !m.getLayer("astra-chevrons")) m.addLayer({ id: "astra-chevrons", type: "symbol", source: "route", minzoom: 13,
-          layout: { "symbol-placement": "line", "symbol-spacing": 60, "icon-image": "astra-chevron", "icon-size": ["interpolate", ["linear"], ["zoom"], 13, .5, 18, 1.1], "icon-rotation-alignment": "map", "icon-pitch-alignment": "map", "icon-allow-overlap": true, "icon-ignore-placement": true },
-          paint: { "icon-opacity": .9 } });
-      } catch (e) {}
-      fait.route = true;
-    }
-  }
-  let prevuE = 0; const planE = m => { if (prevuE) return; prevuE = setTimeout(() => { prevuE = 0; embellir(m); }, 120); };
   function suivre() {
-    const A = window.A; if (!A || !A.carte || !A.carte.gl) return;
-    const R = A.etat && A.etat.reglages; if (R && !R.carteJour) { R.carteJour = "nuit"; A.sauver && A.sauver(); try { A.carte.retheme && A.carte.retheme(); } catch (e) {} }
-    const m = A.carte.gl();
-    if (m && m !== carte) { carte = m; fait = { base: false, route: false }; m.on("style.load", () => { fait = { base: false, route: false }; planE(m); }); m.on("styledata", () => { if (!fait.base || !fait.route) planE(m); }); planE(m);
-      if (A.carte.retheme && !A.carte.retheme.__astra) { const r0 = A.carte.retheme; A.carte.retheme = function () { const x = r0.apply(this, arguments); fait.base = false; fait.route = false; planE(m); return x; }; A.carte.retheme.__astra = 1; } }
-    const v = A.etat && A.etat.seance && A.etat.seance.vue, vc = document.getElementById("vue-carte");
-    if (m && fait.route) { regler(m, "route-corps", "line-color", OR); regler(m, "route-halo", "line-color", OR_HALO); }
+    const A = window.A; if (!A || !A.etat) return;
+    const R = A.etat.reglages;
+    if (R && !R.carteDebut510) { if (R.carteJour === "nuit") delete R.carteJour; R.carteDebut510 = 1; A.sauver && A.sauver(); try { A.carte && A.carte.retheme && A.carte.retheme(); } catch (e) {} }
+    const v = A.etat.seance && A.etat.seance.vue, vc = document.getElementById("vue-carte");
     document.documentElement.classList.toggle("en-guidage", v === "carte" && !!vc && vc.classList.contains("guidage"));
   }
   (function demarrer(n) {
     const A = window.A;
-    if (!A || !A.etat || !A.etat.reglages || !A.sur) { if (n < 120) setTimeout(() => demarrer(n + 1), 250); return; }
-    if (!A.etat.reglages.carteJour) { A.etat.reglages.carteJour = "nuit"; A.sauver && A.sauver(); }   // plan graphite, comme tout Astra
+    if (!A || !A.etat || !A.etat.reglages || !A.sur || !A.etat.seance || !A.etat.seance.vue) { if (n < 120) setTimeout(() => demarrer(n + 1), 250); return; }
+    suivre();
     A.sur("vue", () => setTimeout(suivre, 300));
     setInterval(suivre, 2000);   // mis en pause automatiquement écran éteint
   })(0);

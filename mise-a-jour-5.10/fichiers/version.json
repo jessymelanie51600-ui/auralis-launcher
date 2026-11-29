@@ -3,9 +3,8 @@
     "date": "2026-11-29",
     "notes": [
         "Plus fluide, moins de chauffe : deux fois moins de calcul au repos sur l’accueil (le tableau caché, l’onde vocale cachée et la surveillance de l’écran ne tournent plus pour rien)",
-        "GPS 3D plus beau et plus fluide : chevrons dorés dans le sens de la marche, rues graphite, horizon doré, panneau dégagé ; 20 images/s minimum pendant le guidage",
+        "GPS : la carte d’origine est de retour (ses couleurs, jour / nuit automatique, son tracé) ; guidage fluide à 20 images/s minimum et écran dégagé",
         "Accueil : widgets aux cadres plus courts, bien empilés et légèrement espacés ; Position avec carte 3D détaillée (bâtiments en relief, rues, noms) en graphite et or",
-        "GPS 3D : plan graphite avec bâtiments éclairés, tracé doré, écran dégagé pendant le guidage (plus de doublon d’infos, messageries masquées)",
         "Menu des applis : halo doré sur l’appli que vous touchez",
         "Un seul thème or : la teinte ne vire plus au violet le soir ; icônes décodées hors du fil principal",
         "Widget NOVA : voyant vert si le site NOVA répond (Wi-Fi ou lien https, même en 4G), rouge sinon ; « Ouvrir » le consulte dans le launcher, seulement s’il est en ligne",
