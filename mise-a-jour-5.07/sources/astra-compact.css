@@ -1,0 +1,38 @@
+/* Astra 5.07 : accueil compact (beaucoup moins de défilement), cadre d'ambiance réduit, touches or et graphite */
+
+/* ---------- accueil compact */
+html:not(#z):not(#zz) body #app #vue-accueil .cx-ul{gap:8px!important;row-gap:8px!important;padding-bottom:8px!important}
+html:not(#z):not(#zz) body #app #vue-accueil .cx-bloc,html:not(#z):not(#zz) body #app #vue-accueil #astra-interface{margin-top:0!important;margin-bottom:0!important}
+html:not(#z):not(#zz) body #app #vue-accueil #astra-interface{zoom:.8}
+html:not(#z):not(#zz) body #app #vue-accueil #uc-tete{zoom:.78}
+html:not(#z):not(#zz) body #app #vue-accueil #cx-journee{zoom:.84}
+html:not(#z):not(#zz) body #app #vue-accueil #cx-journee .cj-vide{display:none!important}
+html:not(#z):not(#zz) body #app #vue-accueil :is(.uc-jour,.uc-astra,#nx-bande,.ul-bande,#ul-notifs,#cx-media){zoom:.86}
+html:not(#z):not(#zz) body #app #vue-accueil #al-tuile{zoom:.8}
+
+/* ---------- cadre d'ambiance : petit bandeau au lieu d'un grand cadre */
+html:not(#z):not(#zz) body #app #vue-accueil #amb-cadre{height:118px!important;min-height:0!important;max-height:118px!important;border-radius:20px!important}
+html:not(#z):not(#zz) body #app #vue-accueil #amb-cadre .amb-scene{height:100%!important;min-height:0!important}
+html:not(#z):not(#zz) body #app #vue-accueil #amb-cadre .amb-bas{padding:10px 14px!important;height:auto!important}
+html:not(#z):not(#zz) body #app #vue-accueil #amb-cadre .amb-nom{font-size:19px!important;line-height:1.1!important}
+html:not(#z):not(#zz) body #app #vue-accueil #amb-cadre .amb-sous{font-size:12px!important}
+html:not(#z):not(#zz) body #app #vue-accueil #amb-cadre :is(.amb-credit,.amb-points,.amb-prec,.amb-suiv){display:none!important}
+html:not(#z):not(#zz) body #app #vue-accueil #amb-cadre .amb-jouer{width:42px!important;height:42px!important}
+
+/* ---------- or et graphite en dégradé */
+html.theme-graphite:not(#z):not(#zz) body #app :is(.cx-bloc,#astra-interface,#al-tuile,#amb-cadre){box-shadow:inset 0 1px 0 rgba(255,250,235,.9),0 1px 0 rgba(184,137,58,.10),0 10px 26px -14px rgba(60,48,30,.30)!important}
+html.theme-graphite:not(#z):not(#zz) body #app :is(.cx-bloc,#astra-interface,#al-tuile){background:linear-gradient(160deg,rgba(255,253,248,.96) 0%,rgba(246,243,236,.94) 55%,rgba(236,236,236,.94) 100%)!important;border-color:rgba(184,137,58,.18)!important}
+html.theme-graphite:not(#z):not(#zz) body #app :is(.cx-bloc,#astra-interface)::before{background:linear-gradient(90deg,transparent,rgba(184,137,58,.55),rgba(226,194,124,.6),transparent)!important}
+html.theme-graphite:not(#z):not(#zz) body #app :is(h5,.es-sec,.sx-sec,.uc-salut,.ai-facteurs span,.uc-tuile small:first-child){color:#8f6a28!important}
+html.theme-graphite:not(#z):not(#zz) body #app :is(#vers-cerveau,#saisie-accueil,.dock,#dock,.barre-bas){background:linear-gradient(135deg,rgba(255,252,244,.94),rgba(238,230,212,.92) 60%,rgba(226,226,228,.92))!important;border-color:rgba(184,137,58,.22)!important}
+html.theme-graphite:not(#z):not(#zz) body #app :is(.bouton.plein,button.plein,.rond.plein){background:linear-gradient(135deg,#c99a46,#a37a33 55%,#4a4038)!important;color:#fff!important;border-color:transparent!important}
+
+/* ---------- les derniers bleus et violets de l'ancienne interface passent en or */
+html.theme-graphite:not(#z):not(#zz) body #app :is(#astra-interface .ai-jauges svg,#astra-interface header>:first-child,#al-tuile svg,.uc-tuile svg){filter:sepia(1) saturate(1.6) hue-rotate(-8deg) brightness(.95)}
+html.theme-graphite:not(#z):not(#zz) body #app #astra-interface header :is(.pilule,span[class*=moment],em,small:last-child){color:#8f6a28!important;border-color:rgba(184,137,58,.4)!important;background:rgba(226,194,124,.16)!important}
+html.theme-graphite:not(#z):not(#zz) body #app #al-tuile :is(small,b,.al-tt>*:first-child){color:#8f6a28!important;-webkit-text-fill-color:#8f6a28!important}
+
+/* ---------- encore plus compact : fil de la journée masqué quand il est vide (l'agenda reste dans les tuiles), porte d'Astra réduite */
+html:not(#z):not(#zz) body #app #vue-accueil #cx-journee:has(.cj-vide){display:none!important}
+html:not(#z):not(#zz) body #app #vers-cerveau{zoom:.84}
+html.theme-graphite:not(#z):not(#zz) body #app :is(.porte canvas,#vocal canvas,.ondes canvas){filter:sepia(1) saturate(1.5) hue-rotate(-8deg)}
