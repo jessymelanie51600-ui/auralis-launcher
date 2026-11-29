@@ -33,7 +33,18 @@ function Trouver($nom) {
     }
     $c = Get-Command $nom -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($c) { return $c.Source }
-    return (Get-ChildItem -Path $Racine -Recurse -Depth 7 -Filter $nom -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object FullName)
+    $ici = Get-ChildItem -Path $Racine -Recurse -Depth 8 -Filter $nom -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object FullName
+    if ($ici) { return $ici }
+    # emplacements habituels d'Android Studio et des SDK installés à la main
+    foreach ($d in @("$env:LOCALAPPDATA\Android", "$env:ProgramFiles\Android", "${env:ProgramFiles(x86)}\Android", "C:\Android", "$env:USERPROFILE\AppData\Local\Android", "$env:USERPROFILE\Android")) {
+        if ($d -and (Test-Path $d)) { $f = Get-ChildItem -Path $d -Recurse -Depth 6 -Filter $nom -ErrorAction SilentlyContinue | Select-Object -First 1 | ForEach-Object FullName; if ($f) { return $f } }
+    }
+    return $null
+}
+function TrouverJava {
+    $c = Get-Command java -ErrorAction SilentlyContinue | Select-Object -First 1; if ($c) { return $c.Source }
+    foreach ($j in @("$env:JAVA_HOME\bin\java.exe", "$env:ProgramFiles\Android\Android Studio\jbr\bin\java.exe", "$env:ProgramFiles\Android\Android Studio\jre\bin\java.exe")) { if ($j -and (Test-Path $j)) { return $j } }
+    return (Trouver 'java.exe')
 }
 function Choisir($liste, $quoi) {
     if ($liste.Count -eq 1) { return $liste[0] }
@@ -224,15 +235,17 @@ Ok "versionName $vName, versionCode $vCode"
 
 # signature
 $empreinte = $null; $sujet = ''
-if ($apksigner) {
-    $out = & $apksigner verify --print-certs $Apk 2>&1 | Out-String
+$apksignerJar = if (-not $apksigner) { Trouver 'apksigner.jar' } else { $null }
+$java = TrouverJava
+if ($apksigner -or ($apksignerJar -and $java)) {
+    $out = if ($apksigner) { & $apksigner verify --print-certs $Apk 2>&1 | Out-String } else { & $java -jar $apksignerJar verify --print-certs $Apk 2>&1 | Out-String }
     if ($LASTEXITCODE -ne 0) { Arreter "apksigner : signature invalide.`n$out" }
     $empreinte = [regex]::Match($out, 'certificate SHA-256 digest:\s*([0-9a-fA-F]+)').Groups[1].Value
     $sujet = [regex]::Match($out, 'certificate DN:\s*(.+)').Groups[1].Value.Trim()
 }
 if (-not $empreinte) {
-    $kt = @((Get-Command keytool -ErrorAction SilentlyContinue | ForEach-Object Source), "$env:JAVA_HOME\bin\keytool.exe", "$env:ProgramFiles\Android\Android Studio\jbr\bin\keytool.exe") | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
-    if (-not $kt) { Arreter "Ni apksigner ni keytool trouvés : impossible de vérifier la signature, publication annulée." }
+    $kt = @((Get-Command keytool -ErrorAction SilentlyContinue | ForEach-Object Source), "$env:JAVA_HOME\bin\keytool.exe", "$env:ProgramFiles\Android\Android Studio\jbr\bin\keytool.exe", $(if ($java) { Join-Path (Split-Path $java) 'keytool.exe' })) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+    if (-not $kt) { Arreter "Ni apksigner ni keytool trouvés : impossible de vérifier la signature, publication annulée. Relancez avec : powershell -ExecutionPolicy Bypass -File .\publier-5.05.ps1 -Racine '$Racine' après avoir ouvert Android Studio une fois." }
     $out = & $kt -printcert -jarfile $Apk 2>&1 | Out-String
     $empreinte = [regex]::Match($out, 'SHA256:\s*([0-9A-Fa-f:]+)').Groups[1].Value
     $sujet = [regex]::Match($out, 'Owner:\s*(.+)').Groups[1].Value.Trim()
