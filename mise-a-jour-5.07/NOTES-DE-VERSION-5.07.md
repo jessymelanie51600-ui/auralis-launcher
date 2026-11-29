@@ -6,21 +6,27 @@
 
 **Accueil épuré.**
 - L'heure, et la météo réelle sur une ligne ; les prévisions s'ouvrent en fiche.
-- Quatre widgets aux coins arrondis en relief : agenda, messages, énergie, ambiance.
-- La carte Astra, le GPS avec une petite carte repliable, et « En lecture ».
+- Quatre widgets aux coins arrondis en relief : agenda, messages, énergie, ambiance. Plus d'espace vide.
+- La carte Astra, NOVA, le GPS et « En lecture ».
 - Pas de fil de la journée ni de message de mise à jour sur l'accueil.
 
 **NOVA sur l'accueil.**
-- Voyant vert quand NOVA répond, rouge quand il est arrêté.
-- « Ouvrir » affiche NOVA ; ⚙ règle l'adresse du PC.
-- Avec une adresse Tailscale, NOVA est joignable partout, même sans Wi-Fi.
+- Voyant vert quand le site NOVA répond, rouge sinon.
+- « Ouvrir » consulte NOVA dans le launcher, seulement s'il est en ligne ; ⚙ règle l'adresse.
+- Avec le lien https du site, NOVA est consultable partout, même sans Wi-Fi.
+
+**GPS et discussion.**
+- Le widget GPS prend toute la largeur de l'écran, avec une grande carte sombre repliable.
+- Dans la discussion avec Astra, vos bulles sont en or profond et le texte est lisible.
+- Le menu a un halo doré.
 
 **Fitness.**
 - Le programme, les séances et les pesées ne s'effacent plus.
 
 **Le téléphone chauffe beaucoup moins.**
 - Les animations ralentissent quand on ne touche pas l'écran.
-- Au repos, Astra calcule 2 à 4 fois moins.
+- Au repos, Astra calcule 2 à 4 fois moins ; aucune animation ne tourne.
+- Le code est 21 % plus léger.
 - La carte libère sa mémoire 5 minutes après l'avoir quittée.
 
 **Gestes et notifications.**

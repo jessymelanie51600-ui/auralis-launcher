@@ -193,3 +193,11 @@ html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2):not(#q3):not(#q
 html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6) body #app #vue-radio .rd-genre:not(.on) *{color:#ece7dd!important}
 html.theme-graphite:not(#z):not(#zz) body #astra-lien :is(.al-feuille,.al-carte-bloc,section,.al-bloc){background:linear-gradient(170deg,#34373d,#1f2125)!important;color:#ece7dd!important}
 html.theme-graphite:not(#z):not(#zz) body #ep-retour{background:linear-gradient(170deg,#3a3d43,#2a2d32)!important;color:#e2c27c!important}
+/* Discussion avec Astra : vos bulles en or profond, texte clair et lisible ; plus de bulle blanche */
+html:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2):not(#q3) body #app .fil .msg.moi{background:linear-gradient(160deg,#9a7330,#6e5122)!important;background-image:linear-gradient(160deg,#9a7330,#6e5122)!important;border:1px solid rgba(226,194,124,.45)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 18px -10px rgba(0,0,0,.6)!important}
+html:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2):not(#q3) body #app .fil .msg.moi,html:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2):not(#q3) body #app .fil .msg.moi *{color:#fbf6ec!important;-webkit-text-fill-color:#fbf6ec!important}
+html:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2):not(#q3) body #app .fil .msg.cerveau{border:1px solid rgba(210,166,86,.28)!important}
+html:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2):not(#q3) body #app .fil .msg :is(small,time,.heure){color:#c9c1b2!important;-webkit-text-fill-color:#c9c1b2!important;opacity:.85}
+/* Menu (dock) : halo doré fixe, sans animation (aucune chauffe) */
+html:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .dock.verre{box-shadow:0 0 0 1px rgba(210,166,86,.35),0 0 22px 2px rgba(210,166,86,.22),0 -10px 30px -14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08)!important}
+html:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .dock.verre .dock-fixe.actif{box-shadow:0 0 14px rgba(210,166,86,.45),inset 0 0 0 1px rgba(226,194,124,.5)!important;border-radius:16px!important}

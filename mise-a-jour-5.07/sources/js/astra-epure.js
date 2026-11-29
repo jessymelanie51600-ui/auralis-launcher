@@ -77,7 +77,8 @@
       else if (k === "lieu") A.app.aller("carte");
       else if (k === "nova") ouvrirNova();
       else if (k === "nova-adresse") reglerNova();
-      else if (k === "plier") { reg().gpsReplie = reg().gpsReplie === false; sauver(); rendre(); }
+      else if (k === "plier") { reg().gpsReplie = reg().gpsReplie === false; sauver(); rendre();
+        if (reg().gpsReplie === false) setTimeout(() => { const g = racine.querySelector(".ep-gps"); if (!g) return; const d = g.getBoundingClientRect().bottom - racine.getBoundingClientRect().bottom + 10; if (d > 0) racine.scrollTop += d; }, 60); }
       return; }
     if (b.dataset.w) { const w = WIDGETS.find(x => x.k === b.dataset.w); if (w) { w.faire(); setTimeout(rendre, 300); } return; }
     if (b.dataset.fav != null) { const f = visibles[+b.dataset.fav]; if (!f) return; if (f.astra) f.faire(); else if (f.a) lancer(f.a); return; }
@@ -93,7 +94,7 @@
   /* ---------- NOVA : votre serveur de projets sur le PC (port 3199). Voyant vert s'il répond sur le Wi-Fi.
    * Vérifié toutes les 60 s seulement quand l'accueil est affiché (pas de chauffe), et à chaque appui. */
   const nova = { etat: "inconnu", ms: 0, t: 0 };
-  // adresse : IP du PC sur le Wi-Fi (192.168.x.x), adresse Tailscale (100.x.x.x, marche partout, même en 4G)
+  // adresse : lien du site NOVA en ligne (https, consultable partout, même en 4G) ou IP du PC sur le Wi-Fi
   // ou lien https complet (tunnel). Un lien https est gardé tel quel.
   const novaBrut = () => String(reg().novaAdresse || "").trim().replace(/\/+$/, "");
   const novaAdr = () => novaBrut().replace(/^https?:\/\//, "");
@@ -102,28 +103,50 @@
   const enDonneesMobiles = () => { const c = navigator.connection; return !!(c && c.type && c.type !== "wifi" && c.type !== "ethernet" && c.type !== "unknown"); };
   async function verifierNova() {
     const u = novaUrl(); if (!u) { nova.etat = "inconnu"; return; }
+    if (nova.enCours) return; nova.enCours = true; nova.adr = u;
     const t0 = performance.now(); let ok = false;
     try { await fetch(u + "/", { mode: "no-cors", cache: "no-store", signal: AbortSignal.timeout(2500) }); ok = true; } catch (e) {}
     if (!ok) { try { const P = window.AuralisAndroid; if (P && P.rss) ok = !!P.rss(u + "/"); } catch (e) {} }   // passage natif (le WebView bloque http depuis https)
+    nova.enCours = false; if (nova.adr !== novaUrl()) return verifierNova();   // l'adresse a changé pendant la vérification
     nova.etat = ok ? "ok" : "ko"; nova.ms = ok ? Math.round(performance.now() - t0) : 0; nova.t = Date.now();
     rendre();
   }
   function reglerNova() {
-    const v = prompt("Adresse de NOVA :\n• sur le Wi-Fi : l’adresse IPv4 du PC (ipconfig), ex. 192.168.1.20\n• partout, même sans Wi-Fi : l’adresse Tailscale du PC, ex. 100.64.12.3\n• ou un lien https complet", novaBrut());
+    const v = prompt("Adresse du site NOVA :\n• le lien du site en ligne (https://…) : consultable partout, sans Wi-Fi\n• ou l’adresse du PC sur le Wi-Fi, ex. 192.168.1.20", novaBrut());
     if (v == null) return;
     reg().novaAdresse = v.trim(); sauver(); nova.etat = "inconnu"; rendre(); verifierNova();
   }
-  function ouvrirNova() {
-    const u = novaUrl(); if (!u) return reglerNova();
+  // consulter NOVA : seulement s'il est en ligne. Dans le launcher (fenêtre plein écran) quand c'est possible,
+  // sinon dans le navigateur (une adresse http ne peut pas s'afficher dans Astra, qui est en https).
+  function navigateurNova(u) {
     let ouvert = "";
-    try { const P = window.AuralisAndroid; if (P && P.ouvrirLien) ouvert = P.ouvrirLien(u + "/", "", "") || "ok"; } catch (e) {}
-    if (!ouvert) window.open(u + "/", "_blank");
-    verifierNova();
+    try { const P = window.AuralisAndroid; if (P && P.ouvrirLien) ouvert = P.ouvrirLien(u, "", "") || "ok"; } catch (e) {}
+    if (!ouvert) window.open(u, "_blank");
+  }
+  function fermerVueNova() { const v = document.getElementById("ep-nova-vue"); if (v) v.remove(); }
+  function vueNova(u) {
+    fermerVueNova();
+    const v = document.createElement("section"); v.id = "ep-nova-vue"; v.setAttribute("role", "dialog"); v.setAttribute("aria-label", "NOVA");
+    v.innerHTML = '<header><i class="nv-voyant"></i><b>NOVA</b><small>' + h(novaAdr()) + '</small><button data-nv="nav" aria-label="Ouvrir dans le navigateur">↗</button><button data-nv="fermer" aria-label="Fermer">✕</button></header><iframe title="NOVA" referrerpolicy="no-referrer"></iframe><p class="nv-attente">Chargement de NOVA…</p>';
+    document.body.appendChild(v);
+    const f = v.querySelector("iframe"); let charge = false;
+    f.addEventListener("load", () => { charge = true; v.classList.add("pret"); });
+    f.src = u;
+    setTimeout(() => { if (!charge && document.body.contains(v)) { fermerVueNova(); navigateurNova(u); } }, 5000);   // NOVA refuse l'affichage intégré : navigateur
+    v.addEventListener("click", e => { const b = e.target.closest("[data-nv]"); if (!b) return; if (b.dataset.nv === "nav") navigateurNova(u); fermerVueNova(); });
+  }
+  async function ouvrirNova() {
+    const u = novaUrl(); if (!u) return reglerNova();
+    await verifierNova();   // on vérifie à chaque fois : on n'ouvre que si le site répond
+    if (nova.etat !== "ok") return;   // hors ligne : la carte l'indique, rien ne s'ouvre
+    const mixte = location.protocol === "https:" && /^http:/i.test(u);
+    if (mixte) navigateurNova(u + "/"); else vueNova(u + "/");
   }
   function carteNova() {
     const adr = novaAdr(), e = adr ? nova.etat : "aucune";
-    const etat = { ok: ["En ligne", nova.ms + " ms · " + adr], ko: ["Hors ligne", adresseLocale() && enDonneesMobiles() ? "sans Wi-Fi : réglez l’adresse Tailscale (⚙)" : "PC éteint ou NOVA arrêté"], inconnu: ["Vérification…", adr], aucune: ["Adresse du PC à régler", "touchez pour la saisir"] }[e];
-    return '<div class="ew ep-nova n-' + e + '" data-plus="nova" role="button" tabindex="0"><i class="nv-voyant" aria-hidden="true"></i><span class="nv-txt"><small class="ew-sur">NOVA</small><b>' + h(etat[0]) + "</b><small>" + h(etat[1]) + '</small></span><button data-plus="nova-adresse" aria-label="Régler l’adresse de NOVA">⚙</button><span class="nv-ouvrir">Ouvrir ›</span></div>';
+    if (adr && (nova.etat === "inconnu" || nova.adr !== novaUrl()) && !nova.enCours) setTimeout(verifierNova, 0);   // nouvelle adresse : on vérifie tout de suite
+    const etat = { ok: ["En ligne", nova.ms + " ms · " + adr], ko: ["Hors ligne", adresseLocale() && enDonneesMobiles() ? "sans Wi-Fi : mettez le lien du site NOVA (⚙)" : "le site NOVA ne répond pas"], inconnu: ["Vérification…", adr], aucune: ["Adresse du PC à régler", "touchez pour la saisir"] }[e];
+    return '<div class="ew ep-nova n-' + e + '" data-plus="nova" role="button" tabindex="0"><i class="nv-voyant" aria-hidden="true"></i><span class="nv-txt"><small class="ew-sur">NOVA</small><b>' + h(etat[0]) + "</b><small>" + h(etat[1]) + '</small></span><button data-plus="nova-adresse" aria-label="Régler l’adresse de NOVA">⚙</button>' + (e === "ok" ? '<span class="nv-ouvrir">Ouvrir ›</span>' : "") + '</div>';
   }
 
   /* ---------- météo réelle : Open-Meteo à la position du téléphone, gardée 30 min (pas de requêtes en rafale) */
@@ -167,7 +190,7 @@
       let tuiles = "";
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
         const x = ((tx + dx) % n + n) % n, y = ty + dy, s = "abcd"[(x + y) % 4];
-        tuiles += '<img alt="" loading="lazy" style="left:' + ((dx + 1) * 256) + "px;top:" + ((dy + 1) * 256) + 'px" src="https://' + s + ".basemaps.cartocdn.com/rastertiles/voyager/" + z + "/" + x + "/" + y + '@2x.png">';
+        tuiles += '<img alt="" loading="lazy" style="left:' + ((dx + 1) * 256) + "px;top:" + ((dy + 1) * 256) + 'px" src="https://' + s + ".basemaps.cartocdn.com/dark_all/" + z + "/" + x + "/" + y + '@2x.png">';
       }
       carte = '<span class="gps-carte" data-plus="lieu"><span class="gps-tuiles" style="transform:translate(-' + (256 + ox).toFixed(0) + "px,-" + (256 + oy).toFixed(0) + 'px)">' + tuiles + '</span><i class="gps-moi"></i></span>';
     }
