@@ -127,3 +127,58 @@ html.oled:not(.theme-graphite),html.oled:not(.theme-graphite) body,html.oled:not
 .ep-liste li>button em{position:absolute;top:8px;right:10px}
 /* puce « Accueil Épure » en tête du tableau */
 #ep-retour{position:static!important;grid-column:1/-1;justify-self:start;margin:2px 0 0;padding:7px 14px;border-radius:999px;border:1px solid rgba(184,137,58,.35);background:rgba(250,250,251,.85);font:600 12.5px/1 Inter,system-ui,sans-serif;color:#8a6626}
+/* widgets haut de gamme : verre graphite sombre, filet d'or, chacun son visuel */
+#epure .ew{position:relative;overflow:hidden;aspect-ratio:auto!important;min-height:104px;padding:12px 14px!important;display:flex!important;flex-direction:column;justify-content:space-between;gap:8px;
+  background:radial-gradient(120% 90% at 100% 0%,rgba(210,166,86,.16),transparent 55%),linear-gradient(160deg,#3d4047 0%,#2a2d32 55%,#1f2125 100%)!important;
+  border:1px solid rgba(210,166,86,.32)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 28px -16px rgba(10,10,14,.75)!important;color:#f1ece2}
+#epure .ew .ew-sur{position:relative;z-index:2;font:700 10px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em;text-transform:uppercase;color:#e2c27c!important}
+#epure .ew .ew-ico{position:absolute;top:10px;right:12px;z-index:2;width:20px;height:20px}
+#epure .ew .ew-ico svg{width:100%;height:100%;fill:none;stroke:#e2c27c;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+#epure .ew .ew-corps{position:relative;z-index:2;display:flex;align-items:center;gap:10px;min-width:0}
+#epure .ew .ew-txt{display:flex;flex-direction:column;min-width:0;flex:1}
+#epure .ew .ew-txt b{font:400 19px/1.15 Inter,system-ui,sans-serif!important;color:#f7f3ea!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#epure .ew .ew-txt small{font-size:11.5px;color:#bdb6a8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* agenda : la date en grand */
+#epure .ew-jour{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;width:44px;height:48px;border-radius:12px;background:linear-gradient(160deg,#d2a656,#a37a33);color:#1f2125}
+#epure .ew-jour b{font:700 20px/1 Inter,system-ui,sans-serif;color:#1f2125!important}
+#epure .ew-jour small{font:700 9.5px/1 Inter,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#2a2d32}
+/* messages : pastilles des expéditeurs */
+#epure .ew-avatars{display:flex;flex:none}
+#epure .ew-avatars i{width:26px;height:26px;margin-left:-8px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 Inter,system-ui,sans-serif;font-style:normal;color:#1f2125;background:linear-gradient(160deg,#ecd8a6,#c99a46);border:2px solid #2a2d32}
+#epure .ew-avatars i.ok{background:rgba(226,194,124,.16);color:#e2c27c;border-color:rgba(226,194,124,.4)}
+/* énergie : anneau doré */
+#epure .ew-anneau{position:relative;flex:none;width:48px;height:48px}
+#epure .ew-anneau svg{width:100%;height:100%;transform:rotate(-90deg)}
+#epure .ew-anneau circle{fill:none;stroke:rgba(255,255,255,.12);stroke-width:4}
+#epure .ew-anneau circle.val{stroke:#d2a656;stroke-linecap:round}
+#epure .ew-anneau b{position:absolute;inset:0;display:grid;place-items:center;font:600 12px/1 Inter,system-ui,sans-serif;color:#f1ece2}
+/* ambiance : l'image de la scène en fond */
+#epure .ew-ambiance .ew-fond{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:.85}
+#epure .ew-ambiance .ew-degrade{background:radial-gradient(70% 80% at 30% 30%,rgba(120,170,140,.55),transparent 70%),linear-gradient(160deg,#21352c,#121a16)}
+#epure .ew-ambiance::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(15,16,19,.25),rgba(15,16,19,.75))}
+#epure .ew-lecture{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.4)}
+#epure .ew-ambiance .ew-ico{display:none}
+/* corrections des widgets : petits textes normaux, avatars entiers, image d'ambiance */
+#epure .ew small:not(.ew-sur),#epure .ew .ew-txt small{text-transform:none!important;letter-spacing:0!important;font:400 11.5px/1.3 Inter,system-ui,sans-serif!important}
+#epure .ew-avatars i:first-child{margin-left:0}
+#epure .ew-ambiance .ew-degrade{display:block}
+/* favoris : un panneau graphite sombre, icônes rondes cerclées d'or (fini les grosses tuiles blanches) */
+#epure .ep-liste{background:radial-gradient(120% 70% at 50% 0%,rgba(210,166,86,.12),transparent 60%),linear-gradient(160deg,#3a3d43 0%,#26292e 60%,#1d1f23 100%)!important;border:1px solid rgba(210,166,86,.3)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 18px 34px -20px rgba(10,10,14,.8)!important;padding:16px 10px!important;gap:6px!important}
+#epure .ep-liste li>button{background:none!important;border:0!important;box-shadow:none!important;padding:6px 2px!important;gap:9px!important}
+#epure .ep-liste li>button:active{background:rgba(255,255,255,.06)!important}
+#epure .pa-ic{position:relative;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(160deg,#4a4e56,#2b2e33);box-shadow:0 0 0 1.5px rgba(210,166,86,.55),0 10px 20px -10px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.12)}
+#epure .pa-ic img{width:38px;height:38px;border-radius:11px}
+#epure .pa-ini i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font:600 18px/1 Inter,system-ui,sans-serif;font-style:normal;color:#fff;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 70%,white),var(--c))}
+#epure .pa-astra{background:radial-gradient(circle at 35% 28%,#f6e7c3,#d2a656 45%,#8a6626 85%)}
+#epure .pa-astra i{font-style:normal;font:500 22px/1 Inter,system-ui,sans-serif;color:#2a2d32;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+#epure .ep-liste li>button b{font:500 12.5px/1.15 Inter,system-ui,sans-serif!important;color:#e9e4da!important}
+#epure .ep-liste .astra b{color:#e2c27c!important}
+#epure .ep-liste li>button small{color:#a9a294!important}
+#epure .ep-liste li>button em{top:2px;right:calc(50% - 36px)}
+#epure .ep-liste .pa-ic{flex:none!important;display:grid!important;width:58px!important;height:58px!important;min-width:0}
+#epure .ep-liste .pa-ic i{flex:none;box-shadow:none}
+#epure .ep-liste .pa-astra i{width:auto!important;height:auto!important;background:none!important;border-radius:0!important}
+#epure .ep-liste .pa-ini i{width:38px!important;height:38px!important;border-radius:12px!important}
+#epure .ep-liste li>button>b,#epure .ep-liste li>button>small{flex:none}
+#epure .ew-ambiance .ew-txt,#epure .ew-ambiance .ew-corps{background:none!important}
+#epure .ew-ambiance .ew-degrade{background:radial-gradient(70% 90% at 25% 20%,rgba(140,190,150,.6),transparent 65%),radial-gradient(60% 70% at 90% 90%,rgba(210,166,86,.35),transparent 70%),linear-gradient(160deg,#24392f,#111915)!important}

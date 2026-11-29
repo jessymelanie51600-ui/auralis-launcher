@@ -108,6 +108,32 @@
     { k: "ambiance", sur: "Ambiance", val: () => [texte("#amb-cadre .amb-nom") || "Ambiance", document.querySelector("#amb-cadre.joue") ? "❚❚ en écoute" : "▶"], faire: () => { const b = document.querySelector("#amb-cadre .amb-jouer"); if (b) b.click(); }, dispo: () => !!document.querySelector("#amb-cadre .amb-jouer") },
   ];
 
+  /* ---------- widgets en verre graphite, chacun avec son visuel */
+  const ICO = {
+    agenda: '<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+    messages: '<svg viewBox="0 0 24 24"><path d="M20 14a3 3 0 0 1-3 3H9l-5 4V7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3z"/></svg>',
+    energie: '<svg viewBox="0 0 24 24"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>',
+    ambiance: '<svg viewBox="0 0 24 24"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg>',
+  };
+  function carteWidget(w) {
+    const [v, s] = w.val(); let corps = "", fond = "";
+    if (w.k === "agenda") {
+      const d = new Date();
+      corps = '<span class="ew-jour"><b>' + d.getDate() + "</b><small>" + h(d.toLocaleDateString("fr-FR", { month: "short" }).replace(".", "")) + '</small></span><span class="ew-txt"><b>' + h(v) + "</b>" + (s ? "<small>" + h(s) + "</small>" : "<small>rien de prévu</small>") + "</span>";
+    } else if (w.k === "messages") {
+      const qui = String(s || "").split(", ").filter(Boolean);
+      corps = '<span class="ew-txt"><b>' + h(v) + "</b><small>" + (qui.length ? h(qui.join(" · ")) : "aucun nouveau message") + '</small></span><span class="ew-avatars">' + (qui.length ? qui.map(x => "<i>" + h(x.charAt(0).toUpperCase()) + "</i>").join("") : "<i class=\"ok\">✓</i>") + "</span>";
+    } else if (w.k === "energie") {
+      const pct = parseInt(v, 10), L = 2 * Math.PI * 21, ok = !isNaN(pct);
+      corps = '<span class="ew-anneau"><svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="21"/><circle class="val" cx="25" cy="25" r="21" stroke-dasharray="' + L.toFixed(1) + '" stroke-dashoffset="' + (ok ? (L * (1 - pct / 100)).toFixed(1) : L.toFixed(1)) + '"/></svg><b>' + (ok ? pct : "—") + "</b></span>" + '<span class="ew-txt"><b>' + (ok ? pct + " %" : "—") + (/⚡/.test(v) ? " ⚡" : "") + "</b><small>" + h(s || "") + "</small></span>";
+    } else if (w.k === "ambiance") {
+      const img = (document.querySelector("#amb-cadre .amb-photo") || {}).src || "", joue = !!document.querySelector("#amb-cadre.joue");
+      fond = img && !document.querySelector("#amb-cadre.sans-photo") ? '<img class="ew-fond" alt="" src="' + h(img) + '">' : '<i class="ew-fond ew-degrade"></i>';
+      corps = '<span class="ew-txt"><b>' + h(v) + "</b><small>" + (joue ? "en écoute" : "ambiance sonore") + '</small></span><span class="ew-lecture">' + (joue ? "❚❚" : "▶") + "</span>";
+    }
+    return '<button class="ep-w ew ew-' + w.k + '" data-w="' + w.k + '">' + fond + '<small class="ew-sur">' + h(w.sur) + '</small><span class="ew-ico">' + (ICO[w.k] || "") + '</span><span class="ew-corps">' + corps + "</span></button>";
+  }
+
   /* ---------- affichage */
   let visibles = [];
   function rendre() {
@@ -132,7 +158,7 @@
     visibles = FAVORIS.map(f => Object.assign({}, f, { a: f.appli ? trouver(f.appli) : null })).filter(f => !f.cache && (f.astra ? f.dispo() : !!f.a));
     const L = racine.querySelector("#ep-liste");
     const ws = WIDGETS.filter(w => w.k !== "meteo" && (!w.dispo || w.dispo())).slice(0, 4);   // la météo a sa ligne au-dessus
-    const wh = ws.map(w => { const [v, s] = w.val(); return '<button class="ep-w ep-w-' + w.k + (w.k === "ambiance" && document.querySelector("#amb-cadre.joue") ? " joue" : "") + '" data-w="' + w.k + '"><small>' + h(w.sur) + "</small><b>" + h(v) + "</b>" + (s ? "<span>" + h(s) + "</span>" : "") + "</button>"; }).join("");
+    const wh = ws.map(w => carteWidget(w)).join("");
     const W = racine.querySelector("#ep-widgets"); if (W.__h !== wh) { W.innerHTML = wh; W.__h = wh; }
     // toujours 6 tuiles pleines : on complète avec Agenda, Ambiances puis vos autres applis
     if (visibles.length < 6) {
@@ -145,8 +171,9 @@
     const htmlFav = visibles.map((f, i) => {
       const N = f.astra ? { n: 0, der: null } : derniereNotif(f, f.a), sous = N.der ? (N.der.titre || "") : "";
       const k = fold(f.nom).replace(/[^a-z]/g, ""), ic = f.a && icone(f.a);
-      const pastille = ic ? '<img alt="" src="' + h(ic) + '">' : f.astra ? "<i class=\"orbe-or\"></i>" : '<i class="ini" style="--c:' + (COUL[k] || "#5a5e66") + '">' + h(f.nom.charAt(0)) + "</i>";
-      return '<li><button data-fav="' + i + '"' + (f.astra ? ' class="astra"' : "") + ">" + pastille + "<b>" + h(f.nom.replace("\u00a0↔\u00a0", " ↔ ")) + "</b>" + (sous ? "<small>" + h(sous.slice(0, 26)) + "</small>" : "") + (N.n ? "<em>" + N.n + "</em>" : "") + "</button></li>";
+      const SYM = { astra: "✦", astraastra: "⇄", ambiances: "♪", agenda: "◷" };
+      const pastille = ic ? '<span class="pa-ic"><img alt="" src="' + h(ic) + '"></span>' : f.astra ? '<span class="pa-ic pa-astra"><i>' + (SYM[k] || "✦") + "</i></span>" : '<span class="pa-ic pa-ini" style="--c:' + (COUL[k] || "#5a5e66") + '"><i>' + h(f.nom.charAt(0)) + "</i></span>";
+      return '<li><button data-fav="' + i + '"' + (f.astra ? ' class="astra"' : "") + ">" + pastille + "<b>" + h(f.nom.replace("\u00a0↔\u00a0", " ↔ ").replace("Astra ↔ Astra", "Astra ↔")) + "</b>" + (sous ? "<small>" + h(sous.slice(0, 26)) + "</small>" : "") + (N.n ? "<em>" + N.n + "</em>" : "") + "</button></li>";
     }).join("");
     if (L.__h !== htmlFav) { L.innerHTML = htmlFav; L.__h = htmlFav; }
     const pres = [...new Set(applis().map(a => fold(a.nom || a.label).charAt(0).toUpperCase()).filter(c => /[A-Z]/.test(c)))].sort();
