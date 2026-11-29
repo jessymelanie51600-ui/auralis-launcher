@@ -30,6 +30,13 @@
     } catch (e) { toast(texte); }
   }
 
+  /* ------------------------------------------------------------------ liens extérieurs : jamais dans la fenêtre d'Astra */
+  document.addEventListener("click", e => {
+    const a = e.target.closest("a[href]"); if (!a) return;
+    const u = a.getAttribute("href");
+    if (/^https?:/i.test(u)) { e.preventDefault(); window.open(a.href, "_blank", "noopener"); }
+  }, true);
+
   /* ------------------------------------------------------------------ espaces, rail, thème, raccourcis */
   const ESPACES = ["accueil", "messages", "astra", "carte", "cinema", "systeme"];
   function aller(ws) {
@@ -152,8 +159,8 @@
   let focusFin = 0, focusReste = 25 * 60, focusMin = 0;
   function majFocus() { const r = focusFin ? Math.max(0, Math.round((focusFin - Date.now()) / 1000)) : focusReste; $("btnFocus").textContent = "Focus " + String(Math.floor(r / 60)).padStart(2, "0") + ":" + String(r % 60).padStart(2, "0");
     if (focusFin && r === 0) { focusFin = 0; focusReste = 25 * 60; clearInterval(focusMin); notifier("Astra · Focus", "25 minutes de concentration terminées. Faites une pause."); parler("Session de concentration terminée. Faites une pause."); majFocus(); } }
-  $("btnFocus").addEventListener("click", () => { if (focusFin) { focusReste = Math.round((focusFin - Date.now()) / 1000); focusFin = 0; clearInterval(focusMin); } else { focusFin = Date.now() + focusReste * 1000; focusMin = setInterval(majFocus, 1000); } majFocus(); });
-  $("btnFocus").addEventListener("dblclick", () => { focusFin = 0; focusReste = 25 * 60; clearInterval(focusMin); majFocus(); });
+  $("btnFocus").addEventListener("click", () => { if (focusFin) { focusReste = Math.round((focusFin - Date.now()) / 1000); focusFin = 0; clearInterval(focusMin); toast("Focus en pause."); } else { focusFin = Date.now() + focusReste * 1000; focusMin = setInterval(majFocus, 1000); toast("Focus lancé : " + Math.round(focusReste / 60) + " min de concentration."); } $("btnFocus").classList.toggle("plein", !!focusFin); majFocus(); });
+  $("btnFocus").addEventListener("dblclick", () => { focusFin = 0; focusReste = 25 * 60; clearInterval(focusMin); $("btnFocus").classList.remove("plein"); majFocus(); toast("Focus remis à 25 min."); });
 
   /* ------------------------------------------------------------------ notes (fenêtre déplaçable) */
   function basculerNotes() { const f = $("fenNotes"); f.hidden = !f.hidden; if (!f.hidden) $("notesTexte").focus(); }
@@ -199,7 +206,7 @@
     fil.push({ moi: false, texte: r }); fil = fil.slice(-60); ecrire("chat", fil); rendreChat();
     return r;
   }
-  $("formChat").addEventListener("submit", e => { e.preventDefault(); const v = $("chatInput").value.trim(); if (v) { $("chatInput").value = ""; demander(v); } });
+  $("formChat").addEventListener("submit", e => { e.preventDefault(); const v = $("chatInput").value.trim(); if (!v) { $("chatInput").focus(); return toast("Écrivez votre message à Astra."); } $("chatInput").value = ""; demander(v); });
   rendreChat(); modeAstra();
 
   /* ------------------------------------------------------------------ carte et itinéraires réels */
@@ -243,12 +250,12 @@
       return mn;
     } catch (e) { info.textContent = navigator.onLine ? "Service d’itinéraire indisponible pour le moment." : "Hors ligne : itinéraire impossible."; }
   }
-  $("formRoute").addEventListener("submit", e => { e.preventDefault(); const v = $("routeDest").value.trim(); if (v) itineraire(v); });
+  $("formRoute").addEventListener("submit", e => { e.preventDefault(); const v = $("routeDest").value.trim(); if (!v) { $("routeDest").focus(); return toast("Écrivez une adresse ou une ville."); } itineraire(v); });
   $("btnVoirTel").addEventListener("click", () => document.querySelector('[data-pont="carte"]') ? document.querySelector('[data-pont="carte"]').click() : toast("Reliez d’abord votre téléphone (Alt+A)."));
 
   /* ------------------------------------------------------------------ cinéma */
   function film(q) { window.open("https://www.justwatch.com/fr/recherche?q=" + encodeURIComponent(q), "_blank", "noopener"); }
-  $("formFilm").addEventListener("submit", e => { e.preventDefault(); const v = $("filmInput").value.trim(); if (v) film(v); });
+  $("formFilm").addEventListener("submit", e => { e.preventDefault(); const v = $("filmInput").value.trim(); if (!v) { $("filmInput").focus(); return toast("Écrivez le titre d’un film ou d’une série."); } film(v); });
 
   /* ------------------------------------------------------------------ diagnostic réel du PC */
   async function diagnostic() {
@@ -266,7 +273,7 @@
     l.push(["ASTRA ↔ ASTRA", window.A && A.astraLien && A.astraLien.pret() ? "relié" : "non relié"]);
     $("diag").innerHTML = l.map(([k, v]) => "<div><small>" + k + "</small><b>" + h(v) + "</b></div>").join("");
   }
-  $("btnDiag").addEventListener("click", diagnostic);
+  $("btnDiag").addEventListener("click", () => diagnostic().then(() => toast("Diagnostic actualisé à " + hm(new Date()) + ".")));
   $("btnEffacer").addEventListener("click", () => { if (!confirm("Effacer toutes les données d’Astra PC sur ce PC (tâches, notes, agenda, conversation, liaison) ?")) return; Object.keys(localStorage).filter(k => /^astra/.test(k)).forEach(k => localStorage.removeItem(k)); location.reload(); });
   (async function versions() {
     try { const v = await (await fetch("version.json", { cache: "no-store" })).json(); $("version").textContent = "v" + v.version;
@@ -292,7 +299,7 @@
     if (/^(m[ée]t[ée]o|quel temps)/.test(b)) { aller("accueil"); return toast(local("météo")); }
     aller("astra"); demander(t);
   }
-  $("spotlight").addEventListener("submit", e => { e.preventDefault(); const v = $("spotInput").value; $("spotInput").value = ""; commande(v); });
+  $("spotlight").addEventListener("submit", e => { e.preventDefault(); const v = $("spotInput").value.trim(); if (!v) { $("spotInput").focus(); return toast("Écrivez ou dictez une demande (ex : itinéraire vers Reims)."); } $("spotInput").value = ""; commande(v); });
   $("btnMic").addEventListener("click", () => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return toast("Dictée non disponible.");
     try { const r = new SR(); r.lang = "fr-FR"; r.onresult = e => { const t = e.results[0][0].transcript; $("spotInput").value = t; commande(t); }; r.onerror = () => toast("Micro indisponible."); r.start(); toast("Je vous écoute…"); } catch (e) {}
