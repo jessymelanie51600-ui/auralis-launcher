@@ -15,7 +15,7 @@
 - « Ouvrir » consulte NOVA dans le launcher, seulement s'il est en ligne ; ⚙ règle l'adresse.
 - Avec le lien https du site, NOVA est consultable partout, même sans Wi-Fi.
 
-**GPS 3D au thème Astra.**
+**Carte 3D du widget Position.**
 - Le widget Position affiche une carte 3D détaillée (bâtiments en relief, rues, noms) en graphite et or, repliable ; elle ne calcule rien au repos et se libère une fois repliée.
 - Pendant le guidage : plus de doublon d'informations sous le panneau, messageries masquées pour voir plus de carte.
 
