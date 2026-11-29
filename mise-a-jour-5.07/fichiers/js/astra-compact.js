@@ -7,7 +7,7 @@ addEventListener("touchstart", () => { toucher = performance.now(); }, { passive
 addEventListener("pointerdown", () => { toucher = performance.now(); }, { passive: true, capture: true });
 function planifier() {
 if (prevu) return;
-const calme = performance.now() - toucher, pas = calme < 3000 ? 0 : calme < 15000 ? 50 : calme < 45000 ? 100 : 250;   // 60 → 20 → 10 → 4 images/s
+const calme = performance.now() - toucher, pas = calme < 3000 ? 0 : calme < 15000 ? 50 : calme < 45000 ? 100 : calme < 120000 ? 250 : 1000;   // 60 → 20 → 10 → 4 → 1 image/s
 const attente = Math.max(0, pas - (performance.now() - derniere));
 prevu = setTimeout(() => raf0(t => {
 prevu = 0; derniere = t;
@@ -40,6 +40,48 @@ p.__fermeVoulue = false;
 }).observe(p, { attributes: true, attributeFilter: ["class"] });
 p.addEventListener("click", e => { if (e.target.closest("[data-fermer], .fermer, [aria-label*='Fermer'], [aria-label*='fermer']")) p.__fermeVoulue = true; }, true);
 })(0);
+(function bulle(n) {
+const P = A.androidPont, R = A.etat && A.etat.reglages;
+if (!P || !P.bulle || !R) { if (n < 120) setTimeout(() => bulle(n + 1), 500); return; }
+if (!P.bulle.__voulue) {
+const b0 = P.bulle.bind(P);
+P.bulle = function (on) { R.bulleVoulue = !!on; try { A.sauver && A.sauver(); } catch (e) {} return b0(on); };   // seuls vos réglages et votre voix l'appellent
+P.bulle.__voulue = 1;
+const verifier = () => { try { if (R.bulleVoulue !== true && P.bulleActive && P.bulleActive()) b0(false); } catch (e) {} };
+verifier(); setTimeout(verifier, 4000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) verifier(); });
+}
+})(0);
+(function post(n) { const b = [...document.querySelectorAll(".dock .dock-msg button")].find(x => /^\s*post\s*$/i.test(x.innerText || "")); if (b) b.classList.add("ac-post"); else if (n < 60) setTimeout(() => post(n + 1), 500); })(0);
+const sansArena = () => document.querySelectorAll("#tiroir button, #tiroir [role=button], .as-idees button, .idees button").forEach(b => { const x = (b.innerText || "").trim(); if (/^arena$/i.test(x) || /^⚽/.test(x)) b.style.display = "none"; });
+new MutationObserver(() => { clearTimeout(sansArena.m); sansArena.m = setTimeout(sansArena, 60); }).observe(document.documentElement, { childList: true, subtree: true });
+const imgCache = {};
+const MOTS_VIDES = /^(Le|La|Les|Un|Une|Des|Du|De|En|Au|Aux|Ce|Cette|Ces|Pour|Avec|Sans|Sur|Dans|Par|Et|Ou|Il|Elle|Ils|Elles|On|Nous|Vous|Quand|Comment|Pourquoi|Après|Avant|Selon|Football|Météo|Vidéo|Direct|Info|Infos)$/;
+function sujetPrincipal(titre) {
+const avant = String(titre).replace(/\s+-\s+[^-]+$/, "");   // sans le nom du journal en fin de titre
+const m = avant.match(/[A-ZÀ-Ý][\wÀ-ÿ'’-]+(?:\s+(?:de|du|des|d’|d'|la|le|sur|en)?\s*[A-ZÀ-Ý][\wÀ-ÿ'’-]+)*/g) || [];
+const c = m.map(x => x.trim()).filter(x => !MOTS_VIDES.test(x.split(" ")[0]));
+return c.sort((a, b) => b.split(" ").length - a.split(" ").length)[0] || c[0] || "";
+}
+async function imageWiki(nom) {
+if (!nom) return null; if (nom in imgCache) return imgCache[nom];
+imgCache[nom] = null;
+try {
+const r = await fetch("https://fr.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(nom.replace(/ /g, "_")), { headers: { accept: "application/json" } });
+if (r.ok) { const d = await r.json(); imgCache[nom] = (d.thumbnail && d.thumbnail.source) || (d.originalimage && d.originalimage.source) || null; }
+} catch (e) {}
+return imgCache[nom];
+}
+function illustrerPost() {
+document.querySelectorAll(".pa-feuille .pa-rub > p:not([data-img])").forEach(async p => {
+p.dataset.img = "1";
+const titre = (p.firstChild && p.firstChild.textContent) || p.textContent, nom = sujetPrincipal(titre);
+const src = await imageWiki(nom); if (!src) return;
+const i = document.createElement("img"); i.className = "pa-vignette"; i.alt = nom; i.loading = "lazy"; i.src = src;
+i.onerror = () => i.remove(); p.prepend(i); p.classList.add("avec-image");
+});
+}
+new MutationObserver(() => { clearTimeout(illustrerPost.m); illustrerPost.m = setTimeout(illustrerPost, 120); }).observe(document.documentElement, { childList: true, subtree: true });
 document.addEventListener("click", e => {
 const b = e.target.closest && e.target.closest('[aria-label="Faire relire par Astra"]'); if (!b) return;
 const f = b.closest("form"), c = f && f.querySelector("input, textarea");

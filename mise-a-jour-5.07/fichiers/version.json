@@ -2,14 +2,13 @@
     "version": "5.07",
     "date": "2026-11-29",
     "notes": [
-        "Nouvel accueil Épure : l’heure, une ligne d’Astra, 4 widgets (météo, agenda, activité, ambiance), vos applis favorites en grand avec leur dernière notification, l’alphabet pour toutes les applis ; « Tableau » pour les cartes",
+        "Nouvel accueil Épure : l’heure, une ligne d’Astra, 4 widgets essentiels (météo réelle, agenda, messages, énergie), vos applis en grand avec leur dernière notification, l’alphabet pour toutes les applis ; « Tableau » pour les cartes",
         "Graphite et or : toute l’interface en dégradé graphite, accents or ; plus aucun bleu ni violet",
-        "Accueil compact : un tiers de défilement en moins, cadre d’ambiance réduit à un bandeau, fil de la journée masqué quand il est vide",
-        "Le téléphone chauffe beaucoup moins : animations arrêtées quand rien ne bouge, 3 fois moins de calcul au repos",
-        "Arrivé en bas de l’accueil, glisser vers le haut n’ouvre plus le menu des applis (le bouton Applis est là pour ça)",
-        "Le centre de notifications reste ouvert quand on le touche",
-        "Correctif d’affichage : les mises à jour s’appliquent enfin à l’écran. Un ancien cache de l’interface (service worker) gardait la vieille version et le thème sombre ; il est effacé une fois, et l’interface vient toujours de l’APK installé",
-        "Vous voyez maintenant tout ce qui a été ajouté en 5.05 : thème clair graphite, Astra vivante au cœur du dock, Astra ↔ Astra, Ambiances, accueil en cartes et tuiles, messageries refaites, Post du jour, panneau d’applis simplifié"
+        "Le téléphone chauffe beaucoup moins : animations au ralenti quand on ne touche pas l’écran, plus de flou coûteux, 2 à 4 fois moins de calcul au repos",
+        "Post du jour en cartes avec une image pour chaque sujet ; il n’est plus sur l’accueil (« post du jour » à Astra)",
+        "Arrivé en bas de l’accueil, glisser n’ouvre plus le menu des applis ; le centre de notifications reste ouvert",
+        "La bulle Astra n’apparaît que si vous l’avez activée ; pas d’Arena sur le téléphone ; pas de fil de la journée sur l’accueil",
+        "Comprend le correctif 5.06 : les mises à jour s’affichent enfin (l’ancienne interface sombre est effacée une fois)"
     ],
     "apk": "Astra.apk"
 }

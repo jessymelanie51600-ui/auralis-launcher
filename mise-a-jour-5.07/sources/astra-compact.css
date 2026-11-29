@@ -90,3 +90,42 @@ html:not(#z):not(#zz):not(#zzz) body #app #vue-accueil #al-tuile .al-tt,html:not
 /* cadre d'ambiance du tableau : encore plus petit */
 html:not(#z):not(#zz):not(#zzz) body #app #vue-accueil #amb-cadre{height:100px!important;max-height:100px!important;padding:5px!important}
 html:not(#z):not(#zz):not(#zzz) body #app #vue-accueil #al-tuile{height:100px!important}
+/* ---------- fluidité et chaleur : plus de flou d'arrière-plan (très coûteux pour le processeur graphique) ;
+   les cartes ont déjà des fonds en dégradé, le rendu ne change presque pas */
+html.theme-graphite *,html.theme-graphite *::before,html.theme-graphite *::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.theme-graphite :is(#nc-panneau,#tiroir,#astra-lien){background-color:rgba(40,42,47,.38)}
+/* ---------- Post du jour : graphite et or (fini le noir, blanc et rouge) */
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille,html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille .pa-corps{background:linear-gradient(172deg,#f4f4f5 0%,#e3e5e8 55%,#d3d6db 100%)!important;color:#23262c!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille :is(h5.es-sec,.pa-rub,.pa-sujets,.pa-actions,header){border-color:rgba(184,137,58,.45)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille h5.es-sec{color:#8a6626!important;letter-spacing:.16em!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille .pa-rub{color:#8a6626!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille :is(.pa-sujets b,.pa-sujets strong,.pa-sujets a,.pa-sujets h3,.pa-sujets h4){color:#23262c!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille :is(.pa-sujets small,.pa-sujets em,.pa-sujets i){color:#6b6257!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille .pa-pub{background:linear-gradient(135deg,#c99a46,#a37a33 55%,#4a4038)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 8px 20px -10px rgba(120,90,30,.7)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille .pa-actions button:not(.pa-pub){background:rgba(250,250,251,.85)!important;border-color:rgba(184,137,58,.3)!important;color:#3a3d43!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille .pa-logo{background:linear-gradient(135deg,#3a3d43,#23262c)!important;color:#e2c27c!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille :is(.pa-img){border-color:rgba(184,137,58,.35)!important;border-radius:14px!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille .pa-texte{background:rgba(250,250,251,.9)!important;border-color:rgba(184,137,58,.25)!important}
+/* le Post n'est plus sur l'accueil (il reste dans Astra : « post du jour ») */
+html:not(#z):not(#zz) body .dock .dock-msg button.ac-post{display:none!important}
+/* le bouton Épure ne recouvre jamais un panneau ouvert */
+body:has(.espaces:not(.cache)) #ep-retour,body:has(#tiroir:not(.cache)) #ep-retour,body:has(#nc-panneau.ouvert) #ep-retour,body:has(#astra-lien:not(.cache)) #ep-retour{display:none!important}
+/* ---------- Post du jour en cartes, avec relief */
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille .pa-rub{counter-reset:sujet;display:flex;flex-direction:column;gap:10px;border:0!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille .pa-rub>small{color:#8a6626!important;font:700 11px/1 Inter,system-ui,sans-serif!important;letter-spacing:.16em!important;text-transform:uppercase}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille .pa-rub>p{counter-increment:sujet;position:relative;margin:0!important;padding:14px 14px 12px 52px!important;border-radius:18px!important;border:1px solid rgba(184,137,58,.22)!important;
+  background:linear-gradient(160deg,rgba(252,252,253,.96),rgba(226,228,232,.92))!important;box-shadow:inset 0 1px 0 #fff,0 12px 24px -16px rgba(30,30,36,.55)!important;font:600 16px/1.35 Georgia,"Noto Serif",serif!important;color:#23262c!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille .pa-rub>p::before{content:counter(sujet);position:absolute;left:14px;top:14px;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font:700 13px/1 Inter,system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#c99a46,#a37a33 60%,#4a4038);box-shadow:0 4px 10px -4px rgba(120,90,30,.7)}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille .pa-rub>p:first-of-type{padding-top:18px!important;padding-bottom:16px!important;font-size:19px!important;background:linear-gradient(160deg,#3a3d43,#23262c)!important;color:#f1ece2!important;border-color:rgba(210,166,86,.4)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille .pa-rub>p:first-of-type::before{top:18px}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille .pa-rub>p em{display:inline-block;margin-top:8px;padding:3px 9px;border-radius:999px;font:600 11px/1.2 Inter,system-ui,sans-serif!important;font-style:normal!important;color:#8a6626!important;background:rgba(184,137,58,.12);border:1px solid rgba(184,137,58,.28)}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille .pa-rub>p:first-of-type em{color:#e2c27c!important;background:rgba(226,194,124,.12)}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille .pa-img{box-shadow:0 18px 34px -18px rgba(30,30,36,.6)!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille>header,html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille .es-tete{background:linear-gradient(135deg,rgba(201,154,70,.16),rgba(250,250,251,.0) 70%)!important}
+/* pas de fil de la journée (timeline) sur l'accueil, même avec des rendez-vous : l'agenda est dans les widgets */
+html:not(#z):not(#zz):not(#zzz) body #app #vue-accueil #cx-journee{display:none!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille .pa-rub>p .pa-vignette{float:right;width:84px;height:84px;margin:0 0 6px 12px;border-radius:14px;object-fit:cover;border:1px solid rgba(184,137,58,.35);box-shadow:0 8px 18px -10px rgba(30,30,36,.6)}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille .pa-rub>p:first-of-type .pa-vignette{float:none;display:block;width:calc(100% + 38px);margin:-4px 0 12px -38px;height:150px;border-radius:12px}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille .pa-rub>p.avec-image::after{content:"";display:block;clear:both}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille .pa-actions{z-index:10;background:linear-gradient(180deg,rgba(226,228,232,0),rgba(220,222,226,.97) 30%)!important;padding-top:10px!important}
+html.theme-graphite:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .pa-feuille .pa-rub>p{z-index:0}

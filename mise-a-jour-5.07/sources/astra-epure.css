@@ -51,12 +51,12 @@ html.epure-actif .dock .dock-msg,html.epure-actif #vocal{display:none!important}
 .ep-w:not(.ep-w-ambiance){background:linear-gradient(160deg,rgba(246,246,248,.9),rgba(214,217,222,.86))}
 .ep-alpha span{color:#3f434a}
 .ep-bas button{background:rgba(246,246,248,.8)}
-/* fil de la journée : visible seulement quand il y a un rendez-vous ou un rappel aujourd'hui */
-.ep-fil{list-style:none;margin:2px 0 0;padding:8px 12px;border-radius:18px;background:linear-gradient(160deg,rgba(246,246,248,.78),rgba(214,217,222,.7));border:1px solid rgba(184,137,58,.22);display:flex;flex-direction:column;gap:2px}
-.ep-fil[hidden]{display:none}
-.ep-fil button{all:unset;cursor:pointer;display:grid;grid-template-columns:46px 14px minmax(0,1fr);align-items:center;gap:6px;width:100%;padding:4px 0}
-.ep-fil time{font:600 13px/1 Inter,system-ui,sans-serif;color:#8a6626;font-variant-numeric:tabular-nums}
-.ep-fil i{width:8px;height:8px;border-radius:50%;background:#b8893a;box-shadow:0 0 0 3px rgba(184,137,58,.18);justify-self:center}
-.ep-fil .rappel i{background:#4a4038}
-.ep-fil span{font-size:14px;color:#23262c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ep-fil .passe{opacity:.5}
+/* la liste dans un panneau de verre graphite qui occupe toute la hauteur restante : pas d'écriture sur fond vide, pas d'espace vide */
+.ep-liste{flex:1;min-height:0;margin:0;padding:6px 10px;border-radius:22px;background:linear-gradient(160deg,rgba(246,246,248,.86),rgba(214,217,222,.8));border:1px solid rgba(184,137,58,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 12px 26px -18px rgba(30,30,36,.5);justify-content:space-evenly}
+.ep-liste li+li{border-top:1px solid rgba(60,64,72,.08)}
+.ep-liste button{padding:6px 4px}
+.ep-liste b{font-size:20px}
+/* un panneau ouvert (applis, Astra ↔ Astra, notifications, espaces, fenêtres) passe toujours devant l'accueil Épure */
+body:has(#tiroir:not(.cache)) #epure,body:has(#astra-lien:not(.cache)) #epure,body:has(.espaces:not(.cache)) #epure,body:has(#nc-panneau.ouvert) #epure,body:has(#th-panneau:not(.cache)) #epure,body:has(#guide-droits:not(.cache)) #epure{visibility:hidden!important}
+.ep-w-messages{background:linear-gradient(160deg,rgba(58,61,67,.92),rgba(36,38,43,.95))!important;border-color:rgba(210,166,86,.35)!important}
+.ep-w-messages b{color:#f1ece2}.ep-w-messages span{color:#c9c3b6}.ep-w-messages small{color:#e2c27c}
