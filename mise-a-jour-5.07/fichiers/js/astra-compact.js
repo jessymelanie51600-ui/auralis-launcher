@@ -53,35 +53,32 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) veri
 }
 })(0);
 (function post(n) { const b = [...document.querySelectorAll(".dock .dock-msg button")].find(x => /^\s*post\s*$/i.test(x.innerText || "")); if (b) b.classList.add("ac-post"); else if (n < 60) setTimeout(() => post(n + 1), 500); })(0);
-const sansArena = () => document.querySelectorAll("#tiroir button, #tiroir [role=button], .as-idees button, .idees button").forEach(b => { const x = (b.innerText || "").trim(); if (/^arena$/i.test(x) || /^⚽/.test(x)) b.style.display = "none"; });
-new MutationObserver(() => { clearTimeout(sansArena.m); sansArena.m = setTimeout(sansArena, 60); }).observe(document.documentElement, { childList: true, subtree: true });
-const imgCache = {};
-const MOTS_VIDES = /^(Le|La|Les|Un|Une|Des|Du|De|En|Au|Aux|Ce|Cette|Ces|Pour|Avec|Sans|Sur|Dans|Par|Et|Ou|Il|Elle|Ils|Elles|On|Nous|Vous|Quand|Comment|Pourquoi|Après|Avant|Selon|Football|Météo|Vidéo|Direct|Info|Infos)$/;
-function sujetPrincipal(titre) {
-const avant = String(titre).replace(/\s+-\s+[^-]+$/, "");   // sans le nom du journal en fin de titre
-const m = avant.match(/[A-ZÀ-Ý][\wÀ-ÿ'’-]+(?:\s+(?:de|du|des|d’|d'|la|le|sur|en)?\s*[A-ZÀ-Ý][\wÀ-ÿ'’-]+)*/g) || [];
-const c = m.map(x => x.trim()).filter(x => !MOTS_VIDES.test(x.split(" ")[0]));
-return c.sort((a, b) => b.split(" ").length - a.split(" ").length)[0] || c[0] || "";
-}
-async function imageWiki(nom) {
-if (!nom) return null; if (nom in imgCache) return imgCache[nom];
-imgCache[nom] = null;
-try {
-const r = await fetch("https://fr.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(nom.replace(/ /g, "_")), { headers: { accept: "application/json" } });
-if (r.ok) { const d = await r.json(); imgCache[nom] = (d.thumbnail && d.thumbnail.source) || (d.originalimage && d.originalimage.source) || null; }
-} catch (e) {}
-return imgCache[nom];
-}
-function illustrerPost() {
-document.querySelectorAll(".pa-feuille .pa-rub > p:not([data-img])").forEach(async p => {
-p.dataset.img = "1";
-const titre = (p.firstChild && p.firstChild.textContent) || p.textContent, nom = sujetPrincipal(titre);
-const src = await imageWiki(nom); if (!src) return;
-const i = document.createElement("img"); i.className = "pa-vignette"; i.alt = nom; i.loading = "lazy"; i.src = src;
-i.onerror = () => i.remove(); p.prepend(i); p.classList.add("avec-image");
+["arena", "arenaSync"].forEach(k => { try { Object.defineProperty(A, k, { configurable: false, enumerable: false, get: () => undefined, set: () => {} }); } catch (e) {} });
+(function gardien(n) {
+const G = A.gardien; if (!G || !G.inscrire) { if (n < 120) setTimeout(() => gardien(n + 1), 50); return; }
+if (G.inscrire.__sansArena) return;
+const i0 = G.inscrire;
+G.inscrire = function (nom) { if (/^arena/i.test(String(nom))) return; return i0.apply(this, arguments); };
+G.inscrire.__sansArena = 1;
+})(0);
+(function aller(n) {
+const app = A.app; if (!app || !app.aller) { if (n < 120) setTimeout(() => aller(n + 1), 100); return; }
+if (app.aller.__sansArena) return;
+const a0 = app.aller;
+app.aller = function (v) { if (/^arena$/i.test(String(v))) v = "accueil"; return a0.call(this, v, ...[].slice.call(arguments, 1)); };
+app.aller.__sansArena = 1;
+})(0);
+const ARENA = /^(arena|les matchs du jour|alertes avant les matchs)$/i;
+const sansArena = () => {
+document.querySelectorAll("button, [role=button], label, li, .ligne, .rg-ligne").forEach(b => {
+if (b.__va) return;
+const x = (b.innerText || "").trim().split("\n")[0].replace(/^[⚽🏆\s]+/u, "");
+if (ARENA.test(x) || /^⚽/u.test((b.innerText || "").trim())) { b.style.display = "none"; b.__va = 1; }
 });
-}
-new MutationObserver(() => { clearTimeout(illustrerPost.m); illustrerPost.m = setTimeout(illustrerPost, 120); }).observe(document.documentElement, { childList: true, subtree: true });
+const v = document.getElementById("vue-arena"); if (v) v.remove();
+};
+new MutationObserver(() => { clearTimeout(sansArena.m); sansArena.m = setTimeout(sansArena, 80); }).observe(document.documentElement, { childList: true, subtree: true });
+sansArena();
 document.addEventListener("click", e => {
 const b = e.target.closest && e.target.closest('[aria-label="Faire relire par Astra"]'); if (!b) return;
 const f = b.closest("form"), c = f && f.querySelector("input, textarea");
