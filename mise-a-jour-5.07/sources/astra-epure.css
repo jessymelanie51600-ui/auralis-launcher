@@ -182,3 +182,28 @@ html.oled:not(.theme-graphite),html.oled:not(.theme-graphite) body,html.oled:not
 #epure .ep-liste li>button>b,#epure .ep-liste li>button>small{flex:none}
 #epure .ew-ambiance .ew-txt,#epure .ew-ambiance .ew-corps{background:none!important}
 #epure .ew-ambiance .ew-degrade{background:radial-gradient(70% 90% at 25% 20%,rgba(140,190,150,.6),transparent 65%),radial-gradient(60% 70% at 90% 90%,rgba(210,166,86,.35),transparent 70%),linear-gradient(160deg,#24392f,#111915)!important}
+/* accueil centré, contenu limité à l'écran (rien ne déborde) */
+#epure{padding-left:max(28px,env(safe-area-inset-left,0px))!important;padding-right:max(28px,env(safe-area-inset-right,0px))!important;align-items:center}
+#epure>*:not(.ep-alpha):not(.ep-bulle):not(.ep-prevision){width:100%;max-width:520px;box-sizing:border-box}
+#epure .ep-tete{align-items:center;text-align:center}
+#epure .ep-heure{align-self:center}
+#epure .ep-meteo{align-self:center}
+#epure .ep-bas{justify-content:center}
+#epure .ep-alpha{right:2px!important;width:22px!important}
+#epure,#epure *{max-width:100%}
+/* carte Astra et widgets lecture / position */
+.ep-plus{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+#epure .ep-astra-carte{flex:1;min-height:96px;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:14px!important;text-align:left}
+.ea-orbe{flex:none;width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 28%,#fff6dc,#e2c27c 35%,#a37a33 70%,#3f3220);box-shadow:0 0 0 1.5px rgba(226,194,124,.5),0 0 26px rgba(210,166,86,.35)}
+.ea-txt{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.ea-txt small{font:700 10px/1 Inter,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:#e2c27c}
+.ea-txt b{font:400 15px/1.35 Inter,system-ui,sans-serif;color:#f1ece2;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.ea-parler,.ea-lien{flex:none;align-self:flex-end;padding:7px 12px;border-radius:999px;background:rgba(226,194,124,.14);border:1px solid rgba(226,194,124,.4);font:600 12px/1 Inter,system-ui,sans-serif;color:#e2c27c}
+.ep-plus-ligne{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#epure .ep-media,#epure .ep-lieu{min-height:96px;text-align:left;cursor:pointer}
+#epure .ep-media b,#epure .ep-lieu b{position:relative;z-index:2;font:400 17px/1.2 Inter,system-ui,sans-serif;color:#f7f3ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#epure .ep-lieu small:not(.ew-sur){position:relative;z-index:2;font:400 11.5px/1.3 Inter,system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0!important;color:#bdb6a8}
+.em-cmd{position:relative;z-index:2;display:flex;gap:8px}
+.em-cmd button{all:unset;cursor:pointer;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#fff;background:rgba(255,255,255,.12);border:1px solid rgba(226,194,124,.4)}
+#epure .ep-liste[hidden]{display:none!important}
+#epure .ep-plus{overflow:hidden}

@@ -2,7 +2,7 @@
     "version": "5.07",
     "date": "2026-11-29",
     "notes": [
-        "Accueil Épure : l’heure, la météo réelle sur une ligne (touchez : fiche des prévisions), 4 widgets (agenda, messages, énergie, ambiance), 6 favoris en tuiles avec icône et messages non lus, l’alphabet en vague ; « Tableau » pour les cartes",
+        "Accueil : l’heure, la météo réelle sur une ligne (touchez : fiche des prévisions), 6 widgets graphite et or (agenda, messages, énergie, ambiance, en lecture, position) et la carte Astra ; vos applis à un geste (alphabet ou « Applis »)",
         "Bienvenue en 3 écrans au premier lancement : thème (Pur Clair Minéral ou Soir OLED), autorisations, clé Gemini facultative ou mode local",
         "Radio en graphite et or ; dock sans case vide ; la carte libère sa mémoire 5 minutes après l’avoir quittée",
         "Graphite et or : toute l’interface en dégradé graphite, accents or ; plus aucun bleu ni violet",

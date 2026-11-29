@@ -40,7 +40,8 @@
       '<header class="ep-tete"><button class="ep-heure" data-ep="horloge" aria-label="Agenda"><b id="ep-h"></b></button><p id="ep-date"></p>' +
       '<button class="ep-meteo" data-ep="meteo" id="ep-meteo" hidden></button><div class="ep-prevision" id="ep-prevision" hidden></div></header>' +
       '<div class="ep-widgets" id="ep-widgets"></div>' +
-      '<ol class="ep-liste" id="ep-liste"></ol>' +
+      '<div class="ep-plus" id="ep-plus"></div>' +
+      '<ol class="ep-liste" id="ep-liste" hidden></ol>' +
       '<nav class="ep-bas"><button data-ep="tableau">Tableau</button><button data-ep="applis">Applis</button></nav>' +
       '<div class="ep-alpha" id="ep-alpha" aria-label="Applications par lettre"></div><div class="ep-bulle" id="ep-bulle" hidden></div>';
     document.body.appendChild(racine);
@@ -67,6 +68,13 @@
   function clic(e) {
     const b = e.target.closest("[data-ep],[data-fav],[data-paquet]"); if (!b) { bulle.hidden = true; return; }
     if (b.dataset.paquet != null) { const a = applis().find(x => (x.paquet || "") === b.dataset.paquet && x.nom === b.dataset.nom); bulle.hidden = true; if (a) lancer(a); return; }
+    if (b.dataset.plus) { const k = b.dataset.plus;
+      if (k === "astra") A.app.aller("cerveau");
+      else if (k === "lien") A.astraLien && A.astraLien.ouvrir();
+      else if (k === "media-pause" || k === "media-suivante") { const x = document.querySelector('#cx-media [data-cx-m="' + k.slice(6) + '"]'); x && x.click(); setTimeout(rendre, 400); }
+      else if (k === "media") A.app.aller("musique");
+      else if (k === "lieu") A.app.aller("carte");
+      return; }
     if (b.dataset.w) { const w = WIDGETS.find(x => x.k === b.dataset.w); if (w) { w.faire(); setTimeout(rendre, 300); } return; }
     if (b.dataset.fav != null) { const f = visibles[+b.dataset.fav]; if (!f) return; if (f.astra) f.faire(); else if (f.a) lancer(f.a); return; }
     const k = b.dataset.ep;
@@ -156,6 +164,15 @@
       if (Pr.__h !== fiche) { Pr.innerHTML = fiche; Pr.__h = fiche; }
     } else Mb.hidden = true;
     visibles = FAVORIS.map(f => Object.assign({}, f, { a: f.appli ? trouver(f.appli) : null })).filter(f => !f.cache && (f.astra ? f.dispo() : !!f.a));
+    // à la place de la liste d'applis : la carte Astra et deux widgets (lecture, position)
+    const dit = ((document.getElementById("cerveau-dernier") || {}).textContent || "").trim().replace(/^…\s*/, "");
+    const lien = A.astraLien && A.astraLien.pret && A.astraLien.pret() ? (A.astraLien.nom && A.astraLien.nom()) || "relié" : "";
+    const titre = ((document.getElementById("cx-m-titre") || {}).textContent || "").trim(), joue = titre && titre !== "—";
+    const g = A.geo || {}, dist = g.distance || 0, lieu = !g.position ? ["Position", "en attente du GPS"] : dist < 200 ? ["À la maison", "vous êtes chez vous"] : ["Dehors", (dist >= 1000 ? (dist / 1000).toFixed(1).replace(".", ",") + " km" : Math.round(dist) + " m") + " de la maison"];
+    const plus = '<button class="ew ep-astra-carte" data-plus="astra"><span class="ea-orbe"></span><span class="ea-txt"><small>Astra</small><b>' + h(dit || "Je suis là. Touchez pour me parler.") + "</b></span>" + (lien ? '<span class="ea-lien" data-plus="lien">⇄ ' + h(lien) + "</span>" : '<span class="ea-parler">Parler ›</span>') + "</button>" +
+      '<div class="ep-plus-ligne"><div class="ew ep-media" data-plus="media" role="button" tabindex="0"><small class="ew-sur">En lecture</small><b>' + h(joue ? titre : "Rien en cours") + '</b><span class="em-cmd"><button data-plus="media-pause" aria-label="Lecture ou pause">' + (joue ? "❚❚" : "▶") + '</button><button data-plus="media-suivante" aria-label="Suivant">⏭</button></span></div>' +
+      '<button class="ew ep-lieu" data-plus="lieu"><small class="ew-sur">Position</small><b>' + h(lieu[0]) + "</b><small>" + h(lieu[1]) + "</small></button></div>";
+    const PL = racine.querySelector("#ep-plus"); if (PL.__h !== plus) { PL.innerHTML = plus; PL.__h = plus; }
     const L = racine.querySelector("#ep-liste");
     const ws = WIDGETS.filter(w => w.k !== "meteo" && (!w.dispo || w.dispo())).slice(0, 4);   // la météo a sa ligne au-dessus
     const wh = ws.map(w => carteWidget(w)).join("");
