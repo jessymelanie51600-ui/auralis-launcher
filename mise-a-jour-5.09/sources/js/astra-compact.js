@@ -1,0 +1,166 @@
+/* Astra 5.07 : moins de chauffe, gestes plus sûrs, notifications qui restent ouvertes. */
+(function () {
+  "use strict";
+  const A = window.A || {};
+
+  /* ---------- 1. moins de chauffe : toutes les animations sont limitées à 20 images/s quand on ne touche pas l'écran,
+     puis 10 images/s après 15 s (pleine vitesse 3 s après chaque toucher, rien du tout écran éteint ou appli cachée) */
+  const raf0 = window.requestAnimationFrame.bind(window), caf0 = window.cancelAnimationFrame.bind(window);
+  let toucher = performance.now(), file = new Map(), num = 1, prevu = 0, derniere = 0;
+  addEventListener("touchstart", () => { toucher = performance.now(); }, { passive: true, capture: true });
+  addEventListener("pointerdown", () => { toucher = performance.now(); }, { passive: true, capture: true });
+  function planifier() {
+    if (prevu) return;
+    const calme = performance.now() - toucher, pas = calme < 3000 ? 0 : calme < 15000 ? 50 : calme < 45000 ? 100 : calme < 120000 ? 250 : 1000;   // 60 → 20 → 10 → 4 → 1 image/s
+    const attente = Math.max(0, pas - (performance.now() - derniere));
+    prevu = setTimeout(() => raf0(t => {
+      prevu = 0; derniere = t;
+      const l = [...file.values()]; file.clear();
+      for (const f of l) { try { f(t); } catch (e) { console.error(e); } }
+      if (file.size) planifier();
+    }), attente);
+  }
+  window.requestAnimationFrame = function (f) { const id = num++; file.set(id, f); planifier(); return id; };
+  window.cancelAnimationFrame = function (id) { if (!file.delete(id)) caf0(id); };
+
+  /* ---------- 2. arrivé en bas de l'accueil, glisser vers le haut n'ouvre plus le menu des applis (le bouton Applis le fait) */
+  let geste = 0;
+  document.addEventListener("touchend", e => { if (e.target && e.target.closest && e.target.closest("#vue-accueil")) geste = performance.now(); }, { capture: true, passive: true });
+  (function brancher(n) {
+    const app = A.app;
+    if (!app || typeof app.tiroir !== "function") { if (n < 120) setTimeout(() => brancher(n + 1), 250); return; }
+    if (app.tiroir.__compact) return;
+    const t0 = app.tiroir;
+    app.tiroir = function (ouvrir) { if (ouvrir && performance.now() - geste < 120) return; return t0.apply(this, arguments); };
+    app.tiroir.__compact = 1;
+  })(0);
+
+  /* ---------- 3. le centre de notifications ne se referme plus tout seul juste après son ouverture
+     (le même toucher qui l'ouvre le refermait aussitôt) */
+  let ouvertA = 0;
+  (function surveiller(n) {
+    const p = document.getElementById("nc-panneau");
+    if (!p) { if (n < 240) setTimeout(() => surveiller(n + 1), 500); return; }
+    new MutationObserver(() => {
+      const ferme = p.classList.contains("cache");
+      if (!ferme) ouvertA = performance.now();
+      else if (performance.now() - ouvertA < 650 && !p.__fermeVoulue) p.classList.remove("cache");
+      p.__fermeVoulue = false;
+    }).observe(p, { attributes: true, attributeFilter: ["class"] });
+    p.addEventListener("click", e => { if (e.target.closest("[data-fermer], .fermer, [aria-label*='Fermer'], [aria-label*='fermer']")) p.__fermeVoulue = true; }, true);
+  })(0);
+
+  /* ---------- 5. la bulle Astra (par-dessus les autres applis) n'apparaît que si vous l'avez activée vous-même */
+  (function bulle(n) {
+    const P = A.androidPont, R = A.etat && A.etat.reglages;
+    if (!P || !P.bulle || !R) { if (n < 120) setTimeout(() => bulle(n + 1), 500); return; }
+    if (!P.bulle.__voulue) {
+      const b0 = P.bulle.bind(P);
+      P.bulle = function (on) { R.bulleVoulue = !!on; try { A.sauver && A.sauver(); } catch (e) {} return b0(on); };   // seuls vos réglages et votre voix l'appellent
+      P.bulle.__voulue = 1;
+      const verifier = () => { try { if (R.bulleVoulue !== true && P.bulleActive && P.bulleActive()) b0(false); } catch (e) {} };
+      verifier(); setTimeout(verifier, 4000);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) verifier(); });
+    }
+  })(0);
+
+  /* ---------- 6. le bouton Post du dock est retiré de l'accueil (marqué ici, masqué par astra-compact.css) */
+  (function post(n) { const b = [...document.querySelectorAll(".dock .dock-msg button")].find(x => /^\s*post\s*$/i.test(x.innerText || "")); if (b) b.classList.add("ac-post"); else if (n < 60) setTimeout(() => post(n + 1), 500); })(0);
+
+  /* ---------- 7. Arena supprimée du téléphone, avec toutes ses connexions à Astra :
+     - les modules arena et arenaSync (chargés plus tard par differe.js) ne démarrent jamais : plus de suivi de scores en fond ;
+     - A.arena et A.arenaSync restent vides : Astra ne propose plus de matchs (suggestions, accueil, consignes, alertes) ;
+     - l'écran Arena renvoie à l'accueil ; les entrées « Arena », « Les matchs du jour » et le réglage « Alertes avant les matchs » disparaissent */
+  ["arena", "arenaSync"].forEach(k => { try { Object.defineProperty(A, k, { configurable: false, enumerable: false, get: () => undefined, set: () => {} }); } catch (e) {} });
+  (function gardien(n) {
+    const G = A.gardien; if (!G || !G.inscrire) { if (n < 120) setTimeout(() => gardien(n + 1), 50); return; }
+    if (G.inscrire.__sansArena) return;
+    const i0 = G.inscrire;
+    G.inscrire = function (nom) { if (/^arena/i.test(String(nom))) return; return i0.apply(this, arguments); };
+    G.inscrire.__sansArena = 1;
+  })(0);
+  (function aller(n) {
+    const app = A.app; if (!app || !app.aller) { if (n < 120) setTimeout(() => aller(n + 1), 100); return; }
+    if (app.aller.__sansArena) return;
+    const a0 = app.aller;
+    app.aller = function (v) { if (/^arena$/i.test(String(v))) v = "accueil"; return a0.call(this, v, ...[].slice.call(arguments, 1)); };
+    app.aller.__sansArena = 1;
+  })(0);
+  const ARENA = /^(arena|les matchs du jour|alertes avant les matchs)$/i;
+  const sansArena = () => {
+    document.querySelectorAll("button, [role=button], label, li, .ligne, .rg-ligne").forEach(b => {
+      if (b.__va) return;
+      const x = (b.innerText || "").trim().split("\n")[0].replace(/^[⚽🏆\s]+/u, "");
+      if (ARENA.test(x) || /^⚽/u.test((b.innerText || "").trim())) { b.style.display = "none"; b.__va = 1; }
+    });
+    const v = document.getElementById("vue-arena"); if (v) v.remove();
+  };
+  new MutationObserver(() => { clearTimeout(sansArena.m); sansArena.m = setTimeout(sansArena, 80); }).observe(document.documentElement, { childList: true, subtree: true });
+  sansArena();
+
+  /* ---------- 9. écrans lourds : la carte (MapLibre, 3D) libère ses tuiles quand on l'a quittée depuis 5 minutes,
+     et les écrans cachés ne sont plus dessinés */
+  let quitteCarte = 0, purge = 0;
+  const gl = () => { try { return A.carte && A.carte.gl && A.carte.gl(); } catch (e) { return null; } };
+  function surVue(v) {
+    const m = gl();
+    if (v === "carte") { clearTimeout(purge); if (m && m.__purgee) { m.__purgee = false; try { Object.values(m.style.sourceCaches || {}).forEach(s => s.reload && s.reload()); m.triggerRepaint(); } catch (e) {} } return; }
+    if (!quitteCarte || v !== "carte") { quitteCarte = Date.now(); clearTimeout(purge);
+      purge = setTimeout(() => { const g = gl(); if (!g || (A.etat && A.etat.seance && A.etat.seance.vue === "carte")) return; try { Object.values(g.style.sourceCaches || {}).forEach(s => s.clearTiles && s.clearTiles()); g.__purgee = true; } catch (e) {} }, 5 * 60e3); }
+  }
+  (function brancherVues(n) { if (!A.sur) { if (n < 120) setTimeout(() => brancherVues(n + 1), 250); return; } try { A.sur("vue", () => surVue(A.etat && A.etat.seance && A.etat.seance.vue)); } catch (e) {} })(0);
+
+  /* ---------- 4. « Faire relire par Astra » avec un champ vide : on le dit au lieu de ne rien faire */
+  document.addEventListener("click", e => {
+    const b = e.target.closest && e.target.closest('[aria-label="Faire relire par Astra"]'); if (!b) return;
+    const f = b.closest("form"), c = f && f.querySelector("input, textarea");
+    if (c && !c.value.trim()) { e.preventDefault(); e.stopImmediatePropagation(); const p0 = c.placeholder; c.placeholder = "Écrivez d’abord un texte : Astra le relira"; c.focus(); setTimeout(() => { c.placeholder = p0; }, 3500); }
+  }, true);
+})();
+
+/* Fitness : le programme et le suivi ne s'effacent plus.
+ * Plusieurs fenêtres d'Astra (accueil, bulle, widget) écrivent la même mémoire : une fenêtre restée sur un
+ * ancien état pouvait écraser les séances et les pesées. On garde un coffre à part, fusionné à chaque écriture
+ * et à chaque changement venu d'une autre fenêtre : les séances et pesées s'additionnent, jamais ne se perdent. */
+(function () {
+  "use strict";
+  const A = window.A; if (!A) return;
+  const CLE = "astra_fitness_coffre";
+  const lire = () => { try { return JSON.parse(localStorage.getItem(CLE) || "null"); } catch (e) { return null; } };
+  const union = (a, b) => { const m = new Map(); (a || []).concat(b || []).forEach(x => { if (x && x.t) m.set(x.t + "|" + (x.nom || x.kg || ""), x); }); return [...m.values()].sort((x, y) => x.t - y.t).slice(-300); };
+  function fusionner(c) {
+    const E = A.etat; if (!E || !c || !c.f) return false;
+    const f = E.fitness || (E.fitness = { profil: null, programme: null, seances: [], poids: [] }), k = c.f;
+    const avant = JSON.stringify([f.profil, f.programme && f.programme.cree, (f.seances || []).length, (f.poids || []).length]);
+    const recentLocal = (f.programme && f.programme.cree) || 0, recentCoffre = (k.programme && k.programme.cree) || 0;
+    if (k.profil && (!f.profil || recentCoffre > recentLocal)) { f.profil = k.profil; f.programme = k.programme; }
+    f.seances = union(f.seances, k.seances); f.poids = union(f.poids, k.poids);
+    return avant !== JSON.stringify([f.profil, f.programme && f.programme.cree, f.seances.length, f.poids.length]);
+  }
+  function ranger() {
+    const E = A.etat; if (!E || !E.fitness) return;
+    fusionner(lire());
+    const f = E.fitness; if (!f.profil && !(f.seances || []).length && !(f.poids || []).length) return;
+    try { localStorage.setItem(CLE, JSON.stringify({ maj: Date.now(), f })); } catch (e) {}
+  }
+  (function demarrer(n) {
+    if (!A.etat || !A.ecrireMaintenant) { if (n < 120) setTimeout(() => demarrer(n + 1), 250); return; }
+    if (fusionner(lire())) { A.sauver && A.sauver(); A.fitness && A.fitness.rendre && A.fitness.rendre(); }
+    const ecrire = A.ecrireMaintenant;
+    A.ecrireMaintenant = function () { try { ranger(); } catch (e) {} return ecrire.apply(this, arguments); };
+    addEventListener("storage", ev => {   // une autre fenêtre d'Astra a noté une séance ou une pesée
+      if (ev.key !== CLE || !ev.newValue) return;
+      try { if (fusionner(JSON.parse(ev.newValue))) { A.sauver(); const v = A.etat.seance && A.etat.seance.vue; if (v === "fitness" && A.fitness && A.fitness.rendre) A.fitness.rendre(); } } catch (e) {}
+    });
+  })(0);
+})();
+
+/* Halo de sélection : l'appli touchée garde son halo doré le temps qu'elle s'ouvre */
+(function () {
+  "use strict";
+  document.addEventListener("pointerdown", e => {
+    const b = e.target.closest && e.target.closest("#tiroir .tr-app, #epure .ep-bulle button, .dock-msg button");
+    if (!b) return;
+    b.classList.add("halo"); setTimeout(() => b.classList.remove("halo"), 650);
+  }, { passive: true, capture: true });
+})();

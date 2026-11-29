@@ -1,0 +1,21 @@
+{
+    "version": "5.09",
+    "date": "2026-11-29",
+    "notes": [
+        "Accueil sans espace vide : l’heure, la météo réelle, quatre widgets qui prennent toute la place, carte Astra, NOVA, Position aux mêmes proportions que les autres cartes, petite carte sombre repliable, en lecture",
+        "Menu des applis : halo doré sur l’appli que vous touchez",
+        "Widget NOVA : voyant vert si le site NOVA répond (Wi-Fi ou lien https, même en 4G), rouge sinon ; « Ouvrir » le consulte dans le launcher, seulement s’il est en ligne",
+        "Fitness : le programme, les séances et les pesées ne s’effacent plus (une autre fenêtre d’Astra pouvait les écraser)",
+        "Discussion avec Astra : vos bulles en or profond, texte clair et lisible ; menu avec un halo doré",
+        "Code allégé : 21 % plus léger, aucune animation au repos",
+        "Bienvenue en 3 écrans au premier lancement : thème (Graphite et or ou Soir OLED), autorisations, clé Gemini facultative ou mode local",
+        "Radio en graphite et or ; dock sans case vide ; la carte libère sa mémoire 5 minutes après l’avoir quittée",
+        "Un seul thème dans tout le launcher : graphite sombre et or, dock, applis, notifications, messageries et réglages compris ; plus aucun ton clair, ni bleu ni violet",
+        "Le téléphone chauffe beaucoup moins : animations au ralenti quand on ne touche pas l’écran, plus de flou coûteux, 2 à 4 fois moins de calcul au repos",
+        "Post du jour en cartes avec une image pour chaque sujet ; il n’est plus sur l’accueil (« post du jour » à Astra)",
+        "Arrivé en bas de l’accueil, glisser n’ouvre plus le menu des applis ; le centre de notifications reste ouvert",
+        "La bulle Astra n’apparaît que si vous l’avez activée ; pas d’Arena sur le téléphone ; pas de fil de la journée sur l’accueil",
+        "Comprend le correctif 5.06 : les mises à jour s’affichent enfin (l’ancienne interface est effacée une fois)"
+    ],
+    "apk": "Astra.apk"
+}
