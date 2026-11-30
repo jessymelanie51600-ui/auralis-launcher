@@ -238,6 +238,10 @@
       let nb = 0; m.on("styledata", () => { const n = (m.style && m.style._order && m.style._order.length) || 0; if (n !== nb) { nb = n; plan(m); } });
       if (A.carte.retheme && !A.carte.retheme.__astra) { const r0 = A.carte.retheme; A.carte.retheme = function () { const x = r0.apply(this, arguments); carte && plan(carte); return x; }; A.carte.retheme.__astra = 1; }
       plan(m);
+      // caméra « GPS 3D » pendant le guidage : plus inclinée, flèche plus bas pour voir la route devant
+      if (!m.jumpTo.__astra) { const j0 = m.jumpTo; m.jumpTo = function (o) {
+        if (o && o.padding && o.bearing != null && document.documentElement.classList.contains("en-guidage")) o = Object.assign({}, o, { pitch: Math.min(65, (o.pitch || 55) + 8), padding: { top: Math.round(innerHeight * .42), bottom: 0, left: 0, right: 0 } });
+        return j0.call(this, o); }; m.jumpTo.__astra = 1; }
     }
     if (m && carte === m) try { traceAstra(m); } catch (e) {}
   }

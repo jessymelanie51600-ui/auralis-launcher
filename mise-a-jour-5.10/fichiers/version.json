@@ -2,6 +2,9 @@
     "version": "5.10",
     "date": "2026-11-29",
     "notes": [
+        "Îlot en haut de l’écran : guidage, lecture ou messages en direct ; un toucher l’agrandit avec ses commandes et le Now Brief",
+        "Now Brief : votre journée d’un coup d’œil (météo, agenda, rappels, messages, énergie, NOVA), lu par Astra si vous voulez",
+        "GPS 3D : caméra plus inclinée derrière la flèche pour voir la route devant, zoom selon la vitesse",
         "Plus fluide, moins de chauffe : deux fois moins de calcul au repos sur l’accueil (le tableau caché, l’onde vocale cachée et la surveillance de l’écran ne tournent plus pour rien)",
         "GPS : fond de carte clair et détaillé TomTom (rues, noms, lieux), tracé doré bordé de sombre, bâtiments 3D sobres ; fluide à 20 images/s pendant le guidage",
         "Menu des applis en roue : halo doré animé au centre, applis en cercle autour, on tourne du doigt et on touche pour ouvrir (« Liste » pour le menu classique)",

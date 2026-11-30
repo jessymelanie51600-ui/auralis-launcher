@@ -514,3 +514,40 @@ html.ep-calme .em-ciel i,html.fi-cache .em-ciel i{animation-play-state:paused!im
 .ep-radar .rd-moi{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#d2a656;box-shadow:0 0 0 4px rgba(210,166,86,.3)}
 .ep-radar .rd-pied{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font:500 12px/1 Inter,system-ui,sans-serif;color:#bdb6a9}
 .ep-radar .rd-pied b{color:#e2c27c;font-weight:600}
+/* ---------- Îlot Astra (en haut, au centre) ---------- */
+#astra-ilot{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:50%;transform:translateX(-50%);z-index:65;box-sizing:border-box;display:flex;align-items:center;gap:8px;min-width:120px;max-width:min(78vw,340px);height:32px;padding:0 14px;border-radius:999px;background:#0c0d0f;border:1px solid rgba(210,166,86,.45);box-shadow:0 6px 18px -8px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.06);color:#ece7dd;font:600 12.5px/1 Inter,system-ui,sans-serif;cursor:pointer;transition:width .25s ease,height .25s ease,border-radius .25s ease,padding .25s ease;overflow:hidden}
+#astra-ilot.il-repos:not(.ouvert){min-width:96px;justify-content:center}
+#astra-ilot .il-point{width:6px;height:6px;border-radius:50%;background:#d2a656;box-shadow:0 0 8px rgba(210,166,86,.8)}
+#astra-ilot .il-ic{font-style:normal;color:#e2c27c;font-size:14px}
+#astra-ilot>b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#astra-ilot.il-gps:not(.ouvert){background:linear-gradient(90deg,#3a2c10,#0c0d0f 60%)}
+#astra-ilot .il-onde{display:flex;gap:2px;align-items:flex-end;height:12px;margin-left:auto}
+#astra-ilot .il-onde i{width:3px;border-radius:2px;background:#d2a656}
+#astra-ilot .il-onde i:nth-child(1){height:6px}#astra-ilot .il-onde i:nth-child(2){height:11px}#astra-ilot .il-onde i:nth-child(3){height:8px}
+#astra-ilot.ouvert{width:min(92vw,380px);max-width:none;height:auto;flex-direction:column;align-items:stretch;gap:10px;padding:14px 16px;border-radius:26px;cursor:default}
+#astra-ilot .il-l{display:flex;align-items:center;gap:12px}
+#astra-ilot .il-gros{font-style:normal;flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(160deg,#3a3d43,#24262b);color:#e2c27c;font-size:22px}
+#astra-ilot .il-l div{display:flex;flex-direction:column;gap:3px;min-width:0}
+#astra-ilot .il-l b{font:600 15px/1.2 Inter,system-ui,sans-serif;color:#f3eee4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#astra-ilot .il-l small{font:400 12px/1.25 Inter,system-ui,sans-serif;color:#bdb6a9}
+#astra-ilot .il-l em{font:600 11.5px/1 Inter,system-ui,sans-serif;font-style:normal;color:#e2c27c}
+#astra-ilot .il-bt{display:flex;gap:8px;justify-content:flex-end}
+#astra-ilot .il-bt button{all:unset;cursor:pointer;padding:8px 14px;border-radius:999px;background:linear-gradient(170deg,#3a3d43,#2a2d32);border:1px solid rgba(210,166,86,.35);color:#e2c27c;font:600 12.5px/1 Inter,system-ui,sans-serif}
+#astra-ilot .il-bas{justify-content:space-between;border-top:1px solid rgba(210,166,86,.15);padding-top:10px}
+html.epure-actif:not(#z) #epure{padding-top:calc(env(safe-area-inset-top,0px) + 50px)!important}
+/* ---------- Now Brief ---------- */
+#now-brief{position:fixed;inset:0;z-index:72;display:flex;align-items:flex-end;justify-content:center;background:rgba(10,11,13,.6);animation:rq-entre .2s ease-out both}
+#now-brief .nb-feuille{width:min(100vw,520px);max-height:88vh;overflow:auto;box-sizing:border-box;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 16px);border-radius:28px 28px 0 0;background:radial-gradient(90% 30% at 85% 0%,rgba(210,166,86,.16),transparent 60%),linear-gradient(172deg,#2c2f34,#17181b);border-top:1px solid rgba(210,166,86,.4)}
+#now-brief header{position:relative;padding:4px 44px 12px 4px}
+#now-brief header small{color:#d2a656;font:600 11px/1 Inter,system-ui,sans-serif;letter-spacing:.14em}
+#now-brief header h2{margin:8px 0 0;color:#f3eee4;font:600 24px/1.15 Inter,system-ui,sans-serif}
+#now-brief header button{all:unset;cursor:pointer;position:absolute;right:0;top:0;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(210,166,86,.3);color:#e2c27c}
+#now-brief .nb-cartes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#now-brief .nb-carte{display:flex;flex-direction:column;gap:5px;padding:12px 14px;border-radius:20px;background:linear-gradient(165deg,#373a40,#25272c);border:1px solid rgba(210,166,86,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+#now-brief .nb-carte:first-child,#now-brief .nb-carte:nth-child(2){grid-column:1/-1}
+#now-brief .nb-carte small{color:#d2a656;font:600 10.5px/1 Inter,system-ui,sans-serif;letter-spacing:.12em;text-transform:uppercase}
+#now-brief .nb-carte b{color:#f3eee4;font:600 16px/1.2 Inter,system-ui,sans-serif}
+#now-brief .nb-carte span{color:#bdb6a9;font:400 12.5px/1.35 Inter,system-ui,sans-serif}
+#now-brief .nb-bas{display:flex;gap:10px;margin-top:14px}
+#now-brief .nb-bas button{all:unset;cursor:pointer;flex:1;text-align:center;padding:12px;border-radius:16px;background:linear-gradient(170deg,#3a3d43,#2a2d32);border:1px solid rgba(210,166,86,.35);color:#e2c27c;font:600 13.5px/1 Inter,system-ui,sans-serif}
+#now-brief .nb-bas button:first-child{background:linear-gradient(170deg,#c99a45,#9a7330);color:#1b1d21;border-color:transparent}

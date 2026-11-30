@@ -234,7 +234,7 @@
    * Sans chauffe : chargé seulement fiche ouverte ; une image visible à la fois (aucun calcul de dessin) ;
    * 3 boucles puis arrêt sur l'image la plus récente ; coupé dès que la fiche se ferme ou que l'écran s'éteint. */
   let radarMinuterie = 0, radarCache = null;
-  function radarFermer() { clearInterval(radarMinuterie); radarMinuterie = 0; }
+  function radarFermer() { clearInterval(radarMinuterie); radarMinuterie = 0; const r = racine && racine.querySelector(".ep-radar"); if (r) r.remove(); }   // libère les ~120 images du radar
   async function radarOuvrir() {
     radarFermer();
     const fiche = racine.querySelector("#ep-prevision .ep-fiche"); if (!fiche) return;
@@ -472,5 +472,79 @@
     setInterval(() => document.documentElement.classList.toggle("ep-calme", Date.now() - vu > 15000), 3000);   // heure et notifications, sans animation
     addEventListener("resize", () => racine && !racine.hidden && rendre());
   })(0);
-  A.epure = { appliquer, rendre };
+  /* ---------- Îlot en haut de l'écran : l'activité du moment (guidage, lecture, messages), agrandi d'un toucher.
+   * ---------- Now Brief : le résumé de la journée (météo, agenda, rappels, messages, énergie, NOVA), lu par Astra si on veut.
+   * Mise à jour toutes les 2 s (en pause écran éteint), texte seulement si quelque chose change : aucune chauffe. */
+  let ilot = null, ilotOuvert = false;
+  const nonLus = () => ((A.etat && A.etat.notifs) || []).filter(n => !n.lu);
+  function activite() {
+    try { const g = A.carte && A.carte.guidageEnCours && A.carte.guidageEnCours(); if (g && g.etape) return { k: "gps", ic: g.etape.signe || "➤", txt: (g.etape.d >= 1000 ? (g.etape.d / 1000).toFixed(1).replace(".", ",") + " km" : Math.round(g.etape.d || 0) + " m"), sous: g.etape.texte || "", fin: g.minutes + " min · " + new Date(g.arrivee).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) }; } catch (e) {}
+    const titre = ((document.getElementById("cx-m-titre") || {}).textContent || "").trim();
+    if (titre && titre !== "—") return { k: "media", ic: "♪", txt: titre, sous: "En lecture" };
+    const nl = nonLus(); if (nl.length) return { k: "notifs", ic: "✉", txt: nl.length + " non lu" + (nl.length > 1 ? "s" : ""), sous: String(nl[nl.length - 1].titre || "").split(" · ")[0] };
+    return { k: "repos", ic: "", txt: "", sous: "" };
+  }
+  function ilotRendre() {
+    if (document.hidden) return;
+    if (!ilot) {
+      ilot = document.createElement("div"); ilot.id = "astra-ilot"; ilot.setAttribute("role", "button"); ilot.setAttribute("aria-label", "Îlot Astra");
+      document.body.appendChild(ilot);
+      ilot.addEventListener("click", e => {
+        const b = e.target.closest("[data-il]");
+        if (!b) { ilotOuvert = !ilotOuvert; ilotRendre(); return; }
+        const k = b.dataset.il; e.stopPropagation();
+        if (k === "brief") { ilotOuvert = false; ilotRendre(); nowBrief(); }
+        else if (k === "carte") { ilotOuvert = false; A.app.aller("carte"); }
+        else if (k === "notifs") { ilotOuvert = false; A.notifCentre && A.notifCentre.ouvrir && A.notifCentre.ouvrir(); }
+        else if (k === "pause" || k === "suivante") { const x = document.querySelector('#cx-media [data-cx-m="' + k + '"]'); x && x.click(); setTimeout(ilotRendre, 400); }
+        else if (k === "fermer") { ilotOuvert = false; ilotRendre(); }
+      });
+      document.addEventListener("click", e => { if (ilotOuvert && ilot && !ilot.contains(e.target)) { ilotOuvert = false; ilotRendre(); } }, true);
+    }
+    const a = activite();
+    let html;
+    if (!ilotOuvert) html = a.k === "repos" ? '<span class="il-point"></span>' : '<i class="il-ic">' + h(a.ic) + "</i><b>" + h(a.txt) + "</b>" + (a.k === "media" ? '<span class="il-onde"><i></i><i></i><i></i></span>' : "");
+    else {
+      const corps = a.k === "gps" ? '<div class="il-l"><i class="il-gros">' + h(a.ic) + "</i><div><b>" + h(a.txt) + "</b><small>" + h(a.sous) + "</small><em>Arrivée " + h(a.fin) + '</em></div></div><div class="il-bt"><button data-il="carte">Voir la carte</button></div>'
+        : a.k === "media" ? '<div class="il-l"><i class="il-gros">♪</i><div><b>' + h(a.txt) + '</b><small>En lecture</small></div></div><div class="il-bt"><button data-il="pause" aria-label="Lecture ou pause">❚❚</button><button data-il="suivante" aria-label="Suivant">⏭</button></div>'
+        : a.k === "notifs" ? '<div class="il-l"><i class="il-gros">✉</i><div><b>' + h(a.txt) + "</b><small>" + h(a.sous) + '</small></div></div><div class="il-bt"><button data-il="notifs">Ouvrir</button></div>'
+        : '<div class="il-l"><i class="il-gros">✦</i><div><b>' + h(salut()) + "</b><small>Rien en cours</small></div></div>";
+      html = corps + '<div class="il-bt il-bas"><button data-il="brief">☀ Now Brief</button><button data-il="fermer" aria-label="Réduire">⌃</button></div>';
+    }
+    const cls = "il-" + a.k + (ilotOuvert ? " ouvert" : "");
+    if (ilot.__h !== html) { ilot.innerHTML = html; ilot.__h = html; }
+    if (ilot.className !== cls) ilot.className = cls;
+  }
+  const salut = () => { const hh = new Date().getHours(); return hh < 5 ? "Bonne nuit" : hh < 12 ? "Bonjour" : hh < 18 ? "Bon après-midi" : "Bonsoir"; };
+  function nowBrief() {
+    const ancien = document.getElementById("now-brief"); if (ancien) ancien.remove();
+    const d = new Date(), jour = d.toDateString(), prenom = (A.etat && A.etat.profil && (A.etat.profil.surnom || A.etat.profil.prenom)) || "";
+    const lignes = [], dire = [];
+    if (meteo) { const c = CIEL(meteo.code); lignes.push(["Météo", c[0] + " " + meteo.temp + "° · " + c[1], "Ressenti " + (meteo.ressenti != null ? meteo.ressenti : meteo.temp) + "° · " + meteo.min + "°/" + meteo.max + "°" + (meteo.pluie != null && meteo.pluie >= 30 ? " · pluie " + meteo.pluie + " %" : "")]); dire.push("Il fait " + meteo.temp + " degrés, " + c[1].toLowerCase() + "."); }
+    const ag = ((A.etat && A.etat.agenda) || []).filter(e => e && e.debut && new Date(e.debut).toDateString() === jour).sort((x, y) => x.debut - y.debut);
+    lignes.push(["Agenda", ag.length ? ag.length + " rendez-vous" : "Journée libre", ag.slice(0, 3).map(e => new Date(e.debut).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + " " + e.titre + (e.lieu ? " · " + e.lieu : "")).join("\n") || "Rien de prévu aujourd’hui"]);
+    dire.push(ag.length ? "Vous avez " + ag.length + " rendez-vous, le premier : " + ag[0].titre + "." : "Votre journée est libre.");
+    const rp = ((A.etat && A.etat.rappels) || []).filter(r => r && !r.fait && (!r.quand || new Date(r.quand).toDateString() === jour));
+    if (rp.length) { lignes.push(["Rappels", rp.length + " à faire", rp.slice(0, 3).map(r => "• " + r.texte).join("\n")]); dire.push(rp.length + " rappel" + (rp.length > 1 ? "s" : "") + " à faire."); }
+    const nl = nonLus(); lignes.push(["Messages", nl.length ? nl.length + " non lu" + (nl.length > 1 ? "s" : "") : "À jour", [...new Set(nl.map(n => String(n.titre || "").split(" · ")[0]).filter(Boolean))].slice(0, 3).join(", ") || "Aucun nouveau message"]);
+    if (nl.length) dire.push(nl.length + " message" + (nl.length > 1 ? "s" : "") + " non lu" + (nl.length > 1 ? "s" : "") + ".");
+    const en = WIDGETS.find(w => w.k === "energie"); if (en) { const v = en.val(); lignes.push(["Énergie", v[0], v[1]]); }
+    if (novaAdr()) lignes.push(["NOVA", nova.etat === "ok" ? "En ligne" : nova.etat === "ko" ? "Hors ligne" : "Vérification…", novaAdr()]);
+    const texte = salut() + (prenom ? " " + prenom : "") + ". " + dire.join(" ");
+    const b = document.createElement("section"); b.id = "now-brief"; b.setAttribute("role", "dialog"); b.setAttribute("aria-label", "Now Brief");
+    b.innerHTML = '<div class="nb-feuille"><header><small>NOW BRIEF · ' + h(d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })) + "</small><h2>" + h(salut() + (prenom ? ", " + prenom : "")) + '</h2><button data-nb="fermer" aria-label="Fermer">✕</button></header><div class="nb-cartes">' +
+      lignes.map(l => '<div class="nb-carte"><small>' + h(l[0]) + "</small><b>" + h(l[1]) + "</b><span>" + h(l[2]).replace(/\n/g, "<br>") + "</span></div>").join("") +
+      '</div><div class="nb-bas"><button data-nb="lire">▶ Écouter le brief</button><button data-nb="astra">Parler à Astra</button></div></div>';
+    document.body.appendChild(b);
+    b.addEventListener("click", e => { const k = e.target.closest("[data-nb]"); if (!k) { if (e.target === b) b.remove(); return; }
+      if (k.dataset.nb === "fermer") b.remove(); else if (k.dataset.nb === "lire") { try { A.cerveau && A.cerveau.dire && A.cerveau.dire(texte); } catch (x) {} } else if (k.dataset.nb === "astra") { b.remove(); A.app.aller("cerveau"); } });
+  }
+  (function demarrerIlot(n) {
+    if (!A.app || !A.etat || !A.etat.seance) { if (n < 120) setTimeout(() => demarrerIlot(n + 1), 250); return; }
+    ilotRendre(); setInterval(ilotRendre, 2000);
+    // mémoire : la carte 3D du widget est libérée une minute après avoir quitté l'accueil
+    let cache3d = 0; setInterval(() => { if (racine && racine.hidden) { if (gl && ++cache3d >= 2) { liberer3d(); cache3d = 0; } } else cache3d = 0; }, 30000);   // en pause automatiquement écran éteint (minuteries < 10 s)
+  })(0);
+
+  A.epure = { appliquer, rendre, nowBrief };
 })();

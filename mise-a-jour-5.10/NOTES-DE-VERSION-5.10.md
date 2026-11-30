@@ -25,7 +25,15 @@
 **Fitness.**
 - Le programme, les séances et les pesées ne s'effacent plus.
 
+**Îlot et Now Brief.**
+- Un îlot en haut de l'écran montre l'activité du moment : prochaine manœuvre du GPS, morceau en lecture, messages non lus. Un toucher l'agrandit avec ses commandes.
+- Now Brief : votre journée d'un coup d'œil (météo, agenda, rappels, messages, énergie, NOVA). « Écouter le brief » le fait lire par Astra.
+
+**GPS 3D.**
+- Caméra plus inclinée derrière la flèche pour voir la route devant ; le zoom suit la vitesse.
+
 **Plus fluide, moins de chauffe (5.10).**
+- Mémoire : la roue, le radar et le Now Brief sont libérés dès qu'on les ferme ; la carte 3D du widget une minute après avoir quitté l'accueil.
 - Deux fois moins de calcul au repos sur l'accueil : le tableau caché sous l'accueil, l'onde vocale cachée et la surveillance de l'écran ne tournent plus pour rien.
 - Pendant le guidage, la carte reste fluide (20 images/s minimum) même sans toucher l'écran.
 - GPS : fond de carte clair et détaillé TomTom (rues, noms, lieux), avec le tracé doré bordé de sombre et des bâtiments 3D sobres d'Astra par-dessus. L'écran reste dégagé (plus de pastille « trafic… » ni de doublon d'informations).
