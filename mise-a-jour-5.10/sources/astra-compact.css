@@ -201,11 +201,6 @@ html:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2):not(#q3) body #app .fil .msg :
 /* Menu (dock) : halo doré fixe, sans animation (aucune chauffe) */
 html:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .dock.verre{box-shadow:0 0 0 1px rgba(210,166,86,.35),0 0 22px 2px rgba(210,166,86,.22),0 -10px 30px -14px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08)!important}
 html:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2) body .dock.verre .dock-fixe.actif{box-shadow:0 0 14px rgba(210,166,86,.45),inset 0 0 0 1px rgba(226,194,124,.5)!important;border-radius:16px!important}
-/* Menu des applis : halo doré sur l'appli touchée (tiroir, alphabet, dock) — bref, sans animation continue */
-html:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7) body :is(#tiroir .tr-app,#epure .ep-bulle button,.dock-msg button){transition:box-shadow .18s ease,transform .18s ease!important}
-html:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7) body :is(#tiroir .tr-app,#epure .ep-bulle button,.dock-msg button):is(:active,.halo){
-  box-shadow:0 0 0 2px rgba(226,194,124,.75),0 0 22px 4px rgba(210,166,86,.45),inset 0 0 14px rgba(210,166,86,.18)!important;transform:scale(.97)!important;border-radius:18px!important}
-html:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7) body #tiroir .tr-app:is(:active,.halo)>i,html:not(#z):not(#zz):not(#zzz):not(#q1):not(#q2):not(#q3):not(#q4):not(#q5):not(#q6):not(#q7) body #tiroir .tr-app:is(:active,.halo) img{box-shadow:0 0 16px 3px rgba(226,194,124,.6)!important}
 /* teinte unique or, quel que soit le moment de la journée */
 html:not(#z):not(#zz),html:not(#z):not(#zz) body,html:not(#z):not(#zz) body #app,html:not(#z):not(#zz) body #app #astra-interface,html:not(#z):not(#zz) body [data-teinte]{--nc:#d2a656!important;--nc2:#8f6a28!important;--nc-rgb:210,166,86!important}
 /* Guidage : pas de doublon « horizon » sous le panneau, messageries masquées, plus de carte visible */

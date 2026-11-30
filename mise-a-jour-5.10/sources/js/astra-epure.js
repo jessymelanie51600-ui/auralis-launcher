@@ -91,6 +91,66 @@
     else if (k === "fermer-meteo") { racine.querySelector("#ep-prevision").hidden = true; rendre(); }
   }
 
+  /* ---------- Roue des applis : halo doré animé au centre, applis en cercle autour.
+   * On tourne la roue du doigt pour parcourir toutes les applis ; un toucher entoure l'appli du halo puis l'ouvre.
+   * L'animation ne tourne que roue ouverte (aucune chauffe ensuite). « Liste » ouvre le menu classique. */
+  const ROUE_N = 12; let PAS = 30, roueSlots = 12;
+  let roueEl = null, roueListe = [], roueOff = 0, roueAng = 0;
+  function roueApps() {
+    const l = applis().filter(a => a && (a.nom || a.label));
+    return l.sort((x, y) => fold(x.nom || x.label).localeCompare(fold(y.nom || y.label)));
+  }
+  function rouePlacer() {
+    if (!roueEl) return;
+    const R = Math.min(innerWidth, innerHeight * .62) * .39, N = roueListe.length;
+    roueEl.querySelectorAll(".rq-app").forEach((b, k) => {
+      const a = N && k < roueSlots ? roueListe[((roueOff + k) % N + N) % N] : null;
+      if (!a) { b.hidden = true; return; } b.hidden = false;
+      const ang = (k * PAS + roueAng - 90) * Math.PI / 180;
+      b.style.transform = "translate(" + (Math.cos(ang) * R).toFixed(1) + "px," + (Math.sin(ang) * R).toFixed(1) + "px)";
+      if (b.__a !== a) { b.__a = a; const ic = icone(a); b.innerHTML = (ic ? '<img alt="" src="' + h(ic) + '">' : '<i>' + h((a.nom || "?").charAt(0)) + "</i>") + "<span>" + h(a.nom || a.label) + "</span>"; }
+    });
+  }
+  function roueFermer() { if (!roueEl) return; roueEl.classList.add("sort"); const r = roueEl; roueEl = null; setTimeout(() => r.remove(), 220); }
+  function roueOuvrir() {
+    roueListe = roueApps(); if (!roueListe.length) return tiroirClassique(true);
+    roueFermer(); roueOff = 0; roueAng = 0; roueSlots = Math.min(ROUE_N, roueListe.length); PAS = 360 / roueSlots;
+    const r = document.createElement("section"); r.id = "ep-roue"; r.setAttribute("role", "dialog"); r.setAttribute("aria-label", "Applications");
+    r.innerHTML = '<div class="rq-scene"><div class="rq-halo" aria-hidden="true"><i></i><i></i></div><div class="rq-centre"><b>' + roueListe.length + ' applis</b><small>Tournez la roue · touchez une appli</small></div>' +
+      Array.from({ length: ROUE_N }, () => '<button class="rq-app"></button>').join("") + "</div>" +
+      '<nav class="rq-bas"><button data-rq="liste">Liste</button><button data-rq="fermer" aria-label="Fermer">✕</button></nav>';
+    document.body.appendChild(r); roueEl = r; rouePlacer();
+    const scene = r.querySelector(".rq-scene"); let a0 = null, ang0 = 0, bouge = 0;
+    const angle = e => { const b = scene.getBoundingClientRect(); return Math.atan2(e.clientY - (b.top + b.height / 2), e.clientX - (b.left + b.width / 2)) * 180 / Math.PI; };
+    scene.addEventListener("pointerdown", e => { a0 = angle(e); ang0 = roueAng; bouge = 0; }, { passive: true });
+    scene.addEventListener("pointermove", e => {
+      if (a0 == null) return; let d = angle(e) - a0; if (d > 180) d -= 360; if (d < -180) d += 360;
+      bouge = Math.max(bouge, Math.abs(d)); roueAng = ang0 + d;
+      while (roueAng >= PAS) { roueAng -= PAS; ang0 -= PAS; roueOff -= 1; }
+      while (roueAng < 0) { roueAng += PAS; ang0 += PAS; roueOff += 1; }
+      rouePlacer();
+    }, { passive: true });
+    const fin = () => { a0 = null; }; scene.addEventListener("pointerup", fin); scene.addEventListener("pointercancel", fin);
+    r.addEventListener("click", e => {
+      const k = e.target.closest("[data-rq]"); if (k) { if (k.dataset.rq === "liste") { roueFermer(); tiroirClassique(true); } else roueFermer(); return; }
+      const b = e.target.closest(".rq-app"); if (!b || !b.__a || bouge > 6) return;
+      const a = b.__a; r.querySelectorAll(".rq-app.choisi").forEach(x => x.classList.remove("choisi")); b.classList.add("choisi");
+      const c = r.querySelector(".rq-centre"); c.innerHTML = "<b>" + h(a.nom || a.label) + "</b><small>Ouverture…</small>"; r.classList.add("lance");
+      setTimeout(() => { lancer(a); roueFermer(); }, 380);
+      if (e.target === r) roueFermer();
+    });
+  }
+  // le menu des applis s'ouvre en roue ; « Liste » garde le menu classique
+  let tiroirClassique = o => { try { A.app.tiroir(o); } catch (e) {} };
+  (function brancherRoue(n) {
+    if (!A.app || typeof A.app.tiroir !== "function") { if (n < 120) setTimeout(() => brancherRoue(n + 1), 250); return; }
+    if (A.app.tiroir.__roue) return;
+    const t0 = A.app.tiroir;
+    tiroirClassique = function (o) { return t0.apply(A.app, arguments); };
+    A.app.tiroir = function (o) { if (o && reg().roueApplis !== false) { roueOuvrir(); return; } if (!o) roueFermer(); return t0.apply(this, arguments); };
+    A.app.tiroir.__roue = 1; A.app.tiroir.__compact = t0.__compact;
+  })(0);
+
   /* ---------- NOVA : votre serveur de projets sur le PC (port 3199). Voyant vert s'il répond sur le Wi-Fi.
    * Vérifié toutes les 60 s seulement quand l'accueil est affiché (pas de chauffe), et à chaque appui. */
   const nova = { etat: "inconnu", ms: 0, t: 0 };
@@ -155,14 +215,16 @@
   function position() { const g = A.geo && A.geo.position; if (g && (g.lat || g.latitude)) return Promise.resolve({ lat: g.lat || g.latitude, lon: g.lon || g.lng || g.longitude });
     return new Promise(ok => { try { navigator.geolocation.getCurrentPosition(p => ok({ lat: p.coords.latitude, lon: p.coords.longitude }), () => ok(meteo && meteo.pos || null), { maximumAge: 36e5, timeout: 8000 }); } catch (e) { ok(null); } }); }
   async function majMeteo() {
-    if (meteo && Date.now() - meteo.t < 30 * 60e3) return;
+    if (meteo && meteo.v === 2 && Date.now() - meteo.t < 10 * 60e3) return;   // temps réel : toutes les 10 min
     const pos = await position(); if (!pos) return;
     try {
-      const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + pos.lat.toFixed(3) + "&longitude=" + pos.lon.toFixed(3) + "&current=temperature_2m,weather_code&hourly=temperature_2m,weather_code,precipitation_probability&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2");
+      const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + pos.lat.toFixed(3) + "&longitude=" + pos.lon.toFixed(3) + "&current=temperature_2m,weather_code,apparent_temperature,relative_humidity_2m,wind_speed_10m,is_day&hourly=temperature_2m,weather_code,precipitation_probability&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2");
       const d = await r.json(); if (!d.current) return;
       const H = d.hourly || {}, now = Date.now(), heures = [];
       (H.time || []).forEach((x, i) => { const ts = new Date(x).getTime(); if (ts > now - 36e5 && ts < now + 24 * 36e5 && heures.length < 24) heures.push({ h: new Date(x).getHours(), t: Math.round(H.temperature_2m[i]), c: H.weather_code[i], p: H.precipitation_probability ? H.precipitation_probability[i] : null }); });
-      meteo = { t: Date.now(), pos, temp: Math.round(d.current.temperature_2m), code: d.current.weather_code, min: Math.round(d.daily.temperature_2m_min[0]), max: Math.round(d.daily.temperature_2m_max[0]), heures };
+      const C0 = d.current, maintenant = heures[0] || {};
+      meteo = { v: 2, t: Date.now(), pos, temp: Math.round(C0.temperature_2m), code: C0.weather_code, min: Math.round(d.daily.temperature_2m_min[0]), max: Math.round(d.daily.temperature_2m_max[0]), heures,
+        ressenti: C0.apparent_temperature != null ? Math.round(C0.apparent_temperature) : null, hum: C0.relative_humidity_2m, vent: C0.wind_speed_10m != null ? Math.round(C0.wind_speed_10m) : null, jour: C0.is_day !== 0, pluie: maintenant.p };
       try { localStorage.setItem("astra_epure_meteo", JSON.stringify(meteo)); } catch (e) {}
       rendre();
     } catch (e) {}
@@ -285,13 +347,17 @@
     if (!racine || racine.hidden) return;
     const d = new Date();
     racine.querySelector("#ep-h").textContent = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
-    const meteoTxt = (document.querySelector("#uc-tete .uc-meteo, #uc-tete [class*=meteo]") || {}).textContent || "";
-    const bat = (document.querySelector("#uc-tete [class*=batt], #uc-tete [class*=bat]") || {}).textContent || "";
-    racine.querySelector("#ep-date").textContent = [d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }), meteoTxt.replace(/\s+/g, " ").trim().slice(0, 18), bat.replace(/\s+/g, " ").trim()].filter(x => x && !/--/.test(x)).join(" · ");
+    racine.querySelector("#ep-date").textContent = [d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })].filter(x => x && !/--/.test(x)).join(" · ");
     const Mb = racine.querySelector("#ep-meteo"), Pr = racine.querySelector("#ep-prevision");
     if (meteo && Date.now() - meteo.t < 3 * 36e5) {
       const c = CIEL(meteo.code); Mb.hidden = false;
-      Mb.innerHTML = "<i>" + c[0] + "</i><b>" + meteo.temp + "°</b><span>" + h(c[1]) + " · " + meteo.min + "° / " + meteo.max + "°</span><em>" + "prévisions ›" + "</em>";
+      const typ = meteo.code === 0 || meteo.code === 1 ? (meteo.jour === false ? "lune" : "soleil") : meteo.code === 2 ? (meteo.jour === false ? "lune-nuage" : "eclaircie") : meteo.code === 3 ? "nuage" : meteo.code <= 48 ? "brume" : meteo.code >= 95 ? "orage" : (meteo.code >= 71 && meteo.code <= 77) || meteo.code === 85 || meteo.code === 86 ? "neige" : "pluie";
+      const det = [meteo.vent != null ? "<i>💨 " + meteo.vent + " km/h</i>" : "", meteo.hum != null ? "<i>💧 " + meteo.hum + " %</i>" : "", meteo.pluie != null ? "<i>☔ " + meteo.pluie + " %</i>" : ""].join("");
+      // ciel vivant derrière la carte : moment de la journée + vraie météo
+      const hh = new Date().getHours(), moment = meteo.jour === false ? "nuit" : hh < 9 ? "aube" : hh >= 17 ? "soir" : "jour";
+      const ciel = '<span class="em-ciel em-c-' + typ + " em-" + moment + '" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="pr"></i><i class="fl"></i></span>';
+      const mh = ciel + '<span class="em-ic em-' + typ + '" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></span><b>' + meteo.temp + '°</b><span class="em-txt"><strong>' + h(c[1]) + "</strong><small>" + (meteo.ressenti != null ? "Ressenti " + meteo.ressenti + "° · " : "") + meteo.min + "°/" + meteo.max + '°</small></span><span class="em-det">' + det + "</span>";
+      if (Mb.__h !== mh) { Mb.innerHTML = mh; Mb.__h = mh; }
       // 4 moments clés en tuiles (pas de frise horaire) : dans 3 h, ce soir, cette nuit, demain matin
       const hs = meteo.heures || [], prend = (k, lab) => { const x = hs[Math.min(k, hs.length - 1)]; return x ? { lab, x } : null; };
       const idx = cible => { let best = -1, bd = 99; hs.forEach((x, i) => { const d = (x.h - cible + 24) % 24; if (i > 0 && d < bd) { bd = d; best = i; } }); return best; };
@@ -364,7 +430,10 @@
     try { A.sur && A.sur("vue", () => setTimeout(appliquer, 0)); } catch (e) {}
     setInterval(() => { if (!document.hidden && racine && !racine.hidden) rendre(); }, 5000);
     verifierNova(); setInterval(() => { if (!document.hidden && racine && !racine.hidden) verifierNova(); }, 60e3);
-    majMeteo(); setInterval(() => { if (!document.hidden) majMeteo(); }, 10 * 60e3);   // heure et notifications, sans animation
+    majMeteo(); setInterval(() => { if (!document.hidden) majMeteo(); }, 10 * 60e3);
+    // l'icône météo s'anime quand on regarde l'écran, puis se fige après 15 s sans toucher (pas de chauffe)
+    let vu = Date.now(); addEventListener("pointerdown", () => { vu = Date.now(); document.documentElement.classList.remove("ep-calme"); }, { passive: true, capture: true });
+    setInterval(() => document.documentElement.classList.toggle("ep-calme", Date.now() - vu > 15000), 3000);   // heure et notifications, sans animation
     addEventListener("resize", () => racine && !racine.hidden && rendre());
   })(0);
   A.epure = { appliquer, rendre };

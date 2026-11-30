@@ -3,9 +3,10 @@
     "date": "2026-11-29",
     "notes": [
         "Plus fluide, moins de chauffe : deux fois moins de calcul au repos sur l’accueil (le tableau caché, l’onde vocale cachée et la surveillance de l’écran ne tournent plus pour rien)",
-        "GPS : la carte d’origine est de retour (ses couleurs, jour / nuit automatique, son tracé) ; guidage fluide à 20 images/s minimum et écran dégagé",
+        "GPS : fond de carte clair et détaillé TomTom (rues, noms, lieux), tracé doré bordé de sombre, bâtiments 3D sobres ; fluide à 20 images/s pendant le guidage",
+        "Menu des applis en roue : halo doré animé au centre, applis en cercle autour, on tourne du doigt et on touche pour ouvrir (« Liste » pour le menu classique)",
+        "Accueil stable : aucun widget ne bouge tout seul (chaque carte a sa place fixe, la météo garde sa place)",
         "Accueil : widgets aux cadres plus courts, bien empilés et légèrement espacés ; Position avec carte 3D détaillée (bâtiments en relief, rues, noms) en graphite et or",
-        "Menu des applis : halo doré sur l’appli que vous touchez",
         "Un seul thème or : la teinte ne vire plus au violet le soir ; icônes décodées hors du fil principal",
         "Widget NOVA : voyant vert si le site NOVA répond (Wi-Fi ou lien https, même en 4G), rouge sinon ; « Ouvrir » le consulte dans le launcher, seulement s’il est en ligne",
         "Fitness : le programme, les séances et les pesées ne s’effacent plus (une autre fenêtre d’Astra pouvait les écraser)",

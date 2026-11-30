@@ -159,15 +159,7 @@
   })(0);
 })();
 
-/* Halo de sélection : l'appli touchée garde son halo doré le temps qu'elle s'ouvre */
-(function () {
-  "use strict";
-  document.addEventListener("pointerdown", e => {
-    const b = e.target.closest && e.target.closest("#tiroir .tr-app, #epure .ep-bulle button, .dock-msg button");
-    if (!b) return;
-    b.classList.add("halo"); setTimeout(() => b.classList.remove("halo"), 650);
-  }, { passive: true, capture: true });
-})();
+
 
 /* Un seul thème : pas de teinte qui change selon l'heure (le soir virait au violet) */
 (function () {
@@ -192,55 +184,46 @@
   tout(document);
 })();
 
-/* Carte de navigation Astra : style net, comme un GPS de voiture, aux couleurs d'Astra.
- * Aplats sans motifs (plus de vagues, de points ni de fenêtres dessinées), rues bordées, grands axes or,
- * bâtiments sobres, tracé épais bordé de sombre, noms lisibles. Une seule passe par style : aucune chauffe. */
+/* Carte du GPS : fond de carte clair TomTom (rues, noms, lieux, détaillé), tracé et bâtiments 3D d'Astra par-dessus.
+ * Utilise la clé TomTom déjà présente dans Astra (celle du trafic). Sans clé, la carte d'origine reste.
+ * Une seule passe par style, rien d'animé : aucune chauffe en plus. */
 (function () {
   "use strict";
-  const C = { fond: "#1b1d21", sol: "#1e2024", eau: "#1d2a36", eauL: "#27394b", vert: "#1f2a23", bat2d: "#26292e",
-    bord: "#0e0f11", autoroute: "#c9a04f", principale: "#7a7e87", secondaire: "#666a72", tertiaire: "#55585f", rue: "#44474e", chemin: "#33363b", rail: "#3a3b3e",
-    nomRue: "#cfc9bd", nomLieu: "#ece7dd", nomPoi: "#c9b28a", halo: "#111214" };
+  const cleTomTom = () => { try { const k = localStorage.getItem("auralis_ios_tomtom"); if (k) return k; if (localStorage.getItem("auralis_ios_tomtom_retiree")) return ""; } catch (e) {} return "6RFFq1dcAIDjKUnq2PZxpeRLmGyC8Wpf"; };
   const regler = (m, id, k, v) => { try { if (JSON.stringify(m.getPaintProperty(id, k)) !== JSON.stringify(v)) m.setPaintProperty(id, k, v); } catch (e) {} };
-  const sansMotif = (m, id, k) => { try { if (m.getPaintProperty(id, k) != null) m.setPaintProperty(id, k, undefined); } catch (e) {} };
-  let carte = null, fait = false;
-  function traceAstra(m) {   // tracé : épais, doré, bordé de sombre, ligne centrale claire
+  const montrer = (m, id, oui) => { try { const v = oui ? "visible" : "none"; if (m.getLayoutProperty(id, "visibility") !== v) m.setLayoutProperty(id, "visibility", v); } catch (e) {} };
+  let carte = null;
+  function traceAstra(m) {   // tracé : épais, doré, bordé de sombre, ligne centrale claire — bien visible sur fond clair
     if (!m.getLayer("route-corps")) return;
-    regler(m, "route-halo", "line-color", "#1a1408"); regler(m, "route-halo", "line-opacity", .95); regler(m, "route-halo", "line-blur", 0);
+    regler(m, "route-halo", "line-color", "#5a3f10"); regler(m, "route-halo", "line-opacity", .9); regler(m, "route-halo", "line-blur", 0);
     regler(m, "route-halo", "line-width", ["interpolate", ["linear"], ["zoom"], 11, 9, 15, 16, 18, 28]);
-    regler(m, "route-corps", "line-color", "#e0b04f"); regler(m, "route", "line-color", "#fff3d6");
+    regler(m, "route-corps", "line-color", "#d29a2e"); regler(m, "route", "line-color", "#fff4d8");
   }
   function styler(m) {
     if (!m.isStyleLoaded || !m.isStyleLoaded()) return;
+    const cle = cleTomTom(); if (!cle) { traceAstra(m); return; }
+    if (!m.getSource("astra-tomtom")) {
+      try { m.addSource("astra-tomtom", { type: "raster", tileSize: 256, maxzoom: 20, attribution: "© TomTom",
+        tiles: ["a", "b", "c", "d"].map(x => "https://" + x + ".api.tomtom.com/map/1/tile/basic/main/{z}/{x}/{y}.png?tileSize=256&view=Unified&language=fr-FR&key=" + encodeURIComponent(cle)) }); } catch (e) { return; }
+    }
     const st = m.getStyle(); if (!st || !st.layers) return;
+    const premier = st.layers.find(l => l.type !== "background");
+    if (!m.getLayer("astra-tomtom")) { try { m.addLayer({ id: "astra-tomtom", type: "raster", source: "astra-tomtom", paint: { "raster-fade-duration": 0 } }, premier && premier.id); } catch (e) {} }
+    const sources = st.sources || {};
     st.layers.forEach(l => {
-      const id = l.id, t = ((l["source-layer"] || "") + " " + id).toLowerCase();
-      if (/^(route|suivi|astra-)/.test(id)) return;
-      if (l.type === "background") regler(m, id, "background-color", C.fond);
-      else if (l.type === "fill") {
-        sansMotif(m, id, "fill-pattern");
-        regler(m, id, "fill-color", /water|ocean|lake|river|eau/.test(t) ? C.eau : /park|wood|forest|grass|green|garden|cemetery|pitch|nature|vert/.test(t) ? C.vert : /building|batiment/.test(t) ? C.bat2d : C.sol);
-        regler(m, id, "fill-opacity", 1);
-      } else if (l.type === "fill-extrusion") {
-        sansMotif(m, id, "fill-extrusion-pattern");
-        regler(m, id, "fill-extrusion-color", ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 6], 0, "#2a2d32", 20, "#31343a", 60, "#3a3d43", 150, "#46494f"]);
-        regler(m, id, "fill-extrusion-opacity", .88);
-      } else if (l.type === "line") {
-        if (/water|river|waterway/.test(t)) regler(m, id, "line-color", C.eauL);
-        else if (/rail/.test(t)) regler(m, id, "line-color", C.rail);
-        else if (/road|street|highway|motorway|trunk|primary|secondary|tertiary|minor|transportation|service|path|track/.test(t) && !/boundary|admin/.test(t)) {
-          if (/case|casing|outline/.test(t)) regler(m, id, "line-color", C.bord);
-          else regler(m, id, "line-color", /motorway|trunk|mot_|_mot/.test(t) ? C.autoroute : /primary|_pri/.test(t) ? C.principale : /secondary|_sec/.test(t) ? C.secondaire : /tertiary|_ter/.test(t) ? C.tertiaire : /service|path|track|foot|cycle/.test(t) ? C.chemin : C.rue);
-          sansMotif(m, id, "line-pattern");
-        }
-      } else if (l.type === "symbol") {
-        const nom = /transportation_name|road|street/.test(t) ? C.nomRue : /poi|amenity|shop/.test(t) ? C.nomPoi : C.nomLieu;
-        if (l.layout && l.layout["text-field"] != null) { regler(m, id, "text-color", nom); regler(m, id, "text-halo-color", C.halo); regler(m, id, "text-halo-width", 1.6); }
+      if (l.id === "astra-tomtom") return;
+      const src = sources[l.source] || {};
+      // le fond TomTom dessine déjà sols, rues, eau et noms : on masque la carte vectorielle d'origine (sauf bâtiments 3D)
+      if (l.type === "background") return regler(m, l.id, "background-color", "#efece6");
+      if (src.type === "vector" && l.type !== "fill-extrusion") return montrer(m, l.id, false);
+      if (l.type === "fill-extrusion") {
+        try { if (m.getPaintProperty(l.id, "fill-extrusion-pattern") != null) m.setPaintProperty(l.id, "fill-extrusion-pattern", undefined); } catch (e) {}
+        regler(m, l.id, "fill-extrusion-color", ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 6], 0, "#e2ddd4", 30, "#d6d0c5", 100, "#c8c1b5"]);
+        regler(m, l.id, "fill-extrusion-opacity", .78);
       }
     });
-    // tracé : épais, doré, bordé de sombre, ligne centrale claire (lisible d'un coup d'œil)
+    try { m.setSky && m.setSky({ "sky-color": "#cfd6de", "horizon-color": "#efe7d6", "fog-color": "#efece6", "sky-horizon-blend": .5, "horizon-fog-blend": .6, "fog-ground-blend": .55 }); } catch (e) {}
     traceAstra(m);
-    try { m.setSky && m.setSky({ "sky-color": "#0f1013", "horizon-color": "#2a2c31", "fog-color": "#1b1d21", "sky-horizon-blend": .5, "horizon-fog-blend": .7, "fog-ground-blend": .6 }); } catch (e) {}
-    fait = !!m.getLayer("route-corps") || fait;
   }
   let prevu = 0; const plan = m => { if (prevu) return; prevu = setTimeout(() => { prevu = 0; styler(m); }, 150); };
   function suivre() {
@@ -249,7 +232,7 @@
     document.documentElement.classList.toggle("en-guidage", v === "carte" && !!vc && vc.classList.contains("guidage"));
     const m = A.carte && A.carte.gl && A.carte.gl();
     if (m && m !== carte) {
-      carte = m; fait = false;
+      carte = m;
       m.on("style.load", () => plan(m));
       // l'animation du tracé change un style ~7 fois/s : on ne repasse que quand de nouvelles couches arrivent
       let nb = 0; m.on("styledata", () => { const n = (m.style && m.style._order && m.style._order.length) || 0; if (n !== nb) { nb = n; plan(m); } });

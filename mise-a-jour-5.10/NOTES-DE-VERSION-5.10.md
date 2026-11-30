@@ -21,7 +21,6 @@
 
 **Discussion et menu.**
 - Dans la discussion avec Astra, vos bulles sont en or profond et le texte est lisible.
-- Le menu a un halo doré, et l'appli que vous touchez dans le menu des applis s'entoure d'un halo doré.
 
 **Fitness.**
 - Le programme, les séances et les pesées ne s'effacent plus.
@@ -29,7 +28,15 @@
 **Plus fluide, moins de chauffe (5.10).**
 - Deux fois moins de calcul au repos sur l'accueil : le tableau caché sous l'accueil, l'onde vocale cachée et la surveillance de l'écran ne tournent plus pour rien.
 - Pendant le guidage, la carte reste fluide (20 images/s minimum) même sans toucher l'écran.
-- La carte d'origine du GPS est de retour : ses couleurs, le passage jour / nuit automatique et son tracé. L'écran reste dégagé (plus de pastille « trafic… » ni de doublon d'informations).
+- GPS : fond de carte clair et détaillé TomTom (rues, noms, lieux), avec le tracé doré bordé de sombre et des bâtiments 3D sobres d'Astra par-dessus. L'écran reste dégagé (plus de pastille « trafic… » ni de doublon d'informations).
+
+**Menu des applis en roue.**
+- Un halo doré animé au centre, vos applis en cercle autour.
+- On tourne la roue du doigt pour toutes les parcourir ; un toucher entoure l'appli du halo puis l'ouvre.
+- « Liste » ouvre le menu classique. Plus de halo sur les icônes ailleurs.
+
+**Accueil stable.**
+- Aucun widget ne bouge tout seul : chaque carte a sa place et sa hauteur fixes, la météo garde sa place même avant d'arriver.
 
 **Le téléphone chauffe beaucoup moins.**
 - Les animations ralentissent quand on ne touche pas l'écran.
