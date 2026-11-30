@@ -192,22 +192,76 @@
   tout(document);
 })();
 
-/* GPS : la carte d'origine d'Astra (couleurs, jour / nuit automatique, tracé) ; on garde seulement l'écran dégagé
- * pendant le guidage. La 5.09 avait forcé le mode nuit : on remet le réglage automatique une seule fois. */
+/* Carte de navigation Astra : style net, comme un GPS de voiture, aux couleurs d'Astra.
+ * Aplats sans motifs (plus de vagues, de points ni de fenêtres dessinées), rues bordées, grands axes or,
+ * bâtiments sobres, tracé épais bordé de sombre, noms lisibles. Une seule passe par style : aucune chauffe. */
 (function () {
   "use strict";
+  const C = { fond: "#1b1d21", sol: "#1e2024", eau: "#1d2a36", eauL: "#27394b", vert: "#1f2a23", bat2d: "#26292e",
+    bord: "#0e0f11", autoroute: "#c9a04f", principale: "#7a7e87", secondaire: "#666a72", tertiaire: "#55585f", rue: "#44474e", chemin: "#33363b", rail: "#3a3b3e",
+    nomRue: "#cfc9bd", nomLieu: "#ece7dd", nomPoi: "#c9b28a", halo: "#111214" };
+  const regler = (m, id, k, v) => { try { if (JSON.stringify(m.getPaintProperty(id, k)) !== JSON.stringify(v)) m.setPaintProperty(id, k, v); } catch (e) {} };
+  const sansMotif = (m, id, k) => { try { if (m.getPaintProperty(id, k) != null) m.setPaintProperty(id, k, undefined); } catch (e) {} };
+  let carte = null, fait = false;
+  function traceAstra(m) {   // tracé : épais, doré, bordé de sombre, ligne centrale claire
+    if (!m.getLayer("route-corps")) return;
+    regler(m, "route-halo", "line-color", "#1a1408"); regler(m, "route-halo", "line-opacity", .95); regler(m, "route-halo", "line-blur", 0);
+    regler(m, "route-halo", "line-width", ["interpolate", ["linear"], ["zoom"], 11, 9, 15, 16, 18, 28]);
+    regler(m, "route-corps", "line-color", "#e0b04f"); regler(m, "route", "line-color", "#fff3d6");
+  }
+  function styler(m) {
+    if (!m.isStyleLoaded || !m.isStyleLoaded()) return;
+    const st = m.getStyle(); if (!st || !st.layers) return;
+    st.layers.forEach(l => {
+      const id = l.id, t = ((l["source-layer"] || "") + " " + id).toLowerCase();
+      if (/^(route|suivi|astra-)/.test(id)) return;
+      if (l.type === "background") regler(m, id, "background-color", C.fond);
+      else if (l.type === "fill") {
+        sansMotif(m, id, "fill-pattern");
+        regler(m, id, "fill-color", /water|ocean|lake|river|eau/.test(t) ? C.eau : /park|wood|forest|grass|green|garden|cemetery|pitch|nature|vert/.test(t) ? C.vert : /building|batiment/.test(t) ? C.bat2d : C.sol);
+        regler(m, id, "fill-opacity", 1);
+      } else if (l.type === "fill-extrusion") {
+        sansMotif(m, id, "fill-extrusion-pattern");
+        regler(m, id, "fill-extrusion-color", ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 6], 0, "#2a2d32", 20, "#31343a", 60, "#3a3d43", 150, "#46494f"]);
+        regler(m, id, "fill-extrusion-opacity", .88);
+      } else if (l.type === "line") {
+        if (/water|river|waterway/.test(t)) regler(m, id, "line-color", C.eauL);
+        else if (/rail/.test(t)) regler(m, id, "line-color", C.rail);
+        else if (/road|street|highway|motorway|trunk|primary|secondary|tertiary|minor|transportation|service|path|track/.test(t) && !/boundary|admin/.test(t)) {
+          if (/case|casing|outline/.test(t)) regler(m, id, "line-color", C.bord);
+          else regler(m, id, "line-color", /motorway|trunk|mot_|_mot/.test(t) ? C.autoroute : /primary|_pri/.test(t) ? C.principale : /secondary|_sec/.test(t) ? C.secondaire : /tertiary|_ter/.test(t) ? C.tertiaire : /service|path|track|foot|cycle/.test(t) ? C.chemin : C.rue);
+          sansMotif(m, id, "line-pattern");
+        }
+      } else if (l.type === "symbol") {
+        const nom = /transportation_name|road|street/.test(t) ? C.nomRue : /poi|amenity|shop/.test(t) ? C.nomPoi : C.nomLieu;
+        if (l.layout && l.layout["text-field"] != null) { regler(m, id, "text-color", nom); regler(m, id, "text-halo-color", C.halo); regler(m, id, "text-halo-width", 1.6); }
+      }
+    });
+    // tracé : épais, doré, bordé de sombre, ligne centrale claire (lisible d'un coup d'œil)
+    traceAstra(m);
+    try { m.setSky && m.setSky({ "sky-color": "#0f1013", "horizon-color": "#2a2c31", "fog-color": "#1b1d21", "sky-horizon-blend": .5, "horizon-fog-blend": .7, "fog-ground-blend": .6 }); } catch (e) {}
+    fait = !!m.getLayer("route-corps") || fait;
+  }
+  let prevu = 0; const plan = m => { if (prevu) return; prevu = setTimeout(() => { prevu = 0; styler(m); }, 150); };
   function suivre() {
     const A = window.A; if (!A || !A.etat) return;
-    const R = A.etat.reglages;
-    if (R && !R.carteDebut510) { if (R.carteJour === "nuit") delete R.carteJour; R.carteDebut510 = 1; A.sauver && A.sauver(); try { A.carte && A.carte.retheme && A.carte.retheme(); } catch (e) {} }
     const v = A.etat.seance && A.etat.seance.vue, vc = document.getElementById("vue-carte");
     document.documentElement.classList.toggle("en-guidage", v === "carte" && !!vc && vc.classList.contains("guidage"));
+    const m = A.carte && A.carte.gl && A.carte.gl();
+    if (m && m !== carte) {
+      carte = m; fait = false;
+      m.on("style.load", () => plan(m));
+      // l'animation du tracé change un style ~7 fois/s : on ne repasse que quand de nouvelles couches arrivent
+      let nb = 0; m.on("styledata", () => { const n = (m.style && m.style._order && m.style._order.length) || 0; if (n !== nb) { nb = n; plan(m); } });
+      if (A.carte.retheme && !A.carte.retheme.__astra) { const r0 = A.carte.retheme; A.carte.retheme = function () { const x = r0.apply(this, arguments); carte && plan(carte); return x; }; A.carte.retheme.__astra = 1; }
+      plan(m);
+    }
+    if (m && carte === m) try { traceAstra(m); } catch (e) {}
   }
   (function demarrer(n) {
     const A = window.A;
-    if (!A || !A.etat || !A.etat.reglages || !A.sur || !A.etat.seance || !A.etat.seance.vue) { if (n < 120) setTimeout(() => demarrer(n + 1), 250); return; }
-    suivre();
-    A.sur("vue", () => setTimeout(suivre, 300));
+    if (!A || !A.etat || !A.sur) { if (n < 120) setTimeout(() => demarrer(n + 1), 250); return; }
+    suivre(); A.sur("vue", () => setTimeout(suivre, 300));
     setInterval(suivre, 2000);   // mis en pause automatiquement écran éteint
   })(0);
 })();
