@@ -610,8 +610,14 @@
    * Grande vitesse, limitation, route en perspective dont les marquages défilent selon la vitesse, véhicule,
    * rue actuelle, batterie / température / heure. Seul le marquage s'anime (transform), arrêté à l'arrêt ou écran éteint. */
   let cond = null, condV = 0, condLim = null;
-  const VEHICULE = '<svg viewBox="0 0 120 140" aria-hidden="true"><defs><linearGradient id="cv-g" x1="0" x2="1"><stop offset="0" stop-color="#f6dc9a"/><stop offset=".5" stop-color="#e2b85c"/><stop offset=".5" stop-color="#b8893a"/><stop offset="1" stop-color="#8f6a28"/></linearGradient></defs>' +
-    '<path d="M60 6 L112 128 L60 100 L8 128 Z" fill="url(#cv-g)" stroke="#fff3d6" stroke-width="3" stroke-linejoin="round"/><path d="M60 6 L60 100" stroke="rgba(255,255,255,.35)" stroke-width="2"/></svg>';
+  // flèche en relief : épaisseur (face inférieure), deux faces éclairées différemment, arête lumineuse
+  const VEHICULE = '<svg viewBox="0 0 120 150" aria-hidden="true"><defs>' +
+    '<linearGradient id="cv-gg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fbe7b0"/><stop offset="1" stop-color="#e2b55a"/></linearGradient>' +
+    '<linearGradient id="cv-gd" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#c99636"/><stop offset="1" stop-color="#8a6322"/></linearGradient></defs>' +
+    '<path d="M60 18 L112 140 L60 114 L8 140 Z" fill="#4a3412"/>' +
+    '<path d="M8 128 L8 140 L60 114 L60 102 Z M112 128 L112 140 L60 114 L60 102 Z" fill="#6b4c18"/>' +
+    '<path d="M60 6 L8 128 L60 102 Z" fill="url(#cv-gg)"/><path d="M60 6 L112 128 L60 102 Z" fill="url(#cv-gd)"/>' +
+    '<path d="M60 6 L60 102" stroke="#fff6dc" stroke-width="2.2" stroke-linecap="round"/><path d="M60 6 L8 128 M60 6 L112 128" stroke="rgba(255,246,220,.7)" stroke-width="1.5" fill="none"/></svg>';
   function conduiteMaj() {
     if (!cond) return;
     const g = A.carte && A.carte.guidageEnCours && A.carte.guidageEnCours();

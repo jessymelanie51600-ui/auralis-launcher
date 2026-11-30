@@ -668,3 +668,20 @@ html.vue-conduite:not(#z) #arrets-bouton{bottom:auto!important;top:calc(58vh - 6
 #astra-conduite .cd-halo{bottom:6%!important}
 #astra-conduite .cd-haut{left:16px!important}
 #astra-conduite .cd-rue{max-width:30%!important}
+/* Route 3D : vraie perspective (bords qui convergent vers l'horizon), enrobé, bordures en relief, reflet */
+#astra-conduite .cd-route{left:14%!important;right:14%!important;top:6px!important;bottom:30px!important;perspective:190px!important;perspective-origin:50% -20%!important}
+#astra-conduite .cd-sol{width:100%!important;height:175%!important;left:0!important;margin-left:0!important;bottom:0!important;transform-origin:50% 100%!important;transform:rotateX(64deg)!important;
+  background:radial-gradient(40% 60% at 50% 85%,rgba(255,255,255,.10),transparent 70%),linear-gradient(90deg,#22252a 0%,#33363c 18%,#3a3d43 50%,#33363c 82%,#22252a 100%)!important;
+  border-left:6px solid #e9e5dc!important;border-right:6px solid #e9e5dc!important;box-shadow:inset 8px 0 0 #9a968e,inset -8px 0 0 #9a968e,0 0 0 10px rgba(40,44,50,.55)!important;
+  -webkit-mask:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.6) 18%,#000 34%)!important;mask:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.6) 18%,#000 34%)!important}
+#astra-conduite .cd-route.vire-d .cd-sol{transform:rotateX(64deg) rotateZ(-11deg)!important}
+#astra-conduite .cd-route.vire-g .cd-sol{transform:rotateX(64deg) rotateZ(11deg)!important}
+#astra-conduite .cd-ligne{width:5px!important}
+#astra-conduite .cd-ligne i{background:repeating-linear-gradient(180deg,#f4f1ea 0 34px,transparent 34px 78px)!important}
+/* flèche 3D posée sur la route, ombre portée */
+#astra-conduite .cd-vehicule{width:58px!important;margin-left:-29px!important;bottom:9%!important;transform:perspective(260px) rotateX(28deg);transform-origin:50% 100%;filter:drop-shadow(0 0 12px rgba(242,196,94,.55)) drop-shadow(0 12px 6px rgba(0,0,0,.55))!important}
+#astra-conduite .cd-halo{width:150px!important;height:46px!important;margin-left:-75px!important;bottom:5%!important;background:radial-gradient(ellipse,rgba(0,0,0,.55),rgba(0,0,0,.2) 45%,transparent 70%),radial-gradient(ellipse,rgba(242,196,94,.35),transparent 70%)!important}
+#astra-conduite .cd-route{left:44%!important;right:6%!important}
+#astra-conduite .cd-haut{left:12px!important;max-width:40%!important}
+#astra-conduite .cd-haut .cd-vit b{font-size:46px!important}
+#astra-conduite .cd-rue{top:10px!important;right:auto!important;left:12px!important;max-width:40%!important}
