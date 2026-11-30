@@ -35,6 +35,12 @@
 - On tourne la roue du doigt pour toutes les parcourir ; un toucher entoure l'appli du halo puis l'ouvre.
 - « Liste » ouvre le menu classique. Plus de halo sur les icônes ailleurs.
 
+**Météo vivante et réelle.**
+- Le fond de la carte météo est un petit ciel animé qui suit la vraie météo et le moment de la journée : soleil, nuages qui défilent, pluie, neige, orage, brume, étoiles la nuit.
+- Température, ressenti, minimum et maximum, vent, humidité, risque de pluie ; mise à jour toutes les 10 minutes.
+- Dans la fiche des prévisions : le radar de pluie en direct des deux dernières heures (images RainViewer), animé puis arrêté sur l'image la plus récente.
+- Une seule météo sur l'accueil (la date ne la répète plus). Les animations se figent après 15 s sans toucher l'écran : pas de chauffe.
+
 **Accueil stable.**
 - Aucun widget ne bouge tout seul : chaque carte a sa place et sa hauteur fixes, la météo garde sa place même avant d'arriver.
 

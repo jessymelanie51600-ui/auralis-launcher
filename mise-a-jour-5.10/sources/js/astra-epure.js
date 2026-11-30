@@ -87,8 +87,8 @@
     else if (k === "applis") A.app.tiroir(true);
     else if (k === "astra") A.app.aller("cerveau");
     else if (k === "horloge") A.app.aller("agenda");
-    else if (k === "meteo") { const P = racine.querySelector("#ep-prevision"); P.hidden = false; rendre(); }
-    else if (k === "fermer-meteo") { racine.querySelector("#ep-prevision").hidden = true; rendre(); }
+    else if (k === "meteo") { const P = racine.querySelector("#ep-prevision"); P.hidden = false; rendre(); radarOuvrir(); }
+    else if (k === "fermer-meteo") { radarFermer(); racine.querySelector("#ep-prevision").hidden = true; rendre(); }
   }
 
   /* ---------- Roue des applis : halo doré animé au centre, applis en cercle autour.
@@ -228,6 +228,42 @@
       try { localStorage.setItem("astra_epure_meteo", JSON.stringify(meteo)); } catch (e) {}
       rendre();
     } catch (e) {}
+  }
+
+  /* ---------- Radar de pluie en direct (vraies images RainViewer, 2 dernières heures) dans la fiche météo.
+   * Sans chauffe : chargé seulement fiche ouverte ; une image visible à la fois (aucun calcul de dessin) ;
+   * 3 boucles puis arrêt sur l'image la plus récente ; coupé dès que la fiche se ferme ou que l'écran s'éteint. */
+  let radarMinuterie = 0, radarCache = null;
+  function radarFermer() { clearInterval(radarMinuterie); radarMinuterie = 0; }
+  async function radarOuvrir() {
+    radarFermer();
+    const fiche = racine.querySelector("#ep-prevision .ep-fiche"); if (!fiche) return;
+    const pos = (meteo && meteo.pos) || (A.geo && A.geo.position && { lat: A.geo.position.lat, lon: A.geo.position.lon }); if (!pos) return;
+    let R = fiche.querySelector(".ep-radar");
+    if (!R) { R = document.createElement("div"); R.className = "ep-radar"; R.innerHTML = '<div class="rd-carte"><div class="rd-tuiles"></div><i class="rd-moi"></i></div><div class="rd-pied"><b>Radar pluie</b><span class="rd-heure">chargement…</span></div>'; fiche.appendChild(R); }
+    try {
+      if (!radarCache || Date.now() - radarCache.t > 10 * 60e3) { const r = await fetch("https://api.rainviewer.com/public/weather-maps.json"); const d = await r.json(); radarCache = { t: Date.now(), d }; }
+    } catch (e) { R.querySelector(".rd-heure").textContent = "radar indisponible"; return; }
+    const d = radarCache.d, cadres = ((d.radar && d.radar.past) || []).slice(-10).concat(((d.radar && d.radar.nowcast) || []).slice(0, 2));
+    if (!cadres.length) { R.querySelector(".rd-heure").textContent = "radar indisponible"; return; }
+    const z = 7, n = 1 << z, la = pos.lat * Math.PI / 180, fx = (pos.lon + 180) / 360 * n, fy = (1 - Math.log(Math.tan(la) + 1 / Math.cos(la)) / Math.PI) / 2 * n;
+    const tx = Math.floor(fx), ty = Math.floor(fy), ox = (fx - tx) * 256, oy = (fy - ty) * 256;
+    const tuiles = (url, cls) => { let h0 = '<div class="' + cls + '">'; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const x = ((tx + dx) % n + n) % n, y = ty + dy; h0 += '<img alt="" style="left:' + ((dx + 1) * 256) + "px;top:" + ((dy + 1) * 256) + 'px" src="' + url(x, y) + '">'; } return h0 + "</div>"; };
+    const hote = d.host || "https://tilecache.rainviewer.com";
+    const T = R.querySelector(".rd-tuiles");
+    T.style.transform = "translate(-" + (256 + ox).toFixed(0) + "px,-" + (256 + oy).toFixed(0) + "px)";
+    T.innerHTML = tuiles((x, y) => "https://a.basemaps.cartocdn.com/dark_all/" + z + "/" + x + "/" + y + "@2x.png", "rd-fond") +
+      cadres.map((c, k) => tuiles((x, y) => hote + c.path + "/256/" + z + "/" + x + "/" + y + "/2/1_1.png", "rd-cadre" + (k === 0 ? " vu" : ""))).join("");
+    const L = [...T.querySelectorAll(".rd-cadre")], H = R.querySelector(".rd-heure"), maintenant = Date.now() / 1000;
+    const etiquette = c => { const m = Math.round((c.time - maintenant) / 60); return m > 2 ? "dans " + m + " min" : m < -2 ? "il y a " + (-m) + " min" : "maintenant"; };
+    let k = 0, tours = 0; H.textContent = etiquette(cadres[0]);
+    radarMinuterie = setInterval(() => {
+      if (document.hidden || !R.isConnected || racine.querySelector("#ep-prevision").hidden) return radarFermer();
+      L[k].classList.remove("vu"); k = (k + 1) % L.length; if (k === 0) tours++;
+      const fin = tours >= 3; if (fin) k = Math.max(0, cadres.length - 1 - ((d.radar.nowcast || []).slice(0, 2).length));   // arrêt sur l'image la plus récente
+      L[k].classList.add("vu"); H.textContent = etiquette(cadres[k]);
+      if (fin) radarFermer();
+    }, 700);
   }
 
   /* ---------- 4 widgets : météo, agenda, activité, ambiance (valeurs lues dans l'accueil d'Astra) */

@@ -503,3 +503,14 @@ html.ep-calme .em-ciel i,html.fi-cache .em-ciel i{animation-play-state:paused!im
 #ep-roue .rq-halo i:first-child{background:conic-gradient(from 0deg,rgba(255,224,150,0),#ffe3a0 14%,#f2c45e 26%,rgba(242,196,94,.35) 42%,rgba(255,224,150,0) 55%,#ffd98a 76%,rgba(255,224,150,0))!important;-webkit-mask:radial-gradient(circle,transparent 59%,#000 61%,#000 71%,transparent 73%)!important;mask:radial-gradient(circle,transparent 59%,#000 61%,#000 71%,transparent 73%)!important;filter:drop-shadow(0 0 8px rgba(255,214,120,.95)) drop-shadow(0 0 22px rgba(242,190,80,.75))}
 #ep-roue .rq-halo i:last-child{box-shadow:0 0 60px 16px rgba(242,190,80,.55),0 0 120px 30px rgba(226,170,60,.25),inset 0 0 40px rgba(255,214,120,.45)!important}
 #ep-roue .rq-app.choisi img,#ep-roue .rq-app.choisi i{box-shadow:0 6px 14px -8px rgba(0,0,0,.8)!important;transform:scale(1.18)!important}
+/* Radar pluie en direct dans la fiche météo */
+.ep-radar{margin-top:12px;border-radius:18px;overflow:hidden;border:1px solid rgba(210,166,86,.3);background:#15171a}
+.ep-radar .rd-carte{position:relative;height:170px;overflow:hidden}
+.ep-radar .rd-tuiles{position:absolute;left:50%;top:50%;width:768px;height:768px}
+.ep-radar .rd-tuiles>div{position:absolute;inset:0}
+.ep-radar .rd-tuiles img{position:absolute;width:256px;height:256px}
+.ep-radar .rd-cadre{opacity:0}
+.ep-radar .rd-cadre.vu{opacity:.85}
+.ep-radar .rd-moi{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#d2a656;box-shadow:0 0 0 4px rgba(210,166,86,.3)}
+.ep-radar .rd-pied{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;font:500 12px/1 Inter,system-ui,sans-serif;color:#bdb6a9}
+.ep-radar .rd-pied b{color:#e2c27c;font-weight:600}
