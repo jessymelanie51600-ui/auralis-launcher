@@ -551,3 +551,4 @@ html.epure-actif:not(#z) #epure{padding-top:calc(env(safe-area-inset-top,0px) + 
 #now-brief .nb-bas{display:flex;gap:10px;margin-top:14px}
 #now-brief .nb-bas button{all:unset;cursor:pointer;flex:1;text-align:center;padding:12px;border-radius:16px;background:linear-gradient(170deg,#3a3d43,#2a2d32);border:1px solid rgba(210,166,86,.35);color:#e2c27c;font:600 13.5px/1 Inter,system-ui,sans-serif}
 #now-brief .nb-bas button:first-child{background:linear-gradient(170deg,#c99a45,#9a7330);color:#1b1d21;border-color:transparent}
+#now-brief{background:rgba(10,11,13,.88)!important}
