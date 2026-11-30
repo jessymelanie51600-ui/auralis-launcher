@@ -589,3 +589,82 @@ html.epure-actif:not(#z) #epure{padding-top:calc(env(safe-area-inset-top,0px) + 
 .em-helice.calme{animation:none}
 html.ep-calme .em-helice,html.fi-cache .em-helice{animation-play-state:paused!important}
 @media (prefers-reduced-motion:reduce){.em-helice{animation:none!important}}
+/* ---------- Vue conduite (guidage) ---------- */
+#astra-conduite{position:fixed;left:0;right:0;bottom:calc(var(--dock-h,120px) - 6px);height:47vh;z-index:5;pointer-events:none;background:linear-gradient(180deg,rgba(21,23,26,0) 0%,rgba(21,23,26,.92) 14%,#15171a 30%,#121316 100%);overflow:hidden}
+#astra-conduite .cd-route{position:absolute;inset:0;--defile:0s}
+#astra-conduite .cd-sol{position:absolute;left:50%;bottom:-6%;width:62%;height:120%;margin-left:-31%;transform:perspective(240px) rotateX(52deg);transform-origin:50% 100%;background:linear-gradient(180deg,rgba(60,64,72,0),#2c2f35 30%,#33363c);border-left:2px solid rgba(236,231,221,.35);border-right:2px solid rgba(236,231,221,.35)}
+#astra-conduite .cd-ligne{position:absolute;top:0;bottom:0;width:3px;overflow:hidden}
+#astra-conduite .cd-ligne.g{left:33%}#astra-conduite .cd-ligne.d{left:66%}
+#astra-conduite .cd-ligne i{position:absolute;left:0;right:0;top:-100%;height:200%;background:repeating-linear-gradient(180deg,rgba(236,231,221,.75) 0 26px,transparent 26px 60px);animation:cd-defile var(--defile) linear infinite;will-change:transform}
+#astra-conduite .cd-route.arret .cd-ligne i,html.fi-cache #astra-conduite .cd-ligne i{animation-play-state:paused}
+@keyframes cd-defile{from{transform:translateY(0)}to{transform:translateY(50%)}}
+#astra-conduite .cd-halo{position:absolute;left:50%;bottom:6%;width:220px;height:90px;margin-left:-110px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,255,255,.45),rgba(255,255,255,.08) 55%,transparent 72%)}
+#astra-conduite .cd-vehicule{position:absolute;left:50%;bottom:5%;width:84px;margin-left:-42px;filter:drop-shadow(0 10px 10px rgba(0,0,0,.6))}
+#astra-conduite .cd-vehicule svg{display:block;width:100%;height:auto}
+#astra-conduite .cd-infos{position:absolute;inset:0}
+#astra-conduite .cd-haut{position:absolute;left:0;right:0;top:9%;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 18px}
+#astra-conduite .cd-vit{display:flex;flex-direction:column;align-items:center;line-height:1}
+#astra-conduite .cd-vit b{font:700 64px/1 Inter,system-ui,sans-serif;color:#f6f3ec;letter-spacing:-.02em;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+#astra-conduite .cd-vit small{margin-top:2px;font:600 14px/1 Inter,system-ui,sans-serif;color:#d8d2c6}
+#astra-conduite .cd-lim{justify-self:start;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:#f6f3ec;box-shadow:inset 0 0 0 5px #c8352a,0 4px 10px rgba(0,0,0,.5)}
+#astra-conduite .cd-lim.vide{visibility:hidden}
+#astra-conduite .cd-lim b{font:800 20px/1 Inter,system-ui,sans-serif;color:#15171a}
+#astra-conduite .cd-eta{justify-self:end;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+#astra-conduite .cd-eta b{font:600 17px/1 Inter,system-ui,sans-serif;color:#e2c27c}
+#astra-conduite .cd-eta small{font:500 12px/1 Inter,system-ui,sans-serif;color:#bdb6a9}
+#astra-conduite .cd-rue{position:absolute;left:50%;top:40%;transform:translateX(-50%);max-width:70%;padding:6px 12px;border-radius:6px;background:#0d0e10;border:1.5px solid rgba(236,231,221,.85);color:#f6f3ec;font:700 14px/1.1 Inter,system-ui,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#astra-conduite .cd-bas{position:absolute;left:0;right:0;bottom:4%;display:flex;justify-content:space-between;padding:0 18px;font:700 15px/1 Inter,system-ui,sans-serif;color:#ece7dd}
+#astra-conduite .cd-bas span{display:flex;align-items:center;gap:6px;min-width:60px}
+#astra-conduite .cd-bas span:nth-child(2){justify-content:center}#astra-conduite .cd-bas span:last-child{justify-content:flex-end}
+#astra-conduite .cd-bat{display:inline-block;width:30px;height:13px;border:1.5px solid #d8d2c6;border-radius:3px;padding:1px;box-sizing:border-box;position:relative}
+#astra-conduite .cd-bat i{display:block;height:100%;border-radius:1px;background:#4fc36f}
+/* en vue conduite : la jauge ronde existante est masquée (pas de vitesse en double) */
+html.vue-conduite:not(#z) #compteur{display:none!important}
+@media (prefers-reduced-motion:reduce){#astra-conduite .cd-ligne i{animation:none}}
+/* Vue conduite : bandeau compact en bas, posé sur la carte (la grande carte reste en plein écran) */
+#astra-conduite{top:auto!important;height:196px!important;bottom:var(--cd-bas,120px)!important;background:linear-gradient(180deg,rgba(18,19,22,0) 0%,rgba(18,19,22,.82) 28%,rgba(18,19,22,.96) 60%)!important;border:0!important}
+#astra-conduite .cd-route{left:30%!important;right:30%!important;top:24px!important;bottom:28px!important}
+#astra-conduite .cd-sol{width:100%!important;margin-left:-50%!important;height:140%!important;transform:perspective(150px) rotateX(50deg)!important}
+#astra-conduite .cd-halo{width:120px!important;height:50px!important;margin-left:-60px!important;bottom:4%!important}
+#astra-conduite .cd-vehicule{width:44px!important;margin-left:-22px!important;bottom:6%!important}
+#astra-conduite .cd-haut{position:absolute!important;top:auto!important;bottom:40px!important;left:14px!important;right:auto!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;padding:0!important}
+#astra-conduite .cd-haut .cd-lim{width:42px!important;height:42px!important}
+#astra-conduite .cd-haut .cd-lim b{font-size:17px!important}
+#astra-conduite .cd-haut .cd-vit b{font-size:48px!important}
+#astra-conduite .cd-haut .cd-vit small{font-size:12px!important}
+#astra-conduite .cd-haut .cd-eta{position:fixed;right:16px;bottom:calc(var(--cd-bas,120px) + 40px);align-items:flex-end!important}
+#astra-conduite .cd-rue{top:auto!important;bottom:146px!important;font-size:13px!important}
+#astra-conduite .cd-bas{bottom:8px!important;font-size:13px!important}
+
+#astra-conduite .cd-vehicule{width:70px!important;margin-left:-35px!important;bottom:9%!important;filter:drop-shadow(0 0 10px rgba(226,184,92,.55)) drop-shadow(0 8px 8px rgba(0,0,0,.6))!important}
+/* Vue conduite v3 : la route se prolonge dans la carte, couleurs de la carte, rien ne se chevauche */
+#astra-conduite{height:250px!important;background:linear-gradient(180deg,rgba(236,232,225,0) 0%,rgba(236,232,225,0) 45%,rgba(18,19,22,.55) 78%,rgba(18,19,22,.9) 100%)!important}
+#astra-conduite .cd-route{left:18%!important;right:18%!important;top:0!important;bottom:30px!important}
+#astra-conduite .cd-sol{width:100%!important;margin-left:-50%!important;height:170%!important;bottom:-2%!important;transform:perspective(170px) rotateX(56deg)!important;background:linear-gradient(180deg,rgba(214,210,203,0) 0%,rgba(214,210,203,.75) 22%,#cfcbc4 60%,#c4c0b8 100%)!important;border-left:3px solid rgba(255,255,255,.95)!important;border-right:3px solid rgba(255,255,255,.95)!important;-webkit-mask:linear-gradient(180deg,transparent 0%,#000 30%);mask:linear-gradient(180deg,transparent 0%,#000 30%)}
+#astra-conduite .cd-ligne i{background:repeating-linear-gradient(180deg,#ffffff 0 26px,transparent 26px 60px)!important}
+#astra-conduite .cd-halo{background:radial-gradient(ellipse,rgba(226,184,92,.45),rgba(226,184,92,.1) 55%,transparent 72%)!important;bottom:12%!important}
+#astra-conduite .cd-vehicule{bottom:13%!important;width:46px!important;margin-left:-23px!important}
+#astra-conduite .cd-haut{bottom:44px!important;left:12px!important;padding:6px 12px 6px 8px!important;border-radius:18px!important;background:rgba(18,19,22,.82)!important;border:1px solid rgba(210,166,86,.35)!important}
+#astra-conduite .cd-rue{bottom:auto!important;top:56px!important;background:rgba(13,14,16,.88)!important}
+#astra-conduite .cd-bas{bottom:10px!important}
+/* bouton carburant au-dessus du bandeau, plus de chevauchement */
+html.vue-conduite:not(#z) #arrets-bouton{bottom:calc(var(--cd-bas-g,120px) + 262px)!important;top:auto!important}
+/* Vue conduite v4 : empilée, sans superposition — carte en haut, tableau de bord opaque en bas jusqu'au dock */
+#astra-conduite{position:fixed!important;top:58vh!important;bottom:var(--cd-bas,90px)!important;height:auto!important;background:linear-gradient(180deg,#1a1c20,#121316)!important;border-top:1px solid rgba(210,166,86,.35)!important;border-radius:22px 22px 0 0!important;box-shadow:0 -10px 24px -14px rgba(0,0,0,.7)!important}
+#astra-conduite .cd-route{left:30%!important;right:30%!important;top:12px!important;bottom:34px!important}
+#astra-conduite .cd-sol{height:150%!important;transform:perspective(160px) rotateX(55deg)!important;background:linear-gradient(180deg,rgba(60,64,72,0) 0%,#2c2f35 35%,#34373d 100%)!important;border-left:2px solid rgba(236,231,221,.5)!important;border-right:2px solid rgba(236,231,221,.5)!important;-webkit-mask:linear-gradient(180deg,transparent 0%,#000 35%)!important;mask:linear-gradient(180deg,transparent 0%,#000 35%)!important}
+#astra-conduite .cd-ligne i{background:repeating-linear-gradient(180deg,rgba(236,231,221,.85) 0 22px,transparent 22px 52px)!important}
+#astra-conduite .cd-haut{bottom:auto!important;top:50%!important;transform:translateY(-60%)!important;left:14px!important;background:none!important;border:0!important;padding:0!important}
+#astra-conduite .cd-rue{top:12px!important;bottom:auto!important;left:auto!important;right:14px!important;transform:none!important;max-width:34%!important}
+#astra-conduite .cd-bas{bottom:10px!important}
+html.vue-conduite:not(#z) #vocal{display:none!important}
+html.vue-conduite:not(#z) #arrets-bouton{bottom:auto!important;top:calc(58vh - 64px)!important}
+/* route proportionnée : toute la hauteur du tableau, horizon en haut, s'incline vers le prochain virage */
+#astra-conduite .cd-route{left:24%!important;right:24%!important;top:14px!important;bottom:32px!important;perspective:320px;perspective-origin:50% 0%}
+#astra-conduite .cd-sol{left:0!important;margin-left:0!important;width:100%!important;height:100%!important;bottom:0!important;transform:rotateX(42deg)!important;transform-origin:50% 100%!important;transition:transform .8s ease;-webkit-mask:linear-gradient(180deg,transparent 0%,#000 22%)!important;mask:linear-gradient(180deg,transparent 0%,#000 22%)!important}
+#astra-conduite .cd-route.vire-d .cd-sol{transform:rotateX(42deg) skewX(-14deg)!important}
+#astra-conduite .cd-route.vire-g .cd-sol{transform:rotateX(42deg) skewX(14deg)!important}
+#astra-conduite .cd-vehicule{bottom:10%!important;width:48px!important;margin-left:-24px!important}
+#astra-conduite .cd-halo{bottom:6%!important}
+#astra-conduite .cd-haut{left:16px!important}
+#astra-conduite .cd-rue{max-width:30%!important}

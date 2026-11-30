@@ -606,5 +606,47 @@
     let cache3d = 0; setInterval(() => { if (racine && racine.hidden) { if (gl && ++cache3d >= 2) { liberer3d(); cache3d = 0; } } else cache3d = 0; }, 30000);   // en pause automatiquement écran éteint (minuteries < 10 s)
   })(0);
 
+  /* ---------- Vue conduite (pendant le guidage) : carte 3D en haut, tableau de bord en bas.
+   * Grande vitesse, limitation, route en perspective dont les marquages défilent selon la vitesse, véhicule,
+   * rue actuelle, batterie / température / heure. Seul le marquage s'anime (transform), arrêté à l'arrêt ou écran éteint. */
+  let cond = null, condV = 0, condLim = null;
+  const VEHICULE = '<svg viewBox="0 0 120 140" aria-hidden="true"><defs><linearGradient id="cv-g" x1="0" x2="1"><stop offset="0" stop-color="#f6dc9a"/><stop offset=".5" stop-color="#e2b85c"/><stop offset=".5" stop-color="#b8893a"/><stop offset="1" stop-color="#8f6a28"/></linearGradient></defs>' +
+    '<path d="M60 6 L112 128 L60 100 L8 128 Z" fill="url(#cv-g)" stroke="#fff3d6" stroke-width="3" stroke-linejoin="round"/><path d="M60 6 L60 100" stroke="rgba(255,255,255,.35)" stroke-width="2"/></svg>';
+  function conduiteMaj() {
+    if (!cond) return;
+    const g = A.carte && A.carte.guidageEnCours && A.carte.guidageEnCours();
+    const ap = (A.tableau && A.tableau.appareil) || {}; let bat = ap.batterie != null ? ap.batterie : ap.niveau; if (bat != null && bat <= 1) bat = Math.round(bat * 100);
+    const rue = (A.geo && A.geo.adresse && (A.geo.adresse.ligne || "")) || "";
+    const html = '<div class="cd-haut"><span class="cd-lim' + (condLim ? "" : " vide") + '">' + (condLim ? '<b>' + condLim + "</b>" : "") + '</span><div class="cd-vit"><b>' + Math.round(condV) + '</b><small>km/h</small></div></div>' +
+      (rue ? '<span class="cd-rue">' + h(rue) + "</span>" : "") +
+      '<div class="cd-bas"><span>' + (bat != null ? '<i class="cd-bat"><i style="width:' + Math.max(4, Math.min(100, bat)) + '%"></i></i>' + bat + " %" : "") + "</span><span>" + (meteo ? meteo.temp + " °C" : "") + "</span><span>" + new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + "</span></div>";
+    const zone = cond.querySelector(".cd-infos"); if (zone.__h !== html) { zone.innerHTML = html; zone.__h = html; }
+    // marquage : vitesse de défilement proportionnelle à la vitesse réelle ; immobile à l'arrêt
+    const r = cond.querySelector(".cd-route"); const d = condV > 3 ? Math.max(.18, 36 / condV).toFixed(2) + "s" : "0s";
+    if (r.style.getPropertyValue("--defile") !== d) r.style.setProperty("--defile", d);
+    r.classList.toggle("arret", condV <= 3);
+    // la route s'incline vers le prochain virage quand il approche (moins de 300 m)
+    const sg = g && g.etape ? String(g.etape.signe || "") : "", proche = g && g.etape && g.etape.d < 300;
+    r.classList.toggle("vire-d", !!proche && /[↱↗➚⤴→↪]/.test(sg)); r.classList.toggle("vire-g", !!proche && /[↰↖⬉⤶←↩]/.test(sg));
+  }
+  function conduite() {
+    const actif = document.documentElement.classList.contains("en-guidage") && reg().vueConduite !== false;
+    document.documentElement.classList.toggle("vue-conduite", actif);
+    if (!actif) { if (cond) { cond.remove(); cond = null; } return; }
+    if (!cond) {
+      cond = document.createElement("section"); cond.id = "astra-conduite"; cond.setAttribute("aria-label", "Vue conduite");
+      cond.innerHTML = '<div class="cd-route"><div class="cd-sol"><i class="cd-ligne g"><i></i></i><i class="cd-ligne d"><i></i></i></div><div class="cd-halo"></div><div class="cd-vehicule">' + VEHICULE + '</div></div><div class="cd-infos"></div>';
+      document.body.appendChild(cond);   // rattaché au corps : rien ne le décale
+    }
+    const tops = [document.querySelector(".dock .dock-fixe"), document.querySelector(".dock .dock-cerveau")].filter(Boolean).map(x => x.getBoundingClientRect().top).filter(y => y > 100);
+    if (tops.length) { const b = Math.max(0, innerHeight - Math.min(...tops) - 4) + "px"; if (cond.style.getPropertyValue("--cd-bas") !== b) { cond.style.setProperty("--cd-bas", b); document.documentElement.style.setProperty("--cd-bas-g", b); } }
+    conduiteMaj();
+  }
+  (function demarrerConduite(n) {
+    if (!A.sur) { if (n < 120) setTimeout(() => demarrerConduite(n + 1), 250); return; }
+    A.sur("vitesse", v => { if (v) { condV = +v.kmh || 0; condLim = v.limite || null; if (cond) conduiteMaj(); } });
+    setInterval(conduite, 1000);   // en pause écran éteint ; rien n'existe hors guidage
+  })(0);
+
   A.epure = { appliquer, rendre, nowBrief };
 })();

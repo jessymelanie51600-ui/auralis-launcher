@@ -30,7 +30,8 @@
 - Widget Now Brief sur l'accueil : météo animée avec une hélice qui tourne selon le vent, barre du rythme de la journée (jour / nuit réels, rendez-vous, heure actuelle), conseil météo intelligent (parapluie, froid, vent, chaleur…), prochain rendez-vous, rappels et messages.
 - Now Brief : votre journée d'un coup d'œil (météo, agenda, rappels, messages, énergie, NOVA). « Écouter le brief » le fait lire par Astra.
 
-**GPS 3D.**
+**GPS 3D et vue conduite.**
+- Pendant le guidage : la carte en haut, et en bas un tableau de bord façon voiture — grande vitesse, panneau de limitation, route en perspective dont le marquage défile selon votre vitesse et qui s'incline vers le prochain virage, flèche dorée, rue actuelle, batterie, température et heure. Rien ne se superpose ; la barre parlée est masquée (les annonces restent dites).
 - Caméra plus inclinée derrière la flèche pour voir la route devant ; le zoom suit la vitesse.
 
 **Plus fluide, moins de chauffe (5.10).**

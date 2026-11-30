@@ -240,7 +240,7 @@
       plan(m);
       // caméra « GPS 3D » pendant le guidage : plus inclinée, flèche plus bas pour voir la route devant
       if (!m.jumpTo.__astra) { const j0 = m.jumpTo; m.jumpTo = function (o) {
-        if (o && o.padding && o.bearing != null && document.documentElement.classList.contains("en-guidage")) o = Object.assign({}, o, { pitch: Math.min(65, (o.pitch || 55) + 8), padding: { top: Math.round(innerHeight * .42), bottom: 0, left: 0, right: 0 } });
+        if (o && o.padding && o.bearing != null && document.documentElement.classList.contains("en-guidage")) o = Object.assign({}, o, { pitch: Math.min(65, (o.pitch || 55) + 8), padding: document.documentElement.classList.contains("vue-conduite") ? { top: Math.round(innerHeight * .36), bottom: Math.round(innerHeight * .44), left: 0, right: 0 } : { top: Math.round(innerHeight * .42), bottom: 0, left: 0, right: 0 } });
         return j0.call(this, o); }; m.jumpTo.__astra = 1; }
     }
     if (m && carte === m) try { traceAstra(m); } catch (e) {}

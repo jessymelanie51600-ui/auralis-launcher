@@ -4,6 +4,7 @@
     "notes": [
         "Îlot en haut de l’écran : guidage, lecture ou messages en direct ; un toucher l’agrandit avec ses commandes et le Now Brief",
         "Widget Now Brief : météo animée (ciel vivant, hélice du vent), barre du rythme de la journée, conseil météo intelligent, prochain rendez-vous, rappels, messages ; un toucher ouvre le Now Brief",
+        "Vue conduite pendant le guidage : carte en haut, tableau de bord en bas (grande vitesse, limitation, route qui défile et s’incline vers le prochain virage, flèche, rue, batterie, température, heure), sans superposition",
         "GPS 3D : caméra plus inclinée derrière la flèche pour voir la route devant, zoom selon la vitesse",
         "Plus fluide, moins de chauffe : deux fois moins de calcul au repos sur l’accueil (le tableau caché, l’onde vocale cachée et la surveillance de l’écran ne tournent plus pour rien)",
         "GPS : fond de carte clair et détaillé TomTom (rues, noms, lieux), tracé doré bordé de sombre, bâtiments 3D sobres ; fluide à 20 images/s pendant le guidage",
