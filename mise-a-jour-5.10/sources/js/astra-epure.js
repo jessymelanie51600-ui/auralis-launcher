@@ -38,7 +38,7 @@
     racine.id = "epure"; racine.setAttribute("aria-label", "Accueil");
     racine.innerHTML =
       '<header class="ep-tete"><button class="ep-heure" data-ep="horloge" aria-label="Agenda"><b id="ep-h"></b></button><p id="ep-date"></p>' +
-      '<button class="ep-meteo" data-ep="meteo" id="ep-meteo" hidden></button><div class="ep-prevision" id="ep-prevision" hidden></div></header>' +
+      '<button class="ep-meteo nbw" data-ep="brief" id="ep-meteo" hidden></button><div class="ep-prevision" id="ep-prevision" hidden></div></header>' +
       '<div class="ep-widgets" id="ep-widgets"></div>' +
       '<div class="ep-plus" id="ep-plus"></div>' +
       '<ol class="ep-liste" id="ep-liste" hidden></ol>' +
@@ -87,6 +87,7 @@
     else if (k === "applis") A.app.tiroir(true);
     else if (k === "astra") A.app.aller("cerveau");
     else if (k === "horloge") A.app.aller("agenda");
+    else if (k === "brief") nowBrief();
     else if (k === "meteo") { const P = racine.querySelector("#ep-prevision"); P.hidden = false; rendre(); radarOuvrir(); }
     else if (k === "fermer-meteo") { radarFermer(); racine.querySelector("#ep-prevision").hidden = true; rendre(); }
   }
@@ -218,13 +219,14 @@
     if (meteo && meteo.v === 2 && Date.now() - meteo.t < 10 * 60e3) return;   // temps réel : toutes les 10 min
     const pos = await position(); if (!pos) return;
     try {
-      const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + pos.lat.toFixed(3) + "&longitude=" + pos.lon.toFixed(3) + "&current=temperature_2m,weather_code,apparent_temperature,relative_humidity_2m,wind_speed_10m,is_day&hourly=temperature_2m,weather_code,precipitation_probability&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=2");
+      const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=" + pos.lat.toFixed(3) + "&longitude=" + pos.lon.toFixed(3) + "&current=temperature_2m,weather_code,apparent_temperature,relative_humidity_2m,wind_speed_10m,is_day&hourly=temperature_2m,weather_code,precipitation_probability&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&forecast_days=2");
       const d = await r.json(); if (!d.current) return;
       const H = d.hourly || {}, now = Date.now(), heures = [];
       (H.time || []).forEach((x, i) => { const ts = new Date(x).getTime(); if (ts > now - 36e5 && ts < now + 24 * 36e5 && heures.length < 24) heures.push({ h: new Date(x).getHours(), t: Math.round(H.temperature_2m[i]), c: H.weather_code[i], p: H.precipitation_probability ? H.precipitation_probability[i] : null }); });
       const C0 = d.current, maintenant = heures[0] || {};
       meteo = { v: 2, t: Date.now(), pos, temp: Math.round(C0.temperature_2m), code: C0.weather_code, min: Math.round(d.daily.temperature_2m_min[0]), max: Math.round(d.daily.temperature_2m_max[0]), heures,
-        ressenti: C0.apparent_temperature != null ? Math.round(C0.apparent_temperature) : null, hum: C0.relative_humidity_2m, vent: C0.wind_speed_10m != null ? Math.round(C0.wind_speed_10m) : null, jour: C0.is_day !== 0, pluie: maintenant.p };
+        ressenti: C0.apparent_temperature != null ? Math.round(C0.apparent_temperature) : null, hum: C0.relative_humidity_2m, vent: C0.wind_speed_10m != null ? Math.round(C0.wind_speed_10m) : null, jour: C0.is_day !== 0, pluie: maintenant.p,
+        lever: d.daily.sunrise ? d.daily.sunrise[0] : null, coucher: d.daily.sunset ? d.daily.sunset[0] : null };
       try { localStorage.setItem("astra_epure_meteo", JSON.stringify(meteo)); } catch (e) {}
       rendre();
     } catch (e) {}
@@ -314,6 +316,18 @@
       { id: "quartiers", type: "symbol", source: "omt", "source-layer": "place", layout: { "text-field": nom, "text-font": ["Noto Sans Bold"], "text-size": 12, "text-transform": "uppercase", "text-letter-spacing": .1 }, paint: { "text-color": "#bdb6a9", "text-halo-color": "#1f2125", "text-halo-width": 1.5 } },
     ],
   };
+  // fond TomTom (comme le GPS) avec les bâtiments 3D d'Astra ; sans clé TomTom, le plan vectoriel graphite
+  const cleTomTom = () => { try { const k = localStorage.getItem("auralis_ios_tomtom"); if (k) return k; if (localStorage.getItem("auralis_ios_tomtom_retiree")) return ""; } catch (e) {} return "6RFFq1dcAIDjKUnq2PZxpeRLmGyC8Wpf"; };
+  function styleWidget() {
+    const cle = cleTomTom(); if (!cle) return STYLE_ASTRA;
+    const st = JSON.parse(JSON.stringify(STYLE_ASTRA));
+    st.sources.tomtom = { type: "raster", tileSize: 256, maxzoom: 20, tiles: ["a", "b", "c", "d"].map(x => "https://" + x + ".api.tomtom.com/map/1/tile/basic/main/{z}/{x}/{y}.png?tileSize=256&view=Unified&language=fr-FR&key=" + encodeURIComponent(cle)) };
+    const bat = st.layers.find(l => l.id === "batiments");
+    bat.paint["fill-extrusion-color"] = ["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 6], 0, "#e2ddd4", 30, "#d6d0c5", 100, "#c8c1b5"];
+    bat.paint["fill-extrusion-opacity"] = .8;
+    st.layers = [{ id: "fond", type: "background", paint: { "background-color": "#efece6" } }, { id: "tomtom", type: "raster", source: "tomtom", paint: { "raster-fade-duration": 0 } }, bat];
+    return st;
+  }
   function carte3d(lon, lat) {
     const place = racine.querySelector(".gps-carte"); if (!place) return;
     if (!glBoite) { glBoite = document.createElement("div"); glBoite.className = "gps-gl"; }
@@ -323,7 +337,7 @@
     chargerML().then(() => {
       if (gl || !glBoite.isConnected) return;
       try {
-        gl = new maplibregl.Map({ container: glBoite, style: STYLE_ASTRA, center: [lon, lat], zoom: 15.7, pitch: 55, bearing: -20, interactive: false, attributionControl: false,
+        gl = new maplibregl.Map({ container: glBoite, style: styleWidget(), center: [lon, lat], zoom: 15.7, pitch: 55, bearing: -20, interactive: false, attributionControl: false,
           pixelRatio: Math.min(window.devicePixelRatio || 1, 1.5), antialias: false, fadeDuration: 0, maxTileCacheSize: 40, refreshExpiredTiles: false, renderWorldCopies: false });
         glPos = cle;
         gl.once("idle", () => place.classList.add("gl-pret"));
@@ -346,7 +360,7 @@
         // plan détaillé (rues, bâtiments, noms) recoloré au thème Astra par la feuille de style
         tuiles += '<img alt="" loading="lazy" style="left:' + ((dx + 1) * 256) + "px;top:" + ((dy + 1) * 256) + 'px" src="https://' + s + ".basemaps.cartocdn.com/rastertiles/voyager/" + z + "/" + x + "/" + y + '@2x.png">';
       }
-      carte = '<span class="gps-carte" data-plus="lieu"><span class="gps-tuiles" style="transform:translate(-' + (256 + ox).toFixed(0) + "px,-" + (256 + oy).toFixed(0) + 'px)">' + tuiles + '</span><i class="gps-moi"></i><small class="gps-credit">© OpenStreetMap · OpenFreeMap</small></span>';
+      carte = '<span class="gps-carte" data-plus="lieu"><span class="gps-tuiles" style="transform:translate(-' + (256 + ox).toFixed(0) + "px,-" + (256 + oy).toFixed(0) + 'px)">' + tuiles + '</span><i class="gps-moi"></i><small class="gps-credit">© TomTom · OpenStreetMap</small></span>';
     }
     return '<div class="ew ep-gps' + (replie ? " replie" : "") + '"><span class="gps-tete"><small class="ew-sur">GPS</small><b>📍 ' + h(lieu[0]) + "</b><small>" + h(lieu[1]) + '</small><button data-plus="plier" aria-label="' + (replie ? "Déplier la carte" : "Replier la carte") + '">' + (replie ? "⌄" : "⌃") + "</button></span>" + carte + "</div>";
   }
@@ -388,12 +402,13 @@
     if (meteo && Date.now() - meteo.t < 3 * 36e5) {
       const c = CIEL(meteo.code); Mb.hidden = false;
       const typ = meteo.code === 0 || meteo.code === 1 ? (meteo.jour === false ? "lune" : "soleil") : meteo.code === 2 ? (meteo.jour === false ? "lune-nuage" : "eclaircie") : meteo.code === 3 ? "nuage" : meteo.code <= 48 ? "brume" : meteo.code >= 95 ? "orage" : (meteo.code >= 71 && meteo.code <= 77) || meteo.code === 85 || meteo.code === 86 ? "neige" : "pluie";
-      const det = [meteo.vent != null ? "<i>💨 " + meteo.vent + " km/h</i>" : "", meteo.hum != null ? "<i>💧 " + meteo.hum + " %</i>" : "", meteo.pluie != null ? "<i>☔ " + meteo.pluie + " %</i>" : ""].join("");
+      const det = [meteo.vent != null ? '<i><span class="em-helice' + (meteo.vent < 2 ? " calme" : "") + '" style="--tour:' + Math.max(.35, 6 - meteo.vent / 8).toFixed(2) + 's"></span>' + meteo.vent + " km/h</i>" : "", meteo.hum != null ? "<i>💧 " + meteo.hum + " %</i>" : "", meteo.pluie != null ? "<i>☔ " + meteo.pluie + " %</i>" : ""].join("");
       // ciel vivant derrière la carte : moment de la journée + vraie météo
       const hh = new Date().getHours(), moment = meteo.jour === false ? "nuit" : hh < 9 ? "aube" : hh >= 17 ? "soir" : "jour";
       const ciel = '<span class="em-ciel em-c-' + typ + " em-" + moment + '" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="pr"></i><i class="fl"></i></span>';
       const mh = ciel + '<span class="em-ic em-' + typ + '" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></span><b>' + meteo.temp + '°</b><span class="em-txt"><strong>' + h(c[1]) + "</strong><small>" + (meteo.ressenti != null ? "Ressenti " + meteo.ressenti + "° · " : "") + meteo.min + "°/" + meteo.max + '°</small></span><span class="em-det">' + det + "</span>";
-      if (Mb.__h !== mh) { Mb.innerHTML = mh; Mb.__h = mh; }
+      const mh2 = ciel + '<span class="nbw-l1">' + mh.slice(ciel.length) + '</span><span class="nbw-l3">' + rythme() + '</span><span class="nbw-l2">' + briefPuces() + "</span>";
+      if (Mb.__h !== mh2) { Mb.innerHTML = mh2; Mb.__h = mh2; }
       // 4 moments clés en tuiles (pas de frise horaire) : dans 3 h, ce soir, cette nuit, demain matin
       const hs = meteo.heures || [], prend = (k, lab) => { const x = hs[Math.min(k, hs.length - 1)]; return x ? { lab, x } : null; };
       const idx = cible => { let best = -1, bd = 99; hs.forEach((x, i) => { const d = (x.h - cible + 24) % 24; if (i > 0 && d < bd) { bd = d; best = i; } }); return best; };
@@ -401,7 +416,7 @@
       const ph = moments.map(m => "<div><small>" + m.lab + "</small><i>" + CIEL(m.x.c)[0] + "</i><b>" + m.x.t + "°</b><em>" + (m.x.p != null && m.x.p >= 30 ? "pluie " + m.x.p + " %" : h(CIEL(m.x.c)[1])) + "</em></div>").join("");
       const fiche = '<div class="ep-fiche"><header><small>Météo</small><b>' + c[0] + " " + meteo.temp + "°</b><span>" + h(c[1]) + " · " + meteo.min + "° / " + meteo.max + '°</span><button data-ep="fermer-meteo" aria-label="Fermer">✕</button></header><div class="ep-moments">' + ph + "</div></div>";
       if (Pr.__h !== fiche) { Pr.innerHTML = fiche; Pr.__h = fiche; }
-    } else Mb.hidden = true;
+    } else { Mb.hidden = false; const mh2 = '<span class="em-ciel em-jour" aria-hidden="true"></span><span class="nbw-l1"><b>Now Brief</b><span class="em-txt"><strong>' + h(salut()) + '</strong><small>Météo en attente de la position…</small></span></span><span class="nbw-l3">' + rythme() + '</span><span class="nbw-l2">' + briefPuces() + "</span>"; if (Mb.__h !== mh2) { Mb.innerHTML = mh2; Mb.__h = mh2; } }
     visibles = FAVORIS.map(f => Object.assign({}, f, { a: f.appli ? trouver(f.appli) : null })).filter(f => !f.cache && (f.astra ? f.dispo() : !!f.a));
     // à la place de la liste d'applis : la carte Astra et deux widgets (lecture, position)
     let dit = ((document.getElementById("cerveau-dernier") || {}).textContent || "").trim().replace(/^…\s*/, "");
@@ -472,11 +487,54 @@
     setInterval(() => document.documentElement.classList.toggle("ep-calme", Date.now() - vu > 15000), 3000);   // heure et notifications, sans animation
     addEventListener("resize", () => racine && !racine.hidden && rendre());
   })(0);
+  // la journée en quatre puces : salut, prochain rendez-vous, rappels, messages
+  function briefDonnees() {
+    const jour = new Date().toDateString(), maint = Date.now();
+    const ag = ((A.etat && A.etat.agenda) || []).filter(e => e && e.debut && new Date(e.debut).toDateString() === jour).sort((x, y) => x.debut - y.debut);
+    const prochain = ag.find(e => (e.fin || e.debut) > maint);
+    const rp = ((A.etat && A.etat.rappels) || []).filter(r => r && !r.fait && (!r.quand || new Date(r.quand).toDateString() === jour));
+    return { ag, prochain, rp, nl: nonLus() };
+  }
+  // barre du rythme de la journée (6 h → minuit) : nuit / jour réels, rendez-vous dorés, repère de l'heure
+  function rythme() {
+    const D0 = new Date(); D0.setHours(6, 0, 0, 0); const debut = D0.getTime(), duree = 18 * 36e5, pc = t => Math.max(0, Math.min(100, (t - debut) / duree * 100));
+    const hTxt = x => { if (!x) return null; const t = new Date(x).getTime(); return isNaN(t) ? null : t; };
+    let lv = meteo && hTxt(meteo.lever), cc = meteo && hTxt(meteo.coucher);
+    if (!lv || new Date(lv).toDateString() !== D0.toDateString()) { const x = new Date(D0); x.setHours(8, 0, 0, 0); lv = x.getTime(); }
+    if (!cc || new Date(cc).toDateString() !== D0.toDateString()) { const x = new Date(D0); x.setHours(17, 30, 0, 0); cc = x.getTime(); }
+    const D = briefDonnees();
+    const rdv = D.ag.map(e => '<i class="ry-rdv" style="left:' + pc(e.debut).toFixed(1) + "%;width:" + Math.max(1.5, pc(e.fin || e.debut + 36e5) - pc(e.debut)).toFixed(1) + '%"></i>').join("");
+    return '<span class="ry" aria-hidden="true"><i class="ry-jour" style="left:' + pc(lv).toFixed(1) + "%;width:" + (pc(cc) - pc(lv)).toFixed(1) + '%"></i>' + rdv +
+      '<i class="ry-maint" style="left:' + pc(Date.now()).toFixed(1) + '%"></i></span><span class="ry-heures"><b>6 h</b><b>12 h</b><b>18 h</b><b>0 h</b></span>';
+  }
+  // météo intelligente : un conseil utile tiré des prochaines heures (sinon rien)
+  function conseilMeteo() {
+    if (!meteo || Date.now() - meteo.t > 3 * 36e5) return null;
+    const hs = (meteo.heures || []).slice(0, 12), pluie = hs.find(x => x.p != null && x.p >= 50), c = meteo.code;
+    if (c >= 95) return { ic: "⚡", txt: "Orage : évitez les sorties" };
+    if ((c >= 71 && c <= 77) || c === 85 || c === 86) return { ic: "❄", txt: "Neige : routes glissantes" };
+    if (c >= 51 && c <= 82) return { ic: "☂", txt: "Pluie en cours : parapluie" };
+    if (pluie) return { ic: "☂", txt: "Parapluie vers " + pluie.h + " h" };
+    if (meteo.vent != null && meteo.vent >= 40) return { ic: "💨", txt: "Vent fort : prudence" };
+    const r = meteo.ressenti != null ? meteo.ressenti : meteo.temp;
+    if (r <= 3) return { ic: "🧣", txt: "Couvrez-vous, ressenti " + r + "°" };
+    if (meteo.temp >= 28) return { ic: "💧", txt: "Chaleur : pensez à boire" };
+    if (c <= 1 && meteo.jour !== false) return { ic: "☀", txt: "Beau temps pour sortir" };
+    return null;
+  }
+  function briefPuces() {
+    const D = briefDonnees(), hm = t => new Date(t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+    const cs = conseilMeteo();
+    return [cs ? '<i class="nb-p nb-salut">' + cs.ic + " " + h(cs.txt) + "</i>" : '<i class="nb-p nb-salut">☀ ' + h(salut()) + "</i>",
+      '<i class="nb-p">◷ ' + (D.prochain ? h(hm(D.prochain.debut) + " " + D.prochain.titre) : "Journée libre") + "</i>",
+      D.rp.length ? '<i class="nb-p">✓ ' + D.rp.length + " rappel" + (D.rp.length > 1 ? "s" : "") + "</i>" : "",
+      D.nl.length ? '<i class="nb-p">✉ ' + D.nl.length + "</i>" : ""].join("");
+  }
   /* ---------- Îlot en haut de l'écran : l'activité du moment (guidage, lecture, messages), agrandi d'un toucher.
    * ---------- Now Brief : le résumé de la journée (météo, agenda, rappels, messages, énergie, NOVA), lu par Astra si on veut.
    * Mise à jour toutes les 2 s (en pause écran éteint), texte seulement si quelque chose change : aucune chauffe. */
   let ilot = null, ilotOuvert = false;
-  const nonLus = () => ((A.etat && A.etat.notifs) || []).filter(n => !n.lu);
+  function nonLus() { return ((A.etat && A.etat.notifs) || []).filter(n => !n.lu); }
   function activite() {
     try { const g = A.carte && A.carte.guidageEnCours && A.carte.guidageEnCours(); if (g && g.etape) return { k: "gps", ic: g.etape.signe || "➤", txt: (g.etape.d >= 1000 ? (g.etape.d / 1000).toFixed(1).replace(".", ",") + " km" : Math.round(g.etape.d || 0) + " m"), sous: g.etape.texte || "", fin: g.minutes + " min · " + new Date(g.arrivee).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) }; } catch (e) {}
     const titre = ((document.getElementById("cx-m-titre") || {}).textContent || "").trim();
@@ -515,12 +573,12 @@
     if (ilot.__h !== html) { ilot.innerHTML = html; ilot.__h = html; }
     if (ilot.className !== cls) ilot.className = cls;
   }
-  const salut = () => { const hh = new Date().getHours(); return hh < 5 ? "Bonne nuit" : hh < 12 ? "Bonjour" : hh < 18 ? "Bon après-midi" : "Bonsoir"; };
+  function salut() { const hh = new Date().getHours(); return hh < 5 ? "Bonne nuit" : hh < 12 ? "Bonjour" : hh < 18 ? "Bon après-midi" : "Bonsoir"; }
   function nowBrief() {
     const ancien = document.getElementById("now-brief"); if (ancien) ancien.remove();
     const d = new Date(), jour = d.toDateString(), prenom = (A.etat && A.etat.profil && (A.etat.profil.surnom || A.etat.profil.prenom)) || "";
     const lignes = [], dire = [];
-    if (meteo) { const c = CIEL(meteo.code); lignes.push(["Météo", c[0] + " " + meteo.temp + "° · " + c[1], "Ressenti " + (meteo.ressenti != null ? meteo.ressenti : meteo.temp) + "° · " + meteo.min + "°/" + meteo.max + "°" + (meteo.pluie != null && meteo.pluie >= 30 ? " · pluie " + meteo.pluie + " %" : "")]); dire.push("Il fait " + meteo.temp + " degrés, " + c[1].toLowerCase() + "."); }
+    if (meteo) { const c = CIEL(meteo.code); const cs = conseilMeteo(); lignes.push(["Météo", c[0] + " " + meteo.temp + "° · " + c[1], (cs ? cs.ic + " " + cs.txt + "\n" : "") + "Ressenti " + (meteo.ressenti != null ? meteo.ressenti : meteo.temp) + "° · " + meteo.min + "°/" + meteo.max + "°" + (meteo.pluie != null && meteo.pluie >= 30 ? " · pluie " + meteo.pluie + " %" : "")]); dire.push("Il fait " + meteo.temp + " degrés, " + c[1].toLowerCase() + "." + (cs ? " " + cs.txt.replace(/ : /, ", ") + "." : "")); }
     const ag = ((A.etat && A.etat.agenda) || []).filter(e => e && e.debut && new Date(e.debut).toDateString() === jour).sort((x, y) => x.debut - y.debut);
     lignes.push(["Agenda", ag.length ? ag.length + " rendez-vous" : "Journée libre", ag.slice(0, 3).map(e => new Date(e.debut).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }) + " " + e.titre + (e.lieu ? " · " + e.lieu : "")).join("\n") || "Rien de prévu aujourd’hui"]);
     dire.push(ag.length ? "Vous avez " + ag.length + " rendez-vous, le premier : " + ag[0].titre + "." : "Votre journée est libre.");
@@ -532,12 +590,14 @@
     if (novaAdr()) lignes.push(["NOVA", nova.etat === "ok" ? "En ligne" : nova.etat === "ko" ? "Hors ligne" : "Vérification…", novaAdr()]);
     const texte = salut() + (prenom ? " " + prenom : "") + ". " + dire.join(" ");
     const b = document.createElement("section"); b.id = "now-brief"; b.setAttribute("role", "dialog"); b.setAttribute("aria-label", "Now Brief");
+    const cielBrief = (() => { if (!meteo) return ""; const t = meteo.code <= 1 ? (meteo.jour === false ? "lune" : "soleil") : meteo.code === 2 ? (meteo.jour === false ? "lune-nuage" : "eclaircie") : meteo.code === 3 ? "nuage" : meteo.code <= 48 ? "brume" : meteo.code >= 95 ? "orage" : (meteo.code >= 71 && meteo.code <= 77) || meteo.code === 85 || meteo.code === 86 ? "neige" : "pluie"; const hh = new Date().getHours(); return '<span class="em-ciel em-c-' + t + " em-" + (meteo.jour === false ? "nuit" : hh < 9 ? "aube" : hh >= 17 ? "soir" : "jour") + '" aria-hidden="true"><i class="c1"></i><i class="c2"></i><i class="c3"></i><i class="pr"></i><i class="fl"></i></span>'; })();
     b.innerHTML = '<div class="nb-feuille"><header><small>NOW BRIEF · ' + h(d.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })) + "</small><h2>" + h(salut() + (prenom ? ", " + prenom : "")) + '</h2><button data-nb="fermer" aria-label="Fermer">✕</button></header><div class="nb-cartes">' +
-      lignes.map(l => '<div class="nb-carte"><small>' + h(l[0]) + "</small><b>" + h(l[1]) + "</b><span>" + h(l[2]).replace(/\n/g, "<br>") + "</span></div>").join("") +
+      lignes.map((l, k) => '<div class="nb-carte' + (l[0] === "Météo" ? " nb-meteo" : "") + '">' + (l[0] === "Météo" ? cielBrief : "") + "<small>" + h(l[0]) + "</small><b>" + h(l[1]) + "</b><span>" + h(l[2]).replace(/\n/g, "<br>") + "</span>" + (l[0] === "Météo" ? '<button data-nb="radar">Prévisions et radar ›</button>' : "") + "</div>").join("") +
       '</div><div class="nb-bas"><button data-nb="lire">▶ Écouter le brief</button><button data-nb="astra">Parler à Astra</button></div></div>';
     document.body.appendChild(b);
     b.addEventListener("click", e => { const k = e.target.closest("[data-nb]"); if (!k) { if (e.target === b) b.remove(); return; }
-      if (k.dataset.nb === "fermer") b.remove(); else if (k.dataset.nb === "lire") { try { A.cerveau && A.cerveau.dire && A.cerveau.dire(texte); } catch (x) {} } else if (k.dataset.nb === "astra") { b.remove(); A.app.aller("cerveau"); } });
+      if (k.dataset.nb === "fermer") b.remove(); else if (k.dataset.nb === "lire") { try { A.cerveau && A.cerveau.dire && A.cerveau.dire(texte); } catch (x) {} } else if (k.dataset.nb === "astra") { b.remove(); A.app.aller("cerveau"); }
+      else if (k.dataset.nb === "radar") { b.remove(); const P = racine && racine.querySelector("#ep-prevision"); if (P) { P.hidden = false; rendre(); radarOuvrir(); } } });
   }
   (function demarrerIlot(n) {
     if (!A.app || !A.etat || !A.etat.seance) { if (n < 120) setTimeout(() => demarrerIlot(n + 1), 250); return; }
