@@ -1,0 +1,10 @@
+{
+    "versionCode": 2379,
+    "versionName": "5.77",
+    "version": "5.77",
+    "notes": "Astra se met à jour par GitHub : bandeau « Astra X disponible » à l'accueil, bouton Installer, téléchargement vérifié | Centre de contrôle : Mise à jour (Vérifier / Installer) | Voix : « mise à jour », « installe la nouvelle version » | Messageries : bouton « Relier » au lieu de « jeton absent ou faux »",
+    "apk": "https://github.com/jessymelanie51600-ui/auralis-launcher/releases/download/v5.77/Astra.apk",
+    "taille": 810047,
+    "sha256": "5292c3bcb9f4e154975869e5e09685d6509b0ed00113163c2b247f58087264b3",
+    "date": "2026-12-02T22:51:01.000Z"
+}
