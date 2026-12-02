@@ -1,0 +1,10 @@
+{
+    "versionCode": 2376,
+    "versionName": "5.74",
+    "version": "5.74",
+    "notes": "GPS en conduite réelle : flèche calée sur la route, carte qui ne saute plus, plus de recalculs en boucle, cap stable | Guidage qui ne s'arrête plus : écran allumé, guidage partout dans Astra, relais écran éteint ou dans une autre appli (voix + notification « Guidage Astra ») | Annonces en 2 temps selon la vitesse (« dans 350 mètres… », « maintenant… ») | Boîte noire GPS : « souci GPS » note l'instant, envoi sur NOVA | Voyant NOVA à 3 états : ouvert, fermé (PC allumé), injoignable | Son des notifications coupable (« coupe le son des notifications ») | Moins de chauffe : accueil au repos à 0 image/s, « Ciel continu » devenu « Ciel vivant au toucher »",
+    "apk": "https://github.com/jessymelanie51600-ui/auralis-launcher/releases/download/v5.74/Astra.apk",
+    "taille": 807075,
+    "sha256": "245aeec248789fbe9f5b69f34660c9bf3a2363e7a577481acf97a208c6394d6f",
+    "date": "2026-12-02T20:50:44.000Z"
+}
