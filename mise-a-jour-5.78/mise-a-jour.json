@@ -1,0 +1,10 @@
+{
+    "versionCode": 2380,
+    "versionName": "5.78",
+    "version": "5.78",
+    "notes": "GPS : ronds-points annoncés avec le numéro de sortie et la direction des panneaux | Sorties, bretelles et embranchements d'autoroute annoncés avec leur direction | Sur route rapide, 3e annonce « dans 2 km » | Manœuvres rapprochées enchaînées : « maintenant, tournez à droite, puis à gauche » | Tunnel : la flèche continue sur le tracé (position estimée), sans recalcul | Plus de recalcul à l'arrêt ou au pas (parking) | Plus d'annonces inutiles « continuez tout droit »",
+    "apk": "https://github.com/jessymelanie51600-ui/auralis-launcher/releases/download/v5.78/Astra.apk",
+    "taille": 811333,
+    "sha256": "b3561812d38541d3fe6ee175f5fabd6a2c3e2d3131220fb3a8993ca0671ecfee",
+    "date": "2026-12-02T23:07:51.000Z"
+}
