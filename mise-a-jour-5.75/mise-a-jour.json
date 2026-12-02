@@ -1,0 +1,10 @@
+{
+    "versionCode": 2377,
+    "versionName": "5.75",
+    "version": "5.75",
+    "notes": "Messageries : fin du message « jeton absent ou faux » d'Astra Services | Bouton « Relier » directement dans Snapchat, WhatsApp, Messages… quand Astra Services n'est plus relié | Liaison relue au retour d'Astra Services et conversations rechargées aussitôt | Contient toute la 5.74 : GPS fiable en conduite, guidage écran éteint, voyant NOVA à 3 états",
+    "apk": "https://github.com/jessymelanie51600-ui/auralis-launcher/releases/download/v5.75/Astra.apk",
+    "taille": 807307,
+    "sha256": "887a6c9f1731aa20c720adf178483d63cbf0fca94dfe9cead91529bb0bb1bfd2",
+    "date": "2026-12-02T22:26:27.000Z"
+}
