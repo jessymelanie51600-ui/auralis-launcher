@@ -1,0 +1,10 @@
+{
+    "versionCode": 2381,
+    "versionName": "5.79",
+    "version": "5.79",
+    "notes": "Astra Services se relie à Astra tout seul, sans aucun geste (avec Astra Services 3.12) | Liaison vérifiée : seule Astra, signée par sa clé, peut se relier | Si Services s'arrête ou perd la liaison, Astra le relie de nouveau automatiquement | Contient la 5.78 : GPS (ronds-points, sorties, 3 annonces, tunnels)",
+    "apk": "https://github.com/jessymelanie51600-ui/auralis-launcher/releases/download/v5.79/Astra.apk",
+    "taille": 811783,
+    "sha256": "de5e9fcbc075dfd3d9d206def6046f04d799552c0b5fa147696458bf75221176",
+    "date": "2026-12-02T23:13:09.000Z"
+}
