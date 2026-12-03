@@ -1,0 +1,10 @@
+{
+    "versionCode": 2387,
+    "versionName": "5.85",
+    "version": "5.85",
+    "notes": "Astra devient un vrai launcher : appui long sur une appli du tiroir = raccourcis de l'appli, Infos, Désinstaller | Une appli installée ou désinstallée apparaît aussitôt dans le tiroir | Vrais widgets Android sur l'accueil (4 max) | Packs d'icônes Nova / ADW pour les applis du téléphone | Accueil à une main : main gauche, deux mains ou main droite | Démarrage plus léger : chaque accueil se charge à part",
+    "apk": "https://github.com/jessymelanie51600-ui/auralis-launcher/releases/download/v5.85/Astra.apk",
+    "taille": 846090,
+    "sha256": "750e5d3942f6b8bf39fcfa285009b7caa466c4d78712f8a40216276203955f37",
+    "date": "2026-12-03T09:03:23.000Z"
+}
