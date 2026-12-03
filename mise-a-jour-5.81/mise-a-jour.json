@@ -1,0 +1,10 @@
+{
+    "versionCode": 2383,
+    "versionName": "5.81",
+    "version": "5.81",
+    "notes": "Clavier : la correction IA d'Astra se lance d'un toucher et le texte corrigé revient directement dans le champ (avec Clavier 1.18) | Correction plus rapide et plus fidèle (Gemini sans réflexion, 15 s max) | Reformuler, Traduire, Répondre : même fonctionnement | Voyant NOVA : vert seulement quand NOVA est ouvert sur le PC | Contient la 5.80 : personnalités, Cours du jour",
+    "apk": "https://github.com/jessymelanie51600-ui/auralis-launcher/releases/download/v5.81/Astra.apk",
+    "taille": 817843,
+    "sha256": "e8392470e89121b765210200b165a3dc6490e83488bc00f63f3421992be26869",
+    "date": "2026-12-03T00:12:55.000Z"
+}
