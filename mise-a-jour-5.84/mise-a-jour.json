@@ -1,0 +1,10 @@
+{
+    "versionCode": 2386,
+    "versionName": "5.84",
+    "version": "5.84",
+    "notes": "Astra Titanium a son propre accueil : il ne ressemble plus à Astra One | En-tête cadran : date gravée, grande heure centrée, ligne d'instruments météo (température, min/max, pluie, vent, qualité de l'air) | Sections numérotées 01 / 02 sur filet, géométrie usinée aux angles nets | Barre basse en une pièce à trois touches, dock à touches avec trait platine | Plus léger : pas de ciel animé à l'accueil Titanium",
+    "apk": "https://github.com/jessymelanie51600-ui/auralis-launcher/releases/download/v5.84/Astra.apk",
+    "taille": 821926,
+    "sha256": "affe78f531a192fddb7b49b9e272bb146249124070f512a4c4bb6b3cad4e07c3",
+    "date": "2026-12-03T05:37:31.000Z"
+}
